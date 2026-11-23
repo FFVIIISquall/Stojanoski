@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipp-Profi Mittelschule</title>
+<meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern (Wirtschaft und Kommunikation) – mit Klassenwahl, Textauswahl, Auswertung und Note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ff; --bg2:#e9f7f5; --surface:#ffffff; --surface2:#f7f6fd; --line:#e3e0f2;
+  --text:#1d1b33; --muted:#6a6787; --accent:#6d4aff; --accent2:#00b8a3; --accent-ink:#ffffff;
+  --ok:#14a06e; --ok-bg:#dcf5ea; --bad:#e2335b; --bad-bg:#fde1e7; --warn:#f2a20c;
+  --cursor:#ffe27a; --shadow:0 10px 30px rgba(60,40,140,.10);
+  --f-lp:#ff8fab; --f-lr:#ffb86b; --f-lm:#ffe07a; --f-li:#8fe3a1; --f-ri:#7fd6ff; --f-rm:#a8b8ff; --f-rr:#d4a5ff; --f-rp:#ff9ee6; --f-th:#cfd4dc;
+  --key:#ffffff; --key-ink:#2a2840;
+  --g1:#14a06e; --g2:#5cb82e; --g3:#d6a90a; --g4:#f07f1b; --g5:#e2335b; --g6:#9c1b3d;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
+    --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
+    --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --key:#2a2944; --key-ink:#f1f0ff;
+    --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
+  --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
+  --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --key:#2a2944; --key-ink:#f1f0ff;
+  --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text);
+  background:radial-gradient(1200px 600px at 10% -10%, var(--bg2), transparent 60%), var(--bg);
+  min-height:100vh; line-height:1.5;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+
+/* Kopfzeile */
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.logo .mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.1rem;box-shadow:var(--shadow)}
+.logo small{display:block;font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:.9rem}
+.iconbtn:hover{border-color:var(--accent)}
+
+/* Schritte */
+.steps{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.step{flex:1;min-width:120px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.step b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:.85rem;flex:none}
+.step.active{color:var(--text);border-color:var(--accent);box-shadow:var(--shadow)}
+.step.active b{background:var(--accent);color:var(--accent-ink)}
+.step.done b{background:var(--accent2);color:#fff}
+
+.screen{display:none;animation:fade .35s ease}
+.screen.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+h1{font-size:clamp(1.6rem,3.5vw,2.4rem);margin:0 0 6px;letter-spacing:-.03em;line-height:1.15}
+h2{font-size:1.2rem;margin:0 0 12px}
+.lead{color:var(--muted);margin:0 0 22px}
+label.lbl{display:block;font-weight:600;margin:0 0 8px}
+input.txt{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-size:1.1rem;outline:none}
+input.txt:focus{border-color:var(--accent)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+
+.group{margin-bottom:14px}
+.group h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--surface2);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(-1px)}
+
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:600;cursor:pointer;font-size:1rem;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+.btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:var(--surface2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+/* Textauswahl */
+.texts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tcard{border:2px solid var(--line);background:var(--surface2);border-radius:18px;padding:16px;cursor:pointer;transition:.15s;text-align:left;display:flex;flex-direction:column;gap:6px}
+.tcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tcard.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+.tcard .emo{font-size:1.6rem}
+.tcard .tt{font-weight:600}
+.tcard .meta{font-size:.8rem;color:var(--muted)}
+.tcard .prev{font-size:.82rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;width:max-content}
+.lv1{background:var(--ok-bg);color:var(--ok)}
+.lv2{background:color-mix(in srgb,var(--warn) 22%,transparent);color:color-mix(in srgb,var(--warn) 75%,var(--text))}
+.lv3{background:var(--bad-bg);color:var(--bad)}
+textarea.own{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);padding:12px;margin-top:10px;display:none;resize:vertical}
+textarea.own.show{display:block}
+
+/* Schreiben */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media (max-width:700px){.hud{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.timebar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.timebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .25s linear}
+.typebox{position:relative;cursor:text}
+.typetext{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(1.05rem,2.1vw,1.35rem);line-height:2;height:12em;overflow:hidden;padding:6px 4px;word-break:normal;overflow-wrap:break-word;user-select:none}
+.typetext span{border-radius:4px;padding:1px 0}
+.typetext .ok{color:var(--ok)}
+.typetext .er{color:var(--bad);background:var(--bad-bg);text-decoration:underline wavy var(--bad)}
+.typetext .er.sp{background:var(--bad)}
+.typetext .cur{background:var(--cursor);box-shadow:0 2px 0 var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{box-shadow:0 2px 0 transparent}}
+.typetext .todo{color:var(--muted)}
+.hint{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:16px;font-weight:600;text-align:center;padding:20px;backdrop-filter:blur(2px)}
+.hint.hide{display:none}
+.hint .pulse{display:inline-block;padding:12px 20px;border-radius:14px;background:var(--accent);color:var(--accent-ink);animation:pul 1.6s infinite}
+@keyframes pul{50%{transform:scale(1.05)}}
+#trap{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;top:0}
+.fingerhint{margin-top:12px;font-size:.95rem;color:var(--muted);text-align:center;min-height:1.6em}
+.fingerhint b{color:var(--text)}
+
+/* Tastatur */
+.kb{margin:16px auto 0;max-width:860px;display:flex;flex-direction:column;gap:5px;user-select:none}
+.kr{display:flex;gap:5px}
+.key{flex:1 1 0;height:44px;border-radius:9px;background:var(--key);color:var(--key-ink);border:1px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:600;position:relative;border-bottom-width:3px;transition:transform .06s}
+.key.home::after{content:"";position:absolute;bottom:6px;width:12px;height:2px;border-radius:2px;background:currentColor;opacity:.6}
+.key.next{outline:3px solid var(--accent);outline-offset:1px;transform:translateY(-2px);z-index:1}
+.key.press{transform:translateY(2px)}
+.kb.colors .key[data-f]{background:var(--fc)}
+@media (max-width:640px){.key{height:32px;font-size:.65rem;border-radius:6px}.kb{gap:3px}.kr{gap:3px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.wbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);cursor:pointer}
+
+/* Auswertung */
+.res-head{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+@media (max-width:640px){.res-head{grid-template-columns:1fr;text-align:center}}
+.grade{width:170px;height:170px;border-radius:40px;display:grid;place-items:center;color:#fff;position:relative;margin:auto;box-shadow:var(--shadow)}
+.grade .n{font-size:5.5rem;font-weight:800;line-height:1}
+.grade .w{position:absolute;bottom:14px;font-size:.85rem;font-weight:600;opacity:.95}
+.grade .tag{position:absolute;top:12px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+@media (max-width:700px){.res-stats{grid-template-columns:repeat(2,1fr)}}
+.res-stats .stat .v{font-size:1.4rem}
+.res-stats .stat .s{font-size:.75rem;color:var(--muted)}
+.scale{margin-top:24px}
+.scalebar{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.scalebar div{flex:1;padding:10px 4px;text-align:center;font-size:.78rem;background:var(--surface2);border-right:1px solid var(--line);color:var(--muted)}
+.scalebar div:last-child{border-right:0}
+.scalebar div b{display:block;font-size:1.05rem;color:var(--text)}
+.scalebar div.me{color:#fff}
+.scalebar div.me b{color:#fff}
+.calc{font-size:.88rem;color:var(--muted);background:var(--surface2);border-radius:14px;padding:12px 16px;margin-top:18px;font-family:"JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+.errs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.err{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem}
+.err .exp{color:var(--ok)} .err .got{color:var(--bad);text-decoration:line-through}
+.praise{font-size:1.05rem;margin:6px 0 0}
+table.hist{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
+table.hist th,table.hist td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.hist th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.tablewrap{overflow-x:auto}
+.sec{margin-top:26px}
+.printhead{display:none}
+
+/* Lehrkraft-Dialog */
+dialog{border:0;border-radius:22px;padding:0;max-width:760px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,50,.55)}
+.dlg{padding:24px}
+.dlg .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.dlg input[type=number]{width:74px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--surface2)}
+table.th{width:100%;border-collapse:collapse;font-size:.85rem}
+table.th th,table.th td{padding:5px;border-bottom:1px solid var(--line);text-align:center}
+table.th td:first-child,table.th th:first-child{text-align:left}
+table.th input{width:64px}
+.note{font-size:.82rem;color:var(--muted)}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+@media print{
+  body{background:#fff;color:#000}
+  header.top,.steps,.actions,.noprint,#confetti{display:none!important}
+  .card{box-shadow:none;border:1px solid #bbb}
+  .printhead{display:block;margin-bottom:12px}
+  .screen{display:none!important}
+  #s-result{display:block!important}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><div class="mark">⌨</div><div>Tipp-Profi<small>Tastschreiben · Mittelschule Bayern · WiK</small></div></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="themeBtn" title="Hell/Dunkel umschalten">🌓 Design</button>
+    <button class="iconbtn" id="teacherBtn" title="Einstellungen für Lehrkräfte">🔧 Lehrkraft</button>
+  </header>
+
+  <nav class="steps" aria-label="Fortschritt">
+    <div class="step" data-s="1"><b>1</b>Name &amp; Klasse</div>
+    <div class="step" data-s="2"><b>2</b>Text wählen</div>
+    <div class="step" data-s="3"><b>3</b>Schreiben</div>
+    <div class="step" data-s="4"><b>4</b>Auswertung</div>
+  </nav>
+
+  <!-- 1: Name & Klasse -->
+  <section class="screen" id="s-start">
+    <div class="card">
+      <h1>Hey! Bereit für deinen Tipp-Test? 🚀</h1>
+      <p class="lead">Trag deinen Namen ein und wähle deine Klasse. Danach suchst du dir einen Text aus – und los geht's.</p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="name">Dein Name</label>
+          <input class="txt" id="name" placeholder="z. B. Lena Huber" autocomplete="off" maxlength="40">
+          <p class="note" style="margin-top:14px">💡 Tipp: Finger auf die Grundreihe legen – <b>A S D F</b> links, <b>J K L Ö</b> rechts. Die Daumen liegen auf der Leertaste. Die kleinen Erhebungen auf F und J helfen dir, ohne Hinsehen die richtige Position zu finden.</p>
+        </div>
+        <div>
+          <label class="lbl">Deine Klasse</label>
+          <div id="classGroups"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn primary" id="toTexts" disabled>Weiter zur Textauswahl →</button></div>
+    </div>
+  </section>
+
+  <!-- 2: Textauswahl -->
+  <section class="screen" id="s-texts">
+    <div class="card">
+      <h1>Such dir einen Text aus 📄</h1>
+      <p class="lead" id="textsLead">Wähle einen Text und die Schreibdauer.</p>
+      <div class="texts" id="textList"></div>
+      <textarea class="own" id="ownText" placeholder="Eigenen Text hier einfügen (z. B. von der Lehrkraft vorgegeben) …"></textarea>
+      <div class="sec">
+        <h2>Schreibdauer ⏱</h2>
+        <div class="chips" id="durChips"></div>
+        <p class="note" style="margin-top:8px">Die Zeit startet erst mit deinem ersten Tastendruck. Bist du vor Ablauf der Zeit mit dem Text fertig, geht er einfach von vorne weiter.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" data-go="1">← Zurück</button>
+        <button class="btn primary" id="toType" disabled>Test starten ⌨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3: Schreiben -->
+  <section class="screen" id="s-type">
+    <div class="hud">
+      <div class="stat"><div class="k" id="timeLabel">Restzeit</div><div class="v" id="hTime">0:00</div></div>
+      <div class="stat"><div class="k">Anschläge</div><div class="v" id="hChars">0</div></div>
+      <div class="stat"><div class="k">Tempo (A/min)</div><div class="v" id="hSpeed">0</div></div>
+      <div class="stat"><div class="k">Fehler</div><div class="v" id="hErr">0</div></div>
+    </div>
+    <div class="timebar"><i id="tbar"></i></div>
+    <div class="card typebox" id="typebox">
+      <div class="typetext" id="typetext" aria-live="off"></div>
+      <div class="hint" id="hint"><div><div class="pulse">Klicke hier und fang einfach an zu tippen</div><p class="note" style="margin-top:12px">Schau möglichst auf den Bildschirm – nicht auf die Tastatur 👀</p></div></div>
+      <input id="trap" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Eingabe">
+    </div>
+    <div class="fingerhint" id="fingerhint"></div>
+    <div class="kb colors" id="kb"></div>
+    <div class="legend" id="legend"></div>
+    <div class="wbar noprint">
+      <label class="toggle"><input type="checkbox" id="kbToggle" checked> Bildschirmtastatur zeigen</label>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" id="abortBtn">✕ Abbrechen</button>
+        <button class="btn ghost" id="finishBtn">⏹ Jetzt beenden &amp; auswerten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: Auswertung -->
+  <section class="screen" id="s-result">
+    <div class="card">
+      <div class="printhead"><b>Tipp-Profi – Auswertung Tastschreiben</b> · <span id="pDate"></span></div>
+      <div class="res-head">
+        <div class="grade" id="gradeBox"><span class="tag">Note</span><span class="n" id="gNum">1</span><span class="w" id="gWord">sehr gut</span></div>
+        <div>
+          <h1 id="rTitle">Super gemacht!</h1>
+          <p class="praise" id="rPraise"></p>
+          <p class="note" id="rMeta" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div class="res-stats" id="rStats"></div>
+      <div class="scale">
+        <h2>Notenschlüssel für deine Klasse</h2>
+        <div class="scalebar" id="scalebar"></div>
+        <p class="note" style="margin-top:6px">Mindestwerte in Netto-Anschlägen pro Minute.</p>
+      </div>
+      <div class="calc" id="rCalc"></div>
+      <div class="sec" id="errSec">
+        <h2>Deine Fehler ✏️</h2>
+        <div class="errs" id="errList"></div>
+      </div>
+      <div class="sec noprint" id="histSec">
+        <h2>Deine letzten Ergebnisse auf diesem Gerät</h2>
+        <div class="tablewrap"><table class="hist" id="histTable"></table></div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="printBtn">🖨 Drucken / PDF</button>
+        <button class="btn ghost" data-go="2">📄 Anderer Text</button>
+        <button class="btn ghost" data-go="1">👤 Neue Person</button>
+        <button class="btn primary" id="againBtn">↻ Nochmal versuchen</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Lehrkraft-Einstellungen -->
+<dialog id="dlg">
+  <div class="dlg">
+    <h2>🔧 Einstellungen für Lehrkräfte</h2>
+    <p class="note">Die Werte sind Orientierungswerte und können an die schulinternen Vorgaben bzw. die Absprachen der Fachschaft WiK angepasst werden. Sie werden in diesem Browser gespeichert.</p>
+    <div class="row"><label>Abzug pro Fehler: <input type="number" id="setPenalty" min="0" max="100"> Anschläge</label></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="setBack"> Korrektur mit der Rücktaste (⌫) erlauben</label></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="setHideKb"> Bildschirmtastatur standardmäßig ausblenden (Prüfungsmodus)</label></div>
+    <h3 style="margin:16px 0 6px;font-size:1rem">Notenschlüssel (Mindest-Netto-Anschläge pro Minute)</h3>
+    <div class="tablewrap"><table class="th" id="thTable"></table></div>
+    <div class="actions">
+      <button class="btn ghost" id="resetSet">Standardwerte</button>
+      <button class="btn ghost" id="clearHist">Ergebnisliste löschen</button>
+      <button class="btn primary" id="saveSet">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Daten ---------- */
+const KLASSEN = [
+  {id:"5",  gruppe:"Regelklasse", label:"5", name:"5. Klasse",         th:[60,50,40,30,20]},
+  {id:"6",  gruppe:"Regelklasse", label:"6", name:"6. Klasse",         th:[80,65,50,40,30]},
+  {id:"7",  gruppe:"Regelklasse", label:"7", name:"7. Klasse",         th:[100,85,70,55,40]},
+  {id:"8",  gruppe:"Regelklasse", label:"8", name:"8. Klasse",         th:[120,100,85,70,50]},
+  {id:"9",  gruppe:"Regelklasse", label:"9", name:"9. Klasse",         th:[140,120,100,80,60]},
+  {id:"M7", gruppe:"M-Zug",       label:"7 M", name:"7. Klasse M-Zug", th:[110,95,80,65,45]},
+  {id:"M8", gruppe:"M-Zug",       label:"8 M", name:"8. Klasse M-Zug", th:[135,115,95,75,55]},
+  {id:"M9", gruppe:"M-Zug",       label:"9 M", name:"9. Klasse M-Zug", th:[160,135,115,95,70]},
+  {id:"M10",gruppe:"10. Klasse",  label:"10 M", name:"10. Klasse (M10)", th:[180,155,130,105,80]}
+];
+
+const TEXTE = [
+  {id:"grund", emo:"🔤", title:"Grundreihe & erste Wörter", lv:1,
+   text:"asdf jklö asdf jklö fall lass dass als das alles kalt laff sag frag jaja falls klar da das fass glas lag halsa saal fad lös ask flak klag dass alles klar ist. ja das glas lag da. das fass ist alt. lass das, sag ja. fall als klak da. alle sagen ja."},
+  {id:"fussball", emo:"⚽", title:"Fußball – mehr als ein Spiel", lv:1,
+   text:"Am Samstag spielt unsere Mannschaft gegen den Tabellenführer. Alle sind aufgeregt. Der Trainer erklärt noch einmal die Taktik: hinten sicher stehen und schnell nach vorne spielen. Nach zehn Minuten fällt das erste Tor für uns. Die Fans jubeln laut. Kurz vor der Pause gleicht der Gegner aus. In der zweiten Halbzeit kämpfen wir um jeden Ball. Dann bekommt Tim den Ball, läuft allein auf das Tor zu und trifft. Am Ende gewinnen wir mit zwei zu eins. Fußball zeigt uns, dass man nur gemeinsam stark ist."},
+  {id:"praktikum", emo:"🛠️", title:"Mein erster Tag im Praktikum", lv:2,
+   text:"Heute beginnt mein Praktikum in einer Schreinerei. Pünktlich um sieben Uhr stehe ich vor der Werkstatt. Der Meister begrüßt mich freundlich und zeigt mir den Betrieb. Zuerst bekomme ich eine Sicherheitsunterweisung, denn in der Werkstatt gibt es viele gefährliche Maschinen. Danach darf ich einem Gesellen helfen, ein Regal aus Eichenholz zu bauen. Ich messe die Bretter ab, schleife die Kanten und bohre Löcher für die Schrauben. In der Mittagspause erzählen mir die Auszubildenden von ihrer Berufsschule. Am Nachmittag räumen wir gemeinsam auf. Müde, aber stolz fahre ich nach Hause. Vielleicht wird dieser Beruf ja einmal meine Zukunft."},
+  {id:"handy", emo:"📱", title:"Das Smartphone im Alltag", lv:2,
+   text:"Für viele Jugendliche ist das Smartphone ein ständiger Begleiter. Man schreibt Nachrichten, hört Musik, schaut Videos oder sucht schnell Informationen für die Hausaufgaben. Doch das Handy hat auch Schattenseiten. Wer zu lange auf den Bildschirm schaut, schläft oft schlechter und kann sich weniger gut konzentrieren. Außerdem sollte man vorsichtig sein, welche Fotos und Daten man im Internet teilt. Was einmal online ist, lässt sich kaum wieder löschen. Ein guter Tipp ist es, feste Handyzeiten einzuplanen und das Gerät beim Lernen in einen anderen Raum zu legen. So bleibt mehr Zeit für Freunde, Sport und Hobbys."},
+  {id:"einkauf", emo:"🛒", title:"Nachhaltig einkaufen", lv:2,
+   text:"Beim Einkaufen können wir alle etwas für die Umwelt tun. Wer regionale Produkte kauft, unterstützt die Landwirte aus der Umgebung und spart lange Transportwege. Obst und Gemüse der Saison schmecken außerdem besser und sind oft günstiger. Statt Plastiktüten nimmt man am besten einen Stoffbeutel oder einen Korb mit. Auch beim Verpackungsmüll lässt sich sparen, zum Beispiel mit Mehrwegflaschen. Vor dem Einkauf hilft ein Einkaufszettel, damit man nur das kauft, was man wirklich braucht. So landen weniger Lebensmittel im Müll und auch der Geldbeutel freut sich."},
+  {id:"bewerbung", emo:"📨", title:"Bewerbung um einen Ausbildungsplatz", lv:3,
+   text:"Sehr geehrte Frau Maier, über die Jobbörse der Agentur für Arbeit habe ich erfahren, dass Sie zum 1. September einen Ausbildungsplatz als Kauffrau für Büromanagement anbieten. Derzeit besuche ich die 9. Klasse der Mittelschule und werde im Juli den qualifizierenden Abschluss erwerben. Meine Lieblingsfächer sind Deutsch, Mathematik und Wirtschaft und Kommunikation. Während eines zweiwöchigen Praktikums bei der Firma Huber & Söhne GmbH konnte ich bereits erste Erfahrungen in der Büroorganisation sammeln: Ich habe Post bearbeitet, Termine koordiniert und Rechnungen erfasst. Ich arbeite gerne im Team, bin zuverlässig und lerne schnell. Über eine Einladung zu einem Vorstellungsgespräch freue ich mich sehr. Mit freundlichen Grüßen"},
+  {id:"klima", emo:"🌍", title:"Der Klimawandel und wir", lv:3,
+   text:"Die Durchschnittstemperatur auf der Erde ist in den vergangenen 150 Jahren deutlich gestiegen. Wissenschaftlerinnen und Wissenschaftler sind sich einig, dass vor allem der Ausstoß von Treibhausgasen wie Kohlenstoffdioxid (CO2) dafür verantwortlich ist. Die Folgen sind schon heute spürbar: Gletscher schmelzen, Hitzewellen werden häufiger und Unwetter richten große Schäden an. Auch in Bayern leiden Wälder und Landwirtschaft unter langen Trockenphasen. Jeder Einzelne kann jedoch einen Beitrag leisten, etwa durch das Fahrrad statt des Autos, sparsamen Umgang mit Strom und Heizung oder weniger Fleisch auf dem Teller. Klimaschutz beginnt im Alltag – bei uns allen!"},
+  {id:"eigen", emo:"✍️", title:"Eigener Text", lv:0, text:""}
+];
+const LV = {0:["frei","lv2"],1:["leicht","lv1"],2:["mittel","lv2"],3:["schwer","lv3"]};
+const DAUER = [[60,"1 Minute"],[180,"3 Minuten"],[300,"5 Minuten"],[600,"10 Minuten"],[0,"bis Textende"]];
+const NOTEN = ["","sehr gut","gut","befriedigend","ausreichend","mangelhaft","ungenügend"];
+const GCOL = ["","var(--g1)","var(--g2)","var(--g3)","var(--g4)","var(--g5)","var(--g6)"];
+
+/* ---------- Speicher (sicher) ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const DEF_SET = {penalty:10, back:true, hideKb:false, th:Object.fromEntries(KLASSEN.map(k=>[k.id,k.th.slice()]))};
+let SET = Object.assign({}, DEF_SET, store.get("tp_settings",{}));
+SET.th = Object.assign({}, DEF_SET.th, SET.th||{});
+
+/* ---------- Zustand ---------- */
+const S = {name:"", klasse:null, textId:null, dur:180, base:"", text:"", pos:0, typed:[], wrong:0, keyErr:0,
+  start:0, running:false, done:false, tick:null, last:null};
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Navigation ---------- */
+const SCREENS = {1:"s-start",2:"s-texts",3:"s-type",4:"s-result"};
+function go(n){
+  Object.values(SCREENS).forEach(id=>$(id).classList.remove("show"));
+  $(SCREENS[n]).classList.add("show");
+  document.querySelectorAll(".step").forEach(st=>{
+    const s=+st.dataset.s; st.classList.toggle("active",s===n); st.classList.toggle("done",s<n);
+  });
+  if(n!==3) stopTimer();
+  if(n===2) renderTexts();
+  if(n===3) prepareTyping();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
+
+/* ---------- Schritt 1 ---------- */
+function renderClasses(){
+  const groups = [...new Set(KLASSEN.map(k=>k.gruppe))];
+  $("classGroups").innerHTML = groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${
+    KLASSEN.filter(k=>k.gruppe===g).map(k=>`<button class="chip" data-k="${k.id}">${k.label}</button>`).join("")}</div></div>`).join("");
+  $("classGroups").querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    S.klasse=c.dataset.k; $("classGroups").querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x===c)); checkStart();
+  }));
+}
+function checkStart(){ S.name=$("name").value.trim(); $("toTexts").disabled=!(S.name.length>=2 && S.klasse); }
+$("name").addEventListener("input",checkStart);
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("toTexts").disabled)go(2)});
+$("toTexts").addEventListener("click",()=>go(2));
+
+/* ---------- Schritt 2 ---------- */
+function renderTexts(){
+  const k = KLASSEN.find(x=>x.id===S.klasse);
+  $("textsLead").textContent = `Hallo ${S.name}! (${k.name}) Wähle einen Text und die Schreibdauer.`;
+  $("textList").innerHTML = TEXTE.map(t=>`<button class="tcard${S.textId===t.id?" sel":""}" data-t="${t.id}">
+    <span class="emo">${t.emo}</span><span class="tt">${esc(t.title)}</span>
+    <span class="badge ${LV[t.lv][1]}">${LV[t.lv][0]}</span>
+    <span class="meta">${t.id==="eigen"?"Text selbst einfügen":t.text.length+" Zeichen"}</span>
+    ${t.text?`<span class="prev">${esc(t.text.slice(0,90))}…</span>`:""}</button>`).join("");
+  $("textList").querySelectorAll(".tcard").forEach(c=>c.addEventListener("click",()=>{
+    S.textId=c.dataset.t; $("textList").querySelectorAll(".tcard").forEach(x=>x.classList.toggle("sel",x===c));
+    $("ownText").classList.toggle("show",S.textId==="eigen"); if(S.textId==="eigen")$("ownText").focus(); checkTexts();
+  }));
+  $("ownText").classList.toggle("show",S.textId==="eigen");
+  $("durChips").innerHTML = DAUER.map(([s,l])=>`<button class="chip${S.dur===s?" sel":""}" data-d="${s}">${l}</button>`).join("");
+  $("durChips").querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    S.dur=+c.dataset.d; $("durChips").querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x===c));
+  }));
+  checkTexts();
+}
+function normalize(t){return t.replace(/[‘’‚]/g,"'").replace(/[“”„]/g,'"').replace(/–|—/g,"–").replace(/\s+/g," ").trim()}
+function checkTexts(){
+  const ok = S.textId && (S.textId!=="eigen" || normalize($("ownText").value).length>=20);
+  $("toType").disabled=!ok;
+}
+$("ownText").addEventListener("input",checkTexts);
+$("toType").addEventListener("click",()=>go(3));
+
+/* ---------- Tastatur ---------- */
+// [Taste, Shift-Zeichen, Finger, Breite]
+const ROWS = [
+  [["^","°","lp"],["1","!","lp"],["2","\"","lr"],["3","§","lm"],["4","$","li"],["5","%","li"],["6","&","ri"],["7","/","ri"],["8","(","rm"],["9",")","rr"],["0","=","rp"],["ß","?","rp"],["´","`","rp"],["⌫","","rp",1.8]],
+  [["Tab","","lp",1.5],["q","Q","lp"],["w","W","lr"],["e","E","lm"],["r","R","li"],["t","T","li"],["z","Z","ri"],["u","U","ri"],["i","I","rm"],["o","O","rr"],["p","P","rp"],["ü","Ü","rp"],["+","*","rp"],["↵","","rp",1.3]],
+  [["⇪","","lp",1.8],["a","A","lp"],["s","S","lr"],["d","D","lm"],["f","F","li"],["g","G","li"],["h","H","ri"],["j","J","ri"],["k","K","rm"],["l","L","rr"],["ö","Ö","rp"],["ä","Ä","rp"],["#","'","rp"],["","","rp",1]],
+  [["⇧L","","lp",1.3],["<",">","lp"],["y","Y","lp"],["x","X","lr"],["c","C","lm"],["v","V","li"],["b","B","li"],["n","N","ri"],["m","M","ri"],[",",";","rm"],[".",":","rr"],["-","_","rp"],["⇧R","","rp",2.5]],
+  [[" ","","th",8]]
+];
+const ALTGR = {"@":"q","€":"e","{":"7","[":"8","]":"9","}":"0","\\":"ß","~":"+","|":"<"};
+const FINGER = {lp:"linker kleiner Finger",lr:"linker Ringfinger",lm:"linker Mittelfinger",li:"linker Zeigefinger",
+  ri:"rechter Zeigefinger",rm:"rechter Mittelfinger",rr:"rechter Ringfinger",rp:"rechter kleiner Finger",th:"Daumen"};
+const KEYMAP = {}; // Zeichen -> {key, shift, altgr, f}
+function buildKb(){
+  let html="";
+  ROWS.forEach(r=>{
+    html+=`<div class="kr">`+r.map(([k,sh,f,w])=>{
+      const id = k===" "?"space":k;
+      if(k.length===1||k===" "){
+        KEYMAP[k]={key:id,shift:false,f};
+        if(sh) KEYMAP[sh]={key:id,shift:true,f};
+      }
+      const lab = k===" "?"Leertaste":(k==="⇧L"||k==="⇧R")?"⇧":k.length===1&&sh&&/[a-zäöü]/.test(k)?k.toUpperCase():k;
+      const home = (k==="f"||k==="j")?" home":"";
+      return `<div class="key${home}" data-key="${esc(id)}" data-f="${f}" style="flex-grow:${w||1};--fc:var(--f-${f})">${esc(lab)}</div>`;
+    }).join("")+`</div>`;
+  });
+  Object.entries(ALTGR).forEach(([c,k])=>{ if(KEYMAP[k]) KEYMAP[c]={key:k,shift:false,altgr:true,f:KEYMAP[k].f}; });
+  $("kb").innerHTML=html;
+  $("legend").innerHTML = ["lp","lr","lm","li","ri","rm","rr","rp","th"].map(f=>`<span><i style="background:var(--f-${f})"></i>${FINGER[f]}</span>`).join("");
+}
+function keyEl(k){return $("kb").querySelector(`[data-key="${CSS.escape(k)}"]`)}
+function showNext(){
+  $("kb").querySelectorAll(".next").forEach(e=>e.classList.remove("next"));
+  if(S.done){ $("fingerhint").textContent=""; return; }
+  const ch = S.text[S.pos]; const m = KEYMAP[ch];
+  if(!m){ $("fingerhint").innerHTML = ch?`Nächstes Zeichen: <b>${esc(ch)}</b>`:""; return; }
+  const el = keyEl(m.key); if(el) el.classList.add("next");
+  let extra="";
+  if(m.shift){ const left=m.f[0]==="l"; const sk=keyEl(left?"⇧R":"⇧L"); if(sk) sk.classList.add("next"); extra=` + <b>Umschalttaste ${left?"rechts":"links"}</b>`; }
+  if(m.altgr) extra=" + <b>AltGr</b>";
+  $("fingerhint").innerHTML = `Nächste Taste: <b>${ch===" "?"Leertaste":esc(ch)}</b>${extra} · Finger: <b>${FINGER[m.f]}</b>`;
+}
+function flash(ch){ const m=KEYMAP[ch]; if(!m)return; const el=keyEl(m.key); if(!el)return; el.classList.add("press"); setTimeout(()=>el.classList.remove("press"),90); }
+$("kbToggle").addEventListener("change",e=>{ $("kb").style.display=$("legend").style.display=e.target.checked?"":"none"; focusTrap(); });
+
+/* ---------- Schritt 3: Schreiben ---------- */
+let spans=[];
+function prepareTyping(){
+  const t = TEXTE.find(x=>x.id===S.textId);
+  S.base = normalize(S.textId==="eigen" ? $("ownText").value : t.text);
+  S.text = S.base; S.pos=0; S.typed=[]; S.wrong=0; S.keyErr=0; S.running=false; S.done=false; S.start=0;
+  renderSpans(0);
+  $("hint").classList.remove("hide");
+  $("timeLabel").textContent = S.dur? "Restzeit":"Zeit";
+  $("hTime").textContent = S.dur? fmt(S.dur):"0:00";
+  $("hChars").textContent="0"; $("hSpeed").textContent="0"; $("hErr").textContent="0"; $("tbar").style.width="0";
+  const show = !SET.hideKb; $("kbToggle").checked=show; $("kb").style.display=$("legend").style.display=show?"":"none";
+  $("typetext").scrollTop=0;
+  showNext();
+  setTimeout(focusTrap,50);
+}
+function renderSpans(from){
+  const box=$("typetext");
+  if(from===0){ box.innerHTML=""; spans=[]; }
+  const frag=document.createDocumentFragment();
+  for(let i=from;i<S.text.length;i++){ const s=document.createElement("span"); s.textContent=S.text[i]; s.className="todo"; frag.appendChild(s); spans.push(s); }
+  box.appendChild(frag);
+  if(spans[S.pos]) spans[S.pos].className="cur";
+}
+function focusTrap(){ if($("s-type").classList.contains("show")) $("trap").focus({preventScroll:true}); }
+$("typebox").addEventListener("click",()=>{ focusTrap(); });
+$("trap").addEventListener("blur",()=>{ if(!S.done && $("s-type").classList.contains("show")) $("hint").classList.remove("hide"); });
+$("trap").addEventListener("focus",()=>{ if(S.running || !S.done) { if(S.running) $("hint").classList.add("hide"); } });
+
+function scrollToCursor(){
+  const el=spans[S.pos]||spans[S.pos-1]; if(!el)return;
+  const box=$("typetext"); const lh=el.offsetHeight||30;
+  const target = el.offsetTop - box.offsetTop - lh*1.2;
+  if(Math.abs(box.scrollTop-target)>lh*0.5) box.scrollTop = Math.max(0,target);
+}
+
+$("trap").addEventListener("keydown",e=>{
+  if(S.done) return;
+  if(e.ctrlKey&&!e.altKey || e.metaKey) return;
+  if(e.key==="Tab"){ e.preventDefault(); return; }
+  $("hint").classList.add("hide");
+  if(e.key==="Backspace"){
+    e.preventDefault();
+    if(!SET.back || S.pos===0 || !S.running) return;
+    spans[S.pos] && (spans[S.pos].className="todo");
+    S.pos--; const was=S.typed.pop(); if(was!==S.text[S.pos]) S.wrong--;
+    spans[S.pos].className="cur"; updateHud(); showNext(); scrollToCursor(); return;
+  }
+  let ch = e.key;
+  if(ch==="Enter") ch=" ";
+  if(ch.length!==1) return;
+  e.preventDefault();
+  typeChar(ch);
+});
+function typeChar(ch){
+  if(S.done) return;
+  $("hint").classList.add("hide");
+  if(!S.running){ startTimer(); }
+  const exp = S.text[S.pos];
+  S.typed.push(ch);
+  const ok = ch===exp;
+  spans[S.pos].className = ok? "ok" : ("er"+(exp===" "?" sp":""));
+  if(!ok){ S.wrong++; S.keyErr++; }
+  flash(ch);
+  S.pos++;
+  if(S.pos>=S.text.length){
+    if(S.dur>0){ const from=S.text.length; S.text += " "+S.base; renderSpans(from); }
+    else { updateHud(); finish(); return; }
+  }
+  spans[S.pos].className="cur";
+  updateHud(); showNext(); scrollToCursor();
+}
+// Mobile/IME-Rückfall: Eingaben ohne keydown-Zeichen
+$("trap").addEventListener("input",e=>{
+  const v=$("trap").value; $("trap").value="";
+  if(e.inputType==="deleteContentBackward") return;
+  for(const ch of normalize(v)||(v===" "?" ":"")) typeChar(ch);
+});
+
+function startTimer(){
+  S.running=true; S.start=performance.now();
+  S.tick=setInterval(()=>{ updateHud(); if(S.dur && elapsed()>=S.dur) finish(); },200);
+}
+function stopTimer(){ if(S.tick){clearInterval(S.tick);S.tick=null;} }
+function elapsed(){ return S.running? (performance.now()-S.start)/1000 : 0; }
+function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function updateHud(){
+  const el = elapsed();
+  $("hTime").textContent = S.dur? fmt(S.dur-el) : fmt(el);
+  if(S.dur) $("tbar").style.width = Math.min(100, el/S.dur*100)+"%";
+  else $("tbar").style.width = Math.min(100, S.pos/S.base.length*100)+"%";
+  $("hChars").textContent = S.pos;
+  $("hSpeed").textContent = el>2? Math.round(S.pos/(el/60)) : 0;
+  $("hErr").textContent = S.wrong;
+}
+$("finishBtn").addEventListener("click",()=>{ if(S.running) finish(); else go(2); });
+$("abortBtn").addEventListener("click",()=>{ stopTimer(); S.done=true; go(2); });
+
+/* ---------- Auswertung ---------- */
+function gradeFor(apm, th){ for(let i=0;i<5;i++) if(apm>=th[i]) return i+1; return 6; }
+function finish(){
+  if(S.done) return;
+  stopTimer();
+  let secs = elapsed(); if(S.dur) secs=Math.min(secs,S.dur); secs=Math.max(secs,1);
+  S.done=true; S.running=false;
+  const k = KLASSEN.find(x=>x.id===S.klasse);
+  const th = SET.th[k.id];
+  const min = secs/60;
+  const brutto = S.typed.length;
+  const fehler = S.wrong;
+  const netto = Math.max(0, brutto - fehler*SET.penalty);
+  const apmB = brutto/min, apmN = netto/min;
+  const quote = brutto? fehler/brutto*100 : 0;
+  const note = brutto===0? 6 : gradeFor(apmN, th);
+  const t = TEXTE.find(x=>x.id===S.textId);
+  const R = {name:S.name, klasse:k.name, kid:k.id, text:t.title, secs, brutto, fehler, netto, apmB, apmN, quote, note,
+    keyErr:S.keyErr, date:new Date().toISOString()};
+  S.last=R;
+  const hist = store.get("tp_hist",[]); hist.unshift(R); store.set("tp_hist",hist.slice(0,30));
+  renderResult(R, th);
+  go(4);
+  if(note<=2) confetti();
+}
+function renderResult(R, th){
+  $("gNum").textContent=R.note; $("gWord").textContent=NOTEN[R.note];
+  $("gradeBox").style.background = `linear-gradient(145deg, ${GCOL[R.note]}, color-mix(in srgb, ${GCOL[R.note]} 70%, #000))`;
+  const titles = {1:`Wahnsinn, ${R.name}! 🏆`,2:`Stark, ${R.name}! 🌟`,3:`Gut gemacht, ${R.name}! 👍`,4:`Geschafft, ${R.name}! 💪`,5:`Dranbleiben, ${R.name}! 🔁`,6:`Nicht aufgeben, ${R.name}! 🌱`};
+  $("rTitle").textContent = titles[R.note];
+  let tip;
+  if(R.brutto===0) tip="Du hast noch nichts getippt. Probier es gleich noch einmal!";
+  else if(R.quote>3) tip="Du bist schon flott unterwegs – achte jetzt vor allem auf Genauigkeit. Lieber etwas langsamer und dafür fehlerfrei, denn jeder Fehler kostet "+SET.penalty+" Anschläge.";
+  else if(R.note<=2) tip="Tempo und Genauigkeit passen super zusammen. Versuche als Nächstes einen schwereren Text oder eine längere Schreibdauer!";
+  else if(R.note<=4) tip="Solide Leistung! Übe regelmäßig ein paar Minuten am Tag – blind schreiben und im Rhythmus bleiben macht dich schneller.";
+  else tip="Jeder Profi hat mal klein angefangen. Konzentriere dich auf die Grundreihe und schau nicht auf die Tastatur – mit Übung kommt das Tempo von allein.";
+  $("rPraise").textContent = tip;
+  const d=new Date(R.date);
+  $("rMeta").textContent = `${R.klasse} · Text: „${R.text}“ · Schreibzeit ${fmt(R.secs)} min · ${d.toLocaleDateString("de-DE")} ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;
+  $("pDate").textContent = `${R.name} · ${R.klasse} · ${d.toLocaleDateString("de-DE")}`;
+  const r0=x=>Math.round(x).toLocaleString("de-DE"), r1=x=>x.toLocaleString("de-DE",{maximumFractionDigits:1,minimumFractionDigits:1});
+  $("rStats").innerHTML = [
+    ["Netto-Tempo", r0(R.apmN)+" A/min","zählt für die Note"],
+    ["Brutto-Tempo", r0(R.apmB)+" A/min","ohne Fehlerabzug"],
+    ["Anschläge gesamt", r0(R.brutto), "in "+fmt(R.secs)+" min"],
+    ["Fehler", R.fehler, R.keyErr>R.fehler? (R.keyErr-R.fehler)+" selbst korrigiert":"nicht korrigiert"],
+    ["Fehlerquote", r1(R.quote)+" %", "Genauigkeit "+r1(Math.max(0,100-R.quote))+" %"],
+    ["Netto-Anschläge", r0(R.netto), "nach Fehlerabzug"]
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("scalebar").innerHTML = [1,2,3,4,5,6].map(n=>{
+    const range = n<6? `ab ${th[n-1]}` : `unter ${th[4]}`;
+    const me = n===R.note;
+    return `<div class="${me?"me":""}" ${me?`style="background:${GCOL[n]}"`:""}><b>${n}</b>${range}</div>`;
+  }).join("");
+  $("rCalc").innerHTML = `Netto = Anschläge − Fehler × ${SET.penalty} = ${R.brutto} − ${R.fehler} × ${SET.penalty} = ${R.netto}<br>`+
+    `Netto pro Minute = ${R.netto} ÷ ${(R.secs/60).toLocaleString("de-DE",{maximumFractionDigits:2})} min = <b>${r0(R.apmN)} A/min</b> → Note ${R.note} (${NOTEN[R.note]})`;
+  // Fehlerwörter
+  const errs=[]; let a=0;
+  const n=S.typed.length;
+  for(let i=0;i<=n;i++){
+    if(i===n || S.text[i]===" "){
+      const end=Math.min(i+1,n); let bad=false;
+      for(let j=a;j<end;j++) if(S.typed[j]!==S.text[j]) {bad=true;break;}
+      if(bad && a<n){ errs.push([S.text.slice(a,i).trim()||"␣", S.typed.slice(a,Math.min(i,n)).join("").trim()||"␣", S.typed[i]!==undefined&&S.typed[i]!==" "&&i<n]); }
+      a=i+1;
+    }
+  }
+  $("errSec").style.display = errs.length? "":"none";
+  $("errList").innerHTML = errs.slice(0,24).map(([e,g,sp])=>`<span class="err"><span class="got">${esc(g)}</span> → <span class="exp">${esc(e)}</span>${sp?" <small>(Leerzeichen)</small>":""}</span>`).join("")
+    + (errs.length>24? `<span class="err">… und ${errs.length-24} weitere</span>`:"");
+  renderHist();
+}
+function renderHist(){
+  const h=store.get("tp_hist",[]);
+  $("histSec").style.display = h.length>1? "":"none";
+  $("histTable").innerHTML = `<tr><th>Datum</th><th>Name</th><th>Klasse</th><th>Text</th><th>Netto A/min</th><th>Fehler</th><th>Note</th></tr>`+
+    h.slice(0,10).map(r=>`<tr><td>${new Date(r.date).toLocaleDateString("de-DE")}</td><td>${esc(r.name)}</td><td>${esc(r.klasse)}</td><td>${esc(r.text)}</td><td>${Math.round(r.apmN)}</td><td>${r.fehler}</td><td><b style="color:${GCOL[r.note]}">${r.note}</b></td></tr>`).join("");
+}
+$("printBtn").addEventListener("click",()=>window.print());
+$("againBtn").addEventListener("click",()=>go(3));
+
+/* ---------- Konfetti ---------- */
+function confetti(){
+  const c=$("confetti"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#6d4aff","#00b8a3","#ffb86b","#ff8fab","#ffe07a","#7fd6ff"];
+  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,
+    vx:-2+Math.random()*4,vy:2+Math.random()*4,a:Math.random()*6,va:-.2+Math.random()*.4,c:cols[Math.random()*cols.length|0]}));
+  let t=0; (function f(){ x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});
+    if(++t<220) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+/* ---------- Lehrkraft ---------- */
+function renderSettings(){
+  $("setPenalty").value=SET.penalty; $("setBack").checked=SET.back; $("setHideKb").checked=SET.hideKb;
+  $("thTable").innerHTML = `<tr><th>Klasse</th>${[1,2,3,4,5].map(n=>`<th>Note ${n}</th>`).join("")}<th>Note 6</th></tr>`+
+    KLASSEN.map(k=>`<tr><td>${k.name}</td>${SET.th[k.id].map((v,i)=>`<td><input type="number" min="0" max="999" data-k="${k.id}" data-i="${i}" value="${v}"></td>`).join("")}<td class="note">darunter</td></tr>`).join("");
+}
+$("teacherBtn").addEventListener("click",()=>{ renderSettings(); $("dlg").showModal(); });
+$("saveSet").addEventListener("click",()=>{
+  SET.penalty=Math.max(0,+$("setPenalty").value||0); SET.back=$("setBack").checked; SET.hideKb=$("setHideKb").checked;
+  $("thTable").querySelectorAll("input").forEach(inp=>{ SET.th[inp.dataset.k][+inp.dataset.i]=Math.max(0,+inp.value||0); });
+  Object.keys(SET.th).forEach(k=>SET.th[k].sort((a,b)=>b-a));
+  store.set("tp_settings",SET); $("dlg").close();
+});
+$("resetSet").addEventListener("click",()=>{ SET=JSON.parse(JSON.stringify(DEF_SET)); renderSettings(); });
+$("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set("tp_hist",[]); renderHist(); } });
+$("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
+
+/* ---------- Design-Umschalter ---------- */
+const savedTheme = store.get("tp_theme",null); if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+$("themeBtn").addEventListener("click",()=>{
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const nxt = cur==="dark"?"light":"dark"; document.documentElement.dataset.theme=nxt; store.set("tp_theme",nxt);
+});
+
+/* ---------- Start ---------- */
+renderClasses(); buildKb(); go(1);
+})();
+</script>
+</body>
+</html>
