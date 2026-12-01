@@ -1078,13 +1078,18 @@ function markPos(pos){
   $("band").style.top=top+"px"; $("band").style.height=lh+"px";
   $("lm").style.top=(top+lh/2-7)+"px";
 }
+// Position der Schreibmarke: klickt man zum Korrigieren in eine andere Zeile, folgt die Vorlage
+function caretPos(){ const el=$("inp"), v=el.value; const p=(typeof el.selectionStart==="number")?el.selectionStart:v.length; return Math.min(p,v.length); }
+function followCaret(){ if(!S.cur||S.done) return; const cp=caretPos(); markPos(cp); showNext(cp); }
+["click","keyup","mouseup","select","focus"].forEach(ev=>$("inp").addEventListener(ev,()=>requestAnimationFrame(followCaret)));
+document.addEventListener("selectionchange",()=>{ if(document.activeElement===$("inp")) followCaret(); });
 function nb(n){ return n+Math.round(n*(S.lrs||0)/100); }
 function elapsed(){ if(S.start===null) return 0; return ((S.done&&S.end?S.end:Date.now())-S.start)/1000; }
 const mmss = s => { s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
 function update(){
   if(!S.cur) return;
   const v=$("inp").value, n=nb(v.length), el=elapsed();
-  markPos(v.length); showNext(v.length);
+  const cp=caretPos(); markPos(cp); showNext(cp);
   $("hChars").textContent=de(n);
   $("hSpeed").textContent= el>2? Math.round(n/el*60) : 0;
   if(S.cur.timed){ const left=600-el; $("hTime").textContent=mmss(Math.ceil(left)); $("hTime").classList.toggle("low",left<=60); }
