@@ -1470,6 +1470,31 @@ function titan(on){
     s.addColorStop(0,"rgba(255,180,90,.55)"); s.addColorStop(1,"rgba(255,120,50,0)");
     x.fillStyle=s; x.fillRect(0,0,W,wallY());
   }
+
+  // Eigene Figur: Wächterin auf der Mauer mit wehendem Umhang und Fahne (Silhouette gegen das Abendlicht)
+  function guard(){
+    const k=Math.max(.75,Math.min(1.25,H/800)), gx=W>1240?W-78*k:W*.9, gy=wallY()-10, t=performance.now()/1000;
+    const w1=Math.sin(t*2.2)*5, w2=Math.sin(t*2.2+1.2)*7, w3=Math.sin(t*3+.5)*4;
+    x.save(); x.translate(gx,gy); x.scale(k,k);
+    x.fillStyle="#120a07"; x.strokeStyle="rgba(255,160,80,.55)"; x.lineWidth=1.5;
+    // Fahnenstange und Fahne
+    x.fillRect(17,-150,3,95);
+    x.fillStyle="#2f4d2c"; x.beginPath(); x.moveTo(18,-150);
+    x.quadraticCurveTo(-2,-152+w3,-24,-148+w2); x.lineTo(-24,-124+w2); x.quadraticCurveTo(-2,-128+w3,18,-126); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle="#120a07";
+    // Umhang
+    x.beginPath(); x.moveTo(-12,-80); x.quadraticCurveTo(-34+w1,-56,-42+w2,-14); x.lineTo(-20+w1,-6); x.quadraticCurveTo(-8,-30,12,-60); x.lineTo(12,-80); x.closePath(); x.fill(); x.stroke();
+    // Beine, Körper, Arm
+    x.fillRect(-9,-40,7,40); x.fillRect(2,-40,7,40);
+    x.beginPath(); x.moveTo(-13,-42); x.lineTo(13,-42); x.lineTo(11,-80); x.lineTo(-11,-80); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(9,-76); x.lineTo(20,-60); x.lineTo(16,-56); x.lineTo(6,-70); x.closePath(); x.fill();
+    // Kopf mit Kapuze und Pferdeschwanz
+    x.beginPath(); x.arc(0,-91,11,0,7); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(-9,-95); x.quadraticCurveTo(-24+w1,-92,-28+w2,-80); x.quadraticCurveTo(-18,-86,-8,-86); x.fill();
+    // Lichtkante rechts
+    x.strokeStyle="rgba(255,170,90,.8)"; x.beginPath(); x.moveTo(11,-80); x.lineTo(13,-42); x.stroke();
+    x.restore();
+  }
   function draw(dt){
     sky();
     // Dampfwolken hinter der Mauer
@@ -1479,6 +1504,7 @@ function titan(on){
       x.fillStyle=g; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill();
       if(p.life>=1) Object.assign(p,newSteam(false)); }
     wall();
+    guard();
     // Vögel
     x.strokeStyle="rgba(20,10,6,.85)"; x.lineWidth=2; x.lineCap="round";
     for(const b of birds){ b.x-=b.v*dt*0.06; b.ph+=dt*0.012; const w=10*b.s, f=Math.sin(b.ph)*5*b.s;
@@ -1512,6 +1538,40 @@ function dragon(on){
   function drawCloud(cl){ x.fillStyle="rgba(255,255,255,.92)"; const s=cl.s;
     [[0,0,34],[30,-14,30],[62,0,32],[28,12,30],[-28,8,24],[90,10,22]].forEach(([dx,dy,r])=>{x.beginPath();x.arc(cl.x+dx*s,cl.y+dy*s,r*s,0,7);x.fill();});
     x.fillStyle="rgba(170,205,240,.45)"; x.beginPath(); x.ellipse(cl.x+30*s,cl.y+26*s,70*s,10*s,0,0,7); x.fill(); }
+
+  // Eigene Figur: schwebender Kampfkunst-Schüler mit Stirnband, sammelt eine Energiekugel
+  function fighter(){
+    const k=Math.max(.75,Math.min(1.25,H/800)), t=performance.now()/1000;
+    const fx=W>1240?78*k:W*.1, fy=H*.42+Math.sin(t*1.6)*10, pulse=.5+Math.sin(t*3)*.5;
+    x.save(); x.translate(fx,fy); x.scale(k,k);
+    // Aura
+    const au=x.createRadialGradient(0,0,10,0,0,80); au.addColorStop(0,`rgba(255,240,140,${.35+pulse*.25})`); au.addColorStop(1,"rgba(255,200,40,0)");
+    x.fillStyle=au; x.beginPath(); x.ellipse(0,-6,58,84,0,0,7); x.fill();
+    x.lineWidth=2.5; x.strokeStyle="#1a2148"; x.lineJoin="round"; x.lineCap="round";
+    // Beine im Schneidersitz
+    x.fillStyle="#13a39a"; x.beginPath(); x.ellipse(0,30,30,12,0,0,7); x.fill(); x.stroke();
+    x.fillStyle="#f2c9a0"; x.beginPath(); x.ellipse(-24,34,7,5,0,0,7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(24,34,7,5,0,0,7); x.fill(); x.stroke();
+    // Körper und Gürtel
+    x.fillStyle="#13a39a"; x.beginPath(); x.moveTo(-16,-22); x.lineTo(16,-22); x.lineTo(18,22); x.lineTo(-18,22); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle="#7a3cc8"; x.fillRect(-18,10,36,6); x.strokeRect(-18,10,36,6);
+    x.fillStyle="#ffffff"; x.beginPath(); x.moveTo(-6,-22); x.lineTo(0,-6); x.lineTo(6,-22); x.closePath(); x.fill();
+    // Arme zur Energiekugel
+    x.strokeStyle="#13a39a"; x.lineWidth=9; x.beginPath(); x.moveTo(-15,-16); x.quadraticCurveTo(-22,0,-9,4); x.moveTo(15,-16); x.quadraticCurveTo(22,0,9,4); x.stroke();
+    x.lineWidth=2.5; x.strokeStyle="#1a2148";
+    const orbR=8+pulse*3, og=x.createRadialGradient(0,4,0,0,4,orbR*2.4); og.addColorStop(0,"#ffffff"); og.addColorStop(.35,"rgba(120,210,255,.95)"); og.addColorStop(1,"rgba(120,210,255,0)");
+    x.fillStyle=og; x.beginPath(); x.arc(0,4,orbR*2.4,0,7); x.fill();
+    x.fillStyle="#f2c9a0"; x.beginPath(); x.arc(-8,5,5,0,7); x.fill(); x.stroke(); x.beginPath(); x.arc(8,5,5,0,7); x.fill(); x.stroke();
+    // Kopf, Haare mit Dutt, Stirnband mit wehenden Bändern
+    x.fillStyle="#f2c9a0"; x.beginPath(); x.arc(0,-38,15,0,7); x.fill(); x.stroke();
+    x.fillStyle="#2a1a12"; x.beginPath(); x.arc(0,-41,15.5,Math.PI*1.05,Math.PI*1.95); x.closePath(); x.fill();
+    x.beginPath(); x.arc(0,-58,7,0,7); x.fill();
+    x.strokeStyle="#e0302f"; x.lineWidth=4; x.beginPath(); x.moveTo(-15,-44); x.lineTo(15,-44); x.stroke();
+    const r1=Math.sin(t*4)*5, r2=Math.sin(t*4+1)*6;
+    x.lineWidth=3; x.beginPath(); x.moveTo(14,-44); x.quadraticCurveTo(28,-46+r1,40,-40+r2); x.moveTo(14,-43); x.quadraticCurveTo(26,-38+r2,36,-30+r1); x.stroke();
+    // geschlossene Augen (Konzentration) und Mund
+    x.strokeStyle="#1a2148"; x.lineWidth=2; x.beginPath(); x.moveTo(-8,-36); x.quadraticCurveTo(-5,-33,-2,-36); x.moveTo(2,-36); x.quadraticCurveTo(5,-33,8,-36); x.moveTo(-3,-28); x.lineTo(3,-28); x.stroke();
+    x.restore();
+  }
   function draw(dt){
     const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#3e9cff"); g.addColorStop(.6,"#9fdcff"); g.addColorStop(1,"#ffe1a8"); x.fillStyle=g; x.fillRect(0,0,W,H);
     // Bergkette am Horizont
@@ -1534,6 +1594,7 @@ function dragon(on){
     for(const o of orbs){ o.y-=o.v*dt*.06; o.ph+=dt*.004; const r=o.r*(1+Math.sin(o.ph)*.2);
       const gg=x.createRadialGradient(o.x,o.y,0,o.x,o.y,r*3); gg.addColorStop(0,"rgba(255,255,255,.95)"); gg.addColorStop(.3,`rgba(${o.hue},.8)`); gg.addColorStop(1,`rgba(${o.hue},0)`);
       x.fillStyle=gg; x.beginPath(); x.arc(o.x,o.y,r*3,0,7); x.fill(); if(o.y<-30) Object.assign(o,orb(false)); }
+    fighter();
   }
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(t){ if(!dragonOn) return; const dt=Math.min(100,t-(t0||t)); t0=t;
