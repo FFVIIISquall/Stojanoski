@@ -234,6 +234,13 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
   .screen{display:none!important}
   #s-result{display:block!important}
   .txtbox{max-height:none}
+  /* Ausdruck immer hell und gut lesbar, egal welches Design gewählt ist */
+  :root,:root[data-theme]{--bg:#fff;--bg2:#fff;--surface:#fff;--surface2:#f4f4f6;--line:#c9c9d2;--text:#000;--muted:#444;--accent:#3b2db5;--ok:#0f7a4f;--bad:#b0123f;--bad-bg:#fde1e7;color-scheme:light}
+  body{font-family:"Lexend",system-ui,sans-serif!important;background:#fff!important}
+  *{text-shadow:none!important;backdrop-filter:none!important}
+  .grade,.scalebar div.me,table.t tr.me td,.txtbox .bad{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .screen{animation:none!important}
+  .sec{break-inside:avoid}
 }
 </style>
 </head>
@@ -1243,7 +1250,9 @@ function finish(){
   markRuns(v,al.mt,$("txtIn"));
   renderResult(R);
   go(4);
-  if(note<=2) confetti();
+  if(note<=2 && !S.cur.timed) confetti();
+  // 10-Minuten-Modus: Auswertung automatisch ausdrucken
+  if(S.cur.timed) setTimeout(()=>{ try{ window.print(); }catch(e){} },700);
 }
 function renderResult(R){
   $("gNum").textContent=R.note; $("gWord").textContent=NOTEN[R.note];
@@ -1252,7 +1261,7 @@ function renderResult(R){
   $("rTitle").textContent=titles[R.note];
   let tip;
   if(R.pen>0) tip=`Du hast die Mindestanschlagszahl von ${de(R.goal)} noch nicht erreicht – dafür gab es ${R.pen} Zusatzfehler. Übe weiter, damit du schneller wirst!`;
-  else if(R.note<=2) tip="Tempo und Genauigkeit passen super zusammen. Probier als Nächstes einen anderen Text oder den 10-Minuten-Modus!";
+  else if(R.note<=2) tip="Tempo und Genauigkeit passen super zusammen. Probier als Nächstes einen anderen Text"+(R.text.endsWith("(10 Min.)")?"!":" oder den 10-Minuten-Modus!");
   else if(R.note<=4) tip="Solide! Achte vor allem auf Genauigkeit – jeder Fehler zählt. Lieber gleichmäßig im Rhythmus als hektisch.";
   else tip="Jeder Profi hat klein angefangen. Schreib etwas langsamer und konzentriert, schau auf den Bildschirm statt auf die Tastatur.";
   $("rPraise").textContent=tip;
