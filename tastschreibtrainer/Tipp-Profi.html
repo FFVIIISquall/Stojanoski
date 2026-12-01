@@ -7,7 +7,7 @@
 <meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern – Name und Klasse wählen, Text abschreiben, Auswertung mit Fehlerprozent, Mindestanschlägen, LRS-Ausgleich und Note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f2ff; --bg2:#e9f7f5; --surface:#ffffff; --surface2:#f7f6fd; --line:#e3e0f2;
@@ -78,6 +78,29 @@ ellipse.gs-out{stroke:none}
 @keyframes gsKey{0%,30%{fill:var(--key)}38%,90%{fill:var(--fc)}100%{fill:var(--key)}}
 @media (prefers-reduced-motion:reduce){.gs-hand,.gs-home{animation:none}.gs-home{fill:var(--fc)}}
 @media print{.gs-hand,.gs-home{animation:none}}
+/* Titan-Modus: Abendhimmel über einer gewaltigen Steinmauer, aufsteigender Dampf, Vögel, Glut. Leder, Stein, Blutrot, Mantelgrün */
+:root[data-theme="titan"]{
+  --bg:#140d0a; --bg2:#3d170c; --surface:#211712; --surface2:#2a1e17; --line:#4b3628;
+  --text:#f3e7d3; --muted:#bfa68a; --accent:#d4382a; --accent2:#6f8f5a; --accent-ink:#fff7ea;
+  --ok:#93c46d; --ok-bg:#25331c; --bad:#ff6150; --bad-bg:#3e1610; --warn:#e3a53c;
+  --cursor:#5a3a1a; --band:#3a2419; --shadow:0 12px 34px rgba(0,0,0,.45);
+  --key:#2b2018; --key-ink:#f3e7d3;
+  --f-lp:#7a2a22; --f-lr:#7a4a22; --f-lm:#7a6626; --f-li:#4c6a34; --f-ri:#35605a; --f-rm:#3f4f6e; --f-rr:#5d3f6a; --f-rp:#6e3045; --f-th:#3a2e25;
+  --g1:#5f9a3e; --g2:#7f9a2e; --g3:#c08a1e; --g4:#c8641c; --g5:#c0342a; --g6:#7a1a14;
+  color-scheme:dark;
+}
+:root[data-theme="titan"] body{background:linear-gradient(180deg,#120b08 0%,#2a120a 55%,#3d170c 100%)}
+:root[data-theme="titan"] h1,:root[data-theme="titan"] h2,:root[data-theme="titan"] .logo{font-family:"Oswald","Lexend",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
+:root[data-theme="titan"] h1{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 22px rgba(212,56,42,.25)}
+:root[data-theme="titan"] .card,:root[data-theme="titan"] .stat,:root[data-theme="titan"] .step{background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(3px)}
+:root[data-theme="titan"] .card{border-color:#5a4030;box-shadow:inset 0 0 0 1px rgba(243,231,211,.04),var(--shadow)}
+:root[data-theme="titan"] .btn.primary,:root[data-theme="titan"] .logo .mark{background:linear-gradient(135deg,#b3231a,#e0742c);color:#fff7ea;box-shadow:0 0 18px rgba(224,116,44,.35)}
+:root[data-theme="titan"] .chip.sel,:root[data-theme="titan"] .step.active b{box-shadow:0 0 12px rgba(212,56,42,.5)}
+:root[data-theme="titan"] .bar i{background:linear-gradient(90deg,#6f8f5a,#d4382a)}
+:root[data-theme="titan"] .vorlage span.t{color:#7d6650}
+:root[data-theme="titan"] .key.next{background:var(--accent);color:var(--accent-ink)}
+#titan{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.75;display:none}
+:root[data-theme="titan"] #titan{display:block}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
@@ -248,7 +271,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
 
 @media print{
   body{background:#fff;color:#000}
-  header.top,.steps,.actions,.noprint,#confetti,#rain{display:none!important}
+  header.top,.steps,.actions,.noprint,#confetti,#rain,#titan{display:none!important}
   .card{box-shadow:none;border:1px solid #bbb}
   .printhead{display:block;margin-bottom:12px}
   .screen{display:none!important}
@@ -266,12 +289,13 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
 </head>
 <body>
 <canvas id="rain" aria-hidden="true"></canvas>
+<canvas id="titan" aria-hidden="true"></canvas>
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <header class="top">
     <div class="logo"><div class="mark">⌨</div><div>Tipp-Profi<small>Tastschreiben · Mittelschule Bayern · Klassen 5 bis 10</small></div></div>
     <div class="spacer"></div>
-    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix">🌓 Design</button>
+    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix, Titan">🌓 Design</button>
     <button class="iconbtn" id="teacherBtn" title="Erwartungshorizont und Notenschlüssel">📋 Lehrkraft</button>
   </header>
 
@@ -1351,9 +1375,9 @@ $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close();
 $("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set(HKEY,[]); renderHist(); } });
 
 /* ---------- Design: Hell → Dunkel → Matrix ---------- */
-const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"]];
+const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"]];
 function themeNow(){ return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
-function applyTheme(t){ document.documentElement.dataset.theme=t; const x=THEMES.find(z=>z[0]===t)||THEMES[0]; $("themeBtn").textContent=x[1]; rain(t==="matrix"); }
+function applyTheme(t){ document.documentElement.dataset.theme=t; const x=THEMES.find(z=>z[0]===t)||THEMES[0]; $("themeBtn").textContent=x[1]; rain(t==="matrix"); titan(t==="titan"); }
 $("themeBtn").addEventListener("click",()=>{
   const i=THEMES.findIndex(z=>z[0]===themeNow()); const nxt=THEMES[(i+1)%THEMES.length][0];
   applyTheme(nxt); store.set("tp_theme",nxt);
@@ -1381,6 +1405,68 @@ function rain(on){
   }
   if(rainRaf) cancelAnimationFrame(rainRaf);
   if(still){ for(let k=0;k<40;k++) frame(1e9+k*100); } else rainRaf=requestAnimationFrame(frame);
+}
+// Titan-Hintergrund: Mauer am Horizont, aufsteigender Dampf, ziehende Vögel, Glut (nur im Titan-Modus)
+let titanOn=false, titanRaf=null, titanLast=0;
+function titan(on){
+  titanOn=on; const c=$("titan"); if(!c) return;
+  if(!on){ if(titanRaf) cancelAnimationFrame(titanRaf); titanRaf=null; return; }
+  const x=c.getContext("2d"); let W=0,H=0, steam=[], birds=[], embers=[], t0=0;
+  const R=(a,b)=>a+Math.random()*(b-a);
+  function wallY(){ return H*0.72; }
+  function newSteam(init){ return {x:R(0,W), y:init?R(H*0.3,wallY()):wallY()+R(-10,20), r:R(40,110), vy:R(.15,.45), vx:R(-.15,.15), a:0, life:R(0,1)*(init?1:0)} }
+  function newBird(init){ return {x:init?R(0,W):W+R(20,200), y:R(H*.12,H*.5), s:R(.6,1.2), v:R(.6,1.4), ph:R(0,6)} }
+  function newEmber(init){ return {x:R(0,W), y:init?R(0,H):H+5, v:R(.3,.9), dx:R(-.3,.3), r:R(.8,2.2), a:R(.3,.9)} }
+  function size(){ W=c.width=innerWidth; H=c.height=innerHeight;
+    steam=Array.from({length:18},()=>newSteam(true)); birds=Array.from({length:7},()=>newBird(true)); embers=Array.from({length:50},()=>newEmber(true)); }
+  size(); window.addEventListener("resize",()=>{ if(titanOn) size(); });
+  function wall(){
+    const y=wallY();
+    const g=x.createLinearGradient(0,y,0,H); g.addColorStop(0,"#4a3a2e"); g.addColorStop(1,"#1d1510");
+    x.fillStyle=g; x.fillRect(0,y,W,H-y);
+    // Zinnen
+    x.fillStyle="#4a3a2e"; for(let i=0;i<W;i+=46) x.fillRect(i,y-10,26,12);
+    // Steinfugen
+    x.strokeStyle="rgba(0,0,0,.35)"; x.lineWidth=1;
+    for(let r=0, yy=y+18; yy<H; r++, yy+=22){ x.beginPath(); x.moveTo(0,yy); x.lineTo(W,yy); x.stroke();
+      for(let i=(r%2)*30; i<W; i+=60){ x.beginPath(); x.moveTo(i,yy-22); x.lineTo(i,yy); x.stroke(); } }
+    // Lichtkante oben
+    x.fillStyle="rgba(255,170,90,.18)"; x.fillRect(0,y-10,W,2);
+  }
+  function sky(){
+    const g=x.createLinearGradient(0,0,0,wallY());
+    g.addColorStop(0,"#120a07"); g.addColorStop(.55,"#3a160b"); g.addColorStop(1,"#9a4a22");
+    x.fillStyle=g; x.fillRect(0,0,W,wallY());
+    // tief stehende Sonne
+    const s=x.createRadialGradient(W*.72,wallY(),0,W*.72,wallY(),H*.45);
+    s.addColorStop(0,"rgba(255,180,90,.55)"); s.addColorStop(1,"rgba(255,120,50,0)");
+    x.fillStyle=s; x.fillRect(0,0,W,wallY());
+  }
+  function draw(dt){
+    sky();
+    // Dampfwolken hinter der Mauer
+    for(const p of steam){ p.life+=dt*0.00012; p.y-=p.vy*dt*0.06; p.x+=p.vx*dt*0.06; p.r+=0.02*dt*0.06;
+      const a=Math.sin(Math.min(1,p.life)*Math.PI)*0.22;
+      const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); g.addColorStop(0,`rgba(240,225,205,${a})`); g.addColorStop(1,"rgba(240,225,205,0)");
+      x.fillStyle=g; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill();
+      if(p.life>=1) Object.assign(p,newSteam(false)); }
+    wall();
+    // Vögel
+    x.strokeStyle="rgba(20,10,6,.85)"; x.lineWidth=2; x.lineCap="round";
+    for(const b of birds){ b.x-=b.v*dt*0.06; b.ph+=dt*0.012; const w=10*b.s, f=Math.sin(b.ph)*5*b.s;
+      x.beginPath(); x.moveTo(b.x-w,b.y-f); x.quadraticCurveTo(b.x-w/2,b.y-4*b.s,b.x,b.y); x.quadraticCurveTo(b.x+w/2,b.y-4*b.s,b.x+w,b.y-f); x.stroke();
+      if(b.x<-30) Object.assign(b,newBird(false)); }
+    // Glut
+    for(const e of embers){ e.y-=e.v*dt*0.06; e.x+=e.dx*dt*0.06+Math.sin((e.y+e.x)/40)*0.2;
+      x.fillStyle=`rgba(255,${120+Math.random()*60|0},60,${e.a})`; x.beginPath(); x.arc(e.x,e.y,e.r,0,7); x.fill();
+      if(e.y<-10) Object.assign(e,newEmber(false)); }
+  }
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(t){ if(!titanOn) return; const dt=Math.min(100,t-(t0||t)); t0=t;
+    if(t-titanLast>33){ titanLast=t; draw(Math.max(dt,16)); }
+    titanRaf=requestAnimationFrame(frame); }
+  if(titanRaf) cancelAnimationFrame(titanRaf);
+  if(still) draw(16); else { t0=0; titanRaf=requestAnimationFrame(frame); }
 }
 const savedTheme=store.get("tp_theme",null); applyTheme(THEMES.some(z=>z[0]===savedTheme)?savedTheme:themeNow());
 
