@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipp-Profi Mittelschule</title>
+<meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern – Name und Klasse wählen, Text abschreiben, Auswertung mit Fehlerprozent, Mindestanschlägen, LRS-Ausgleich und Note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ff; --bg2:#e9f7f5; --surface:#ffffff; --surface2:#f7f6fd; --line:#e3e0f2;
+  --text:#1d1b33; --muted:#6a6787; --accent:#6d4aff; --accent2:#00b8a3; --accent-ink:#ffffff;
+  --ok:#14a06e; --ok-bg:#dcf5ea; --bad:#e2335b; --bad-bg:#fde1e7; --warn:#f2a20c;
+  --cursor:#ffe27a; --band:#efeaff; --shadow:0 10px 30px rgba(60,40,140,.10);
+  --f-lp:#ff8fab; --f-lr:#ffb86b; --f-lm:#ffe07a; --f-li:#8fe3a1; --f-ri:#7fd6ff; --f-rm:#a8b8ff; --f-rr:#d4a5ff; --f-rp:#ff9ee6; --f-th:#cfd4dc;
+  --key:#ffffff; --key-ink:#2a2840;
+  --g1:#14a06e; --g2:#5cb82e; --g3:#d6a90a; --g4:#f07f1b; --g5:#e2335b; --g6:#9c1b3d;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
+    --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
+    --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --band:#26244a; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --key:#2a2944; --key-ink:#f1f0ff;
+    --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
+  --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
+  --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --band:#26244a; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --key:#2a2944; --key-ink:#f1f0ff;
+  --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text);
+  background:radial-gradient(1200px 600px at 10% -10%, var(--bg2), transparent 60%), var(--bg);
+  min-height:100vh; line-height:1.5;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.logo .mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.1rem;box-shadow:var(--shadow)}
+.logo small{display:block;font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:0}
+.spacer{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:.9rem}
+.iconbtn:hover{border-color:var(--accent)}
+
+.steps{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.step{flex:1;min-width:120px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.step b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:.85rem;flex:none}
+.step.active{color:var(--text);border-color:var(--accent);box-shadow:var(--shadow)}
+.step.active b{background:var(--accent);color:var(--accent-ink)}
+.step.done b{background:var(--accent2);color:#fff}
+
+.screen{display:none;animation:fade .35s ease}
+.screen.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+h1{font-size:clamp(1.6rem,3.5vw,2.4rem);margin:0 0 6px;letter-spacing:-.03em;line-height:1.15}
+h2{font-size:1.2rem;margin:0 0 12px}
+h3{font-size:1rem;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}
+label.lbl{display:block;font-weight:600;margin:0 0 8px}
+input.txt{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface2);font-size:1.1rem;outline:none}
+input.txt:focus{border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+
+.group{margin-bottom:14px}
+.group h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--surface2);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(-1px)}
+
+.btn{border:0;border-radius:14px;padding:14px 22px;font-weight:600;cursor:pointer;font-size:1rem;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+.btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn.ghost{background:var(--surface2);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+
+/* Ziel & LRS */
+.goal{margin-top:18px;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),color-mix(in srgb,var(--accent2) 14%,var(--surface)));border:1px solid var(--line)}
+.goal .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.goal .l{font-weight:600;font-size:1.1rem;margin-top:2px}
+.goal .n{font-size:1.8rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.lrsbox{margin-top:18px;border:2px dashed var(--line);border-radius:18px;padding:14px 16px}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}
+.toggle input{width:1.3rem;height:1.3rem;accent-color:var(--accent)}
+.lrsrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+select.sel{padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface2)}
+
+/* Textauswahl */
+.texts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-height:430px;overflow-y:auto;padding:4px}
+.tcard{border:2px solid var(--line);background:var(--surface2);border-radius:16px;padding:12px 14px;cursor:pointer;transition:.15s;text-align:left;display:flex;flex-direction:column;gap:4px}
+.tcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tcard.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+.tcard .nr{font-size:.75rem;font-weight:800;color:var(--accent)}
+.tcard .tt{font-weight:600}
+.tcard .meta{font-size:.78rem;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.modes{grid-template-columns:1fr}}
+.mode{border:2px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px;cursor:pointer;text-align:left}
+.mode b{display:block}
+.mode span{font-size:.85rem;color:var(--muted)}
+.mode.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+
+/* Schreiben */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+@media (max-width:700px){.hud{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .v.low{color:var(--bad)}
+.prog{margin-bottom:14px}
+.prog-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.prog-top .k{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .2s linear}
+.prog.done .bar i{background:var(--ok)}
+.prog.done #progTxt{color:var(--ok)}
+.crowns{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;min-height:26px}
+.crowns svg{width:24px;height:22px;opacity:.18;filter:grayscale(1);transition:.3s;transform:scale(.85)}
+.crowns svg.on{opacity:1;filter:none;transform:scale(1)}
+.typecard{padding:18px}
+.vorlage{position:relative;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(1rem,2vw,1.25rem);line-height:2;height:8.2em;overflow:hidden;padding:4px 6px 4px 22px;border-radius:12px;background:var(--surface2);user-select:none;overflow-wrap:break-word}
+.vorlage span.t{color:var(--muted)}
+.vorlage span.cur{background:var(--accent);color:var(--accent-ink);border-radius:4px;box-shadow:0 0 0 2px var(--accent)}
+.vorlage .lm{position:absolute;left:6px;width:0;height:0;border-left:9px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent;transition:top .15s}
+.vorlage .band{position:absolute;left:0;right:0;background:var(--band);z-index:0;transition:top .15s}
+.vorlage .txtl{position:relative;z-index:1}
+textarea.inp{width:100%;margin-top:12px;height:7.5em;resize:none;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:10px 12px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(1rem,2vw,1.2rem);line-height:1.8;outline:none}
+textarea.inp:focus{border-color:var(--accent)}
+.fingerhint{margin-top:10px;font-size:.95rem;color:var(--muted);text-align:center;min-height:1.6em}
+.fingerhint b{color:var(--text)}
+.msg{color:var(--bad);font-weight:600;min-height:1.4em;margin:8px 0 0}
+
+/* Tastatur */
+.kb{margin:12px auto 0;max-width:860px;display:flex;flex-direction:column;gap:5px;user-select:none}
+.kr{display:flex;gap:5px}
+.key{flex:1 1 0;height:42px;border-radius:9px;background:var(--fc,var(--key));color:var(--key-ink);border:1px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:600;position:relative;border-bottom-width:3px;transition:transform .06s}
+.key.home::after{content:"";position:absolute;bottom:6px;width:12px;height:2px;border-radius:2px;background:currentColor;opacity:.6}
+.key.next{outline:3px solid var(--accent);outline-offset:1px;transform:translateY(-2px);z-index:1;background:var(--cursor)}
+.key.press{transform:translateY(2px)}
+@media (max-width:640px){.key{height:30px;font-size:.62rem;border-radius:6px}.kb{gap:3px}.kr{gap:3px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.wbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap}
+
+/* Auswertung */
+.res-head{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+@media (max-width:640px){.res-head{grid-template-columns:1fr;text-align:center}}
+.grade{width:170px;height:170px;border-radius:40px;display:grid;place-items:center;color:#fff;position:relative;margin:auto;box-shadow:var(--shadow)}
+.grade .n{font-size:5.5rem;font-weight:800;line-height:1}
+.grade .w{position:absolute;bottom:14px;font-size:.85rem;font-weight:600}
+.grade .tag{position:absolute;top:12px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+@media (max-width:700px){.res-stats{grid-template-columns:repeat(2,1fr)}}
+.res-stats .stat .v{font-size:1.4rem}
+.res-stats .stat .s{font-size:.75rem;color:var(--muted)}
+.calc{font-size:.88rem;color:var(--muted);background:var(--surface2);border-radius:14px;padding:12px 16px;margin-top:18px;font-family:"JetBrains Mono",ui-monospace,monospace;overflow-x:auto;line-height:1.8}
+.calc b{color:var(--text)}
+.sec{margin-top:26px}
+.tablewrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+table.t th{color:var(--muted);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+table.t tr.me td{background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:700}
+table.t td.me{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:800}
+.keys2{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+@media (max-width:760px){.keys2{grid-template-columns:1fr}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.cmp{grid-template-columns:1fr}}
+.cmp .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:4px}
+.txtbox{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9rem;line-height:1.7;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.txtbox .bad{background:var(--bad-bg);color:var(--bad);font-weight:700;text-decoration:underline}
+.praise{font-size:1.05rem;margin:6px 0 0}
+.printhead{display:none}
+
+dialog{border:0;border-radius:22px;padding:0;max-width:900px;width:calc(100% - 32px);background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,50,.55)}
+.dlg{padding:24px}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+@media print{
+  body{background:#fff;color:#000}
+  header.top,.steps,.actions,.noprint,#confetti{display:none!important}
+  .card{box-shadow:none;border:1px solid #bbb}
+  .printhead{display:block;margin-bottom:12px}
+  .screen{display:none!important}
+  #s-result{display:block!important}
+  .txtbox{max-height:none}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><div class="mark">⌨</div><div>Tipp-Profi<small>Tastschreiben · Mittelschule Bayern · Klassen 5 bis 10</small></div></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="themeBtn" title="Hell/Dunkel umschalten">🌓 Design</button>
+    <button class="iconbtn" id="teacherBtn" title="Erwartungshorizont und Notenschlüssel">📋 Lehrkraft</button>
+  </header>
+
+  <nav class="steps" aria-label="Fortschritt">
+    <div class="step" data-s="1"><b>1</b>Name &amp; Klasse</div>
+    <div class="step" data-s="2"><b>2</b>Text wählen</div>
+    <div class="step" data-s="3"><b>3</b>Schreiben</div>
+    <div class="step" data-s="4"><b>4</b>Auswertung</div>
+  </nav>
+
+  <!-- 1: Name & Klasse -->
+  <section class="screen" id="s-start">
+    <div class="card">
+      <h1>Hey! Bereit für deinen Tipp-Test? 🚀</h1>
+      <p class="lead">Trag deinen Namen ein und wähle deine Klasse. Danach suchst du dir einen Text aus.</p>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="name">Dein Name</label>
+          <input class="txt" id="name" placeholder="Vor- und Nachname" autocomplete="off" maxlength="40">
+          <div class="goal" id="goalBox" hidden>
+            <div class="k">Ziel für heute · <span id="goalWhen"></span></div>
+            <div class="l" id="goalLine"><span id="goalKl"></span>: mindestens <span class="n" id="goalN"></span> Anschläge</div>
+            <div class="l" id="goalNone" hidden>Blind schreiben ist der Schlüssel zum Erfolg! 👑 Sammle beim Schreiben Kronen – alle 25 Anschläge eine.</div>
+          </div>
+          <div class="lrsbox">
+            <label class="toggle" title="Nachteilsausgleich bei Lese-Rechtschreib-Schwäche"><input type="checkbox" id="lrs"> LRS-Nachteilsausgleich</label>
+            <div class="lrsrow" id="lrsRow" hidden>
+              <label for="lrsPct">Zusätzliche Anschläge:</label>
+              <select class="sel" id="lrsPct"></select>
+            </div>
+            <p class="note" style="margin:8px 0 0">Nur nach Absprache mit der Lehrkraft. Die gewählte Prozentzahl wird zu deinen geschriebenen Anschlägen dazugerechnet.</p>
+          </div>
+        </div>
+        <div>
+          <label class="lbl">Deine Klasse</label>
+          <div id="classGroups"></div>
+          <p class="note" style="margin-top:14px">💡 Finger auf die Grundreihe: <b>A S D F</b> links, <b>J K L Ö</b> rechts, Daumen auf der Leertaste. Die Erhebungen auf F und J helfen dir, ohne Hinsehen die Position zu finden.</p>
+        </div>
+      </div>
+      <div class="actions"><button class="btn primary" id="toTexts" disabled>Weiter zur Textauswahl →</button></div>
+    </div>
+  </section>
+
+  <!-- 2: Textauswahl -->
+  <section class="screen" id="s-texts">
+    <div class="card">
+      <h1>Such dir einen Text aus 📄</h1>
+      <p class="lead" id="textsLead"></p>
+      <div class="texts" id="textList"></div>
+      <div class="sec">
+        <h2>Modus ⏱</h2>
+        <div class="modes">
+          <button class="mode" data-m="std"><b>Standard</b><span>Du schreibst den Text ab und klickst am Ende auf „Auswerten“. Der Text wiederholt sich.</span></button>
+          <button class="mode" data-m="10"><b>10-Minuten-Modus</b><span>Die Zeit läuft 10 Minuten ab dem ersten Anschlag, dann wird automatisch ausgewertet.</span></button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" data-go="1">← Zurück</button>
+        <button class="btn primary" id="toType" disabled>Los geht's ⌨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3: Schreiben -->
+  <section class="screen" id="s-type">
+    <div class="hud">
+      <div class="stat"><div class="k" id="timeLabel">Zeit</div><div class="v" id="hTime">0:00</div></div>
+      <div class="stat"><div class="k">Anschläge</div><div class="v" id="hChars">0</div></div>
+      <div class="stat"><div class="k">Anschläge / Min.</div><div class="v" id="hSpeed">0</div></div>
+      <div class="stat"><div class="k">Text</div><div class="v" id="hText" style="font-size:1rem;line-height:1.3;padding-top:6px"></div></div>
+    </div>
+    <div class="prog" id="prog" hidden>
+      <div class="crowns" id="crowns" aria-hidden="true"></div>
+      <div class="prog-top"><span class="k" id="progLbl">Mindestanschläge</span><span id="progTxt"></span></div>
+      <div class="bar" role="progressbar" aria-label="Fortschritt"><i id="progFill"></i></div>
+    </div>
+    <div class="card typecard">
+      <div class="vorlage" id="vorlage" aria-hidden="true"><span class="band" id="band"></span><span class="lm" id="lm"></span><div class="txtl" id="vtxt"></div></div>
+      <textarea class="inp" id="inp" placeholder="Hier tippen. Die Zeit startet mit dem ersten Zeichen." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Eingabefeld"></textarea>
+      <div class="fingerhint" id="fingerhint"></div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="kb" id="kb"></div>
+    <div class="legend" id="legend"></div>
+    <div class="wbar noprint">
+      <label class="toggle" style="font-weight:400;color:var(--muted)"><input type="checkbox" id="kbToggle" checked> Bildschirmtastatur zeigen</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="abortBtn">✕ Abbrechen</button>
+        <button class="btn primary" id="evalBtn">✓ Auswerten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: Auswertung -->
+  <section class="screen" id="s-result">
+    <div class="card">
+      <div class="printhead"><b>Tipp-Profi – Auswertung Tastschreiben</b></div>
+      <div class="res-head">
+        <div class="grade" id="gradeBox"><span class="tag">Note</span><span class="n" id="gNum">1</span><span class="w" id="gWord">sehr gut</span></div>
+        <div>
+          <h1 id="rTitle"></h1>
+          <p class="praise" id="rPraise"></p>
+          <p class="note" id="rMeta" style="margin-top:8px"></p>
+        </div>
+      </div>
+      <div class="res-stats" id="rStats"></div>
+      <div class="calc" id="rCalc"></div>
+
+      <div class="sec">
+        <h2>Notenschlüssel</h2>
+        <div class="keys2">
+          <div>
+            <p class="note" style="margin:0 0 6px"><b>Fehlerprozent = Fehler × 100 : Gesamtanschläge</b></p>
+            <div class="tablewrap"><table class="t" id="nslTable"></table></div>
+          </div>
+          <div>
+            <p class="note" style="margin:0 0 6px"><b>Mindestanschlagszahl nicht erreicht:</b> zusätzliche Fehler</p>
+            <div class="tablewrap"><table class="t" id="penTable"></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>Fehler im Text ✏️</h2>
+        <p class="note" style="margin:0 0 8px">Rot markiert sind falsche, fehlende und überzählige Zeichen.</p>
+        <div class="cmp">
+          <div><div class="k">Vorlage</div><div class="txtbox" id="txtRef"></div></div>
+          <div><div class="k">Deine Eingabe</div><div class="txtbox" id="txtIn"></div></div>
+        </div>
+      </div>
+
+      <div class="sec noprint" id="histSec">
+        <h2>Bisherige Ergebnisse auf diesem Gerät</h2>
+        <div class="tablewrap"><table class="t" id="histTable"></table></div>
+      </div>
+      <p class="note noprint" id="copied" role="status" style="text-align:right;margin:10px 0 0"></p>
+      <div class="actions">
+        <button class="btn ghost" id="copyBtn">📋 Ergebnis kopieren</button>
+        <button class="btn ghost" id="printBtn">🖨 Drucken / PDF</button>
+        <button class="btn ghost" data-go="2">📄 Anderer Text</button>
+        <button class="btn ghost" data-go="1">👤 Neue Person</button>
+        <button class="btn primary" id="againBtn">↻ Nochmal</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Lehrkraft-Infos -->
+<dialog id="dlg">
+  <div class="dlg">
+    <h2>📋 Erwartungshorizont Tastschreiben</h2>
+    <p class="note" style="margin-top:0">Mindestanschläge je Klasse und Monat (September bis Juli; im August gilt der Septemberwert). Die 5. und 6. Klasse haben keine Mindestanschlagszahl – dort werden Kronen gesammelt (bis 500 Anschläge).</p>
+    <div class="tablewrap"><table class="t" id="goalTable"></table></div>
+    <h3 style="margin-top:20px">So wird bewertet</h3>
+    <ol class="note" style="margin:0;padding-left:1.2rem;line-height:1.7">
+      <li><b>Anschläge</b> = geschriebene Zeichen; bei LRS-Ausgleich + gewählte Prozent (5–50 %).</li>
+      <li><b>Fehler</b> = Abgleich mit der Vorlage: falsches, fehlendes oder überzähliges Zeichen = je 1 Fehler.</li>
+      <li><b>Zusatzfehler</b>, wenn die Mindestanschlagszahl nicht erreicht ist: je volle 100 fehlende Anschläge 1 Fehler (höchstens 6).</li>
+      <li><b>Fehlerprozent</b> = Fehler × 100 : Anschläge → Note nach Notenschlüssel (bis 0,10 % = 1 … ab 0,51 % = 6).</li>
+      <li><b>Anschläge pro Minute</b> werden zur Information angezeigt; im 10-Minuten-Modus zählen genau 600 Sekunden.</li>
+    </ol>
+    <div class="actions">
+      <button class="btn ghost" id="clearHist">Verlauf auf diesem Gerät löschen</button>
+      <button class="btn primary" id="closeDlg">Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Texte je Klasse (aus dem Element „Tastschreibtrainer“) ---------- */
+const TEXTS = {
+ "5": [
+  {
+   "t": "asdf jklö",
+   "s": "asdf jklö asdf jklö fdsa ölkj fdsa ölkj aaa sss ddd fff jjj kkk lll ööö as df jk lö sa fd kj öl ad sf jl kö ads fsa jkl ölk fall da falls las all als ja saal dass kalk fass öl lass das falls als das saal ja öl all kalk dass fass"
+  },
+  {
+   "t": "Übungen",
+   "s": "das las saal kalk all falls lass als fass dass ja öl da fall ja als kalk dass öl da saal las"
+  },
+  {
+   "t": "g und h",
+   "s": "fff fgf ggg fgf jjj jhj hhh jhj gh hg gg hh ghg hgh saga glas half gag hag lag ag hals gas sah kahl sah lag hals half glas hag saga gas gag ag kahl"
+  },
+  {
+   "t": "Großschreibung",
+   "s": "Aa Ss Dd Ff Gg Hh Jj Kk Ll Öö Saga falls Als lag Gag kahl Ja gas Hals lass Saal all Half fass Fall öl Dass las Da kalk Ag das Sah hag Glas saga"
+  },
+  {
+   "t": "Komma",
+   "s": "k,k k,k ,k, ,k, das, als, lass, fass, glas, glas las, ja lag, hals als, sah fass, saga saal, ag öl, half das, gas gag, falls hag, dass da, kahl lass, all kalk, fall las, da ja, all fall"
+  },
+  {
+   "t": "Punkt",
+   "s": "l.l l.l .l. .l. das. als. glas. saal. hals. Das sah, falls hag. Ja als, dass hals. Kalk fass, das half. Fass saga, half glas saal. Falls das, als dass. Falls saal ag. Lag dass, fass gag. Das half kalk."
+  },
+  {
+   "t": "e und i",
+   "s": "ddd ded eee ded kkk kik iii kik ei ie ee ii eie iei galilei kasse jede fell egal leid höhe sieg kiel lage lied die heil lief je geh klasse liege ki dieses helle sage Fall des fass. Elf egal, hefe sei. Edelgase ag saga."
+  },
+  {
+   "t": "Übungen",
+   "s": "eisig lied dieses hilfe seife alles die fass idee ölig gag heil sie klasse eifel egal lage kiel lag lass sage da Edelgase hefe galilei. Elf leise, alle fass. Hilfe eisdiele, lief alles leises. Ölig diese, galilei leise. Es helle, feld lied."
+  },
+  {
+   "t": "r und u",
+   "s": "fff frf rrr frf jjj juj uuu juj ru ur rr uu rur uru keller riss jahre fuss lehrer fahrrad laufe ruhig ruder riesige erde fehler hause reis fair erfuhr jeder jahr geduldig reif akkus regel Jedes fluss, esel saal. Hag jahr, sei hagel haus. Fass die fehler."
+  },
+  {
+   "t": "Übungen",
+   "s": "jedes essig glas fahrrad kalk real rad adresse kai rief hag reif darf riesiges dieses her eule seife erde ihrer regale gerade Sehr herr jede. Sieg darf, sei eis. Drei alles eifel. Jeder rief, eier rad lied. Riesige hagel, eile lage."
+  },
+  {
+   "t": "w und o",
+   "s": "sss sws www sws lll lol ooo lol wo ow ww oo wow owo world hohler dose dorfes gehweg hose wer ohr radweg wolke wurde wohl kakao sodass hohe weder solle kohle wiese sogar ole floss Okular war wurde. Wir feld, frage wolke. Sogar geduldig ag."
+  },
+  {
+   "t": "Übungen",
+   "s": "folge galilei flog weg fall dieses lehre weise esel diese ihr gehweg kakao auf riesiges der ihrer heraus karlsruhe alles reise solle Sohle lehre wo. Wolle griff, kakao uhr wohl. Wehr woher, igel öliger jahr. Hag sowie, fiel sarah falls. Sohle lage, du höher."
+  },
+  {
+   "t": "t und z",
+   "s": "fff ftf ttt ftf jjj jzj zzz jzj tz zt tt zz tzt ztz steht ersetzt haushalts lehrkraft foto gelehrte zweifel rotes futterstelle kalkulierte fritz tage heftig etwas sollte teurer gesagt herz gerettet steif torffreie sortierte Solle gurte, referat leid. Rief auf löst. Tage steigt, ast ruhig liegt."
+  },
+  {
+   "t": "Übungen",
+   "s": "weite kreis wehr droht fast hier ewig erfuhr kalk kasse dauerhaft gesetzt karotte flog sollte jede seite freute wird weise zu wahrheit Leute erst, kette dort getreide. Eile karlsruhe, artikel ersetzt. Erfolg her, duftete kakao. Stört alte oder. Sogar kalte, flog der wert."
+  },
+  {
+   "t": "v und m",
+   "s": "fff fvf vvv fvf jjj jmj mmm jmj vm mv vv mm vmv mvm vergisst im ermutigte gelöstem kammer ausgemalt gutem heimweg lithium stellvertreter limes musik verteilt heimweh kommt mia moore umgekehrt gummitier kaufvertrag mama volk Hals aus altertum. Weise reis sei. Riss musste gutes."
+  },
+  {
+   "t": "Übungen",
+   "s": "metall emre tue torwarts mauerreste trotzdem ratsam sarah lehrkraft reise ihrer verweht gelöstem gewissheit kauf gar vorteil wege tierarzt fall lief keller Essig alter dieses. Werde hartes, mauer floss dass. Umkreist lass reise. Hervor stellte, gute vogel holte. Mittags freudig fetthaltiger."
+  },
+  {
+   "t": "b und n",
+   "s": "fff fbf bbb fbf jjj jnj nnn jnj bn nb bb nn bnb nbn gartenbesitzer lernten aber funktionierende insektenwiese heinz rieten hand fensterglas anstieg ging erbe indikatorlösung durften abend herstellung kannst beide miteinander gehirn neuerung verfahren Honigbienen verteilte absender. Jahreszeit dagegen erneut. Bahnt reflektoren, anstieg krank."
+  },
+  {
+   "t": "Übungen",
+   "s": "kurzen helfen brief wegzulegen farblosen ragte liefen verdientes essensreste kiste erraten bau vorgestellt so verwahrt ergeben warum versteht zuhause anerkannte hausmeister brieffreundin Bald enorm musik. Noah still zelt. Angetrieben weinten hinzu. Jahren abgestorbene, stöbern beziehen. Verringern wer, dankbar wattwanderungen bestes."
+  }
+ ],
+ "6": [
+  {
+   "t": "asdf jklö",
+   "s": "asdf jklö asdf jklö fdsa ölkj fdsa ölkj aaa sss ddd fff jjj kkk lll ööö as df jk lö sa fd kj öl ad sf jl kö ads fsa jkl ölk fall da falls las all als ja saal dass kalk fass öl lass das falls als das saal ja öl all kalk dass fass"
+  },
+  {
+   "t": "Übungen",
+   "s": "das las saal kalk all falls lass als fass dass ja öl da fall ja als kalk dass öl da saal las"
+  },
+  {
+   "t": "g und h",
+   "s": "fff fgf ggg fgf jjj jhj hhh jhj gh hg gg hh ghg hgh saga glas half gag hag lag ag hals gas sah kahl sah lag hals half glas hag saga gas gag ag kahl"
+  },
+  {
+   "t": "Großschreibung",
+   "s": "Aa Ss Dd Ff Gg Hh Jj Kk Ll Öö Saga falls Als lag Gag kahl Ja gas Hals lass Saal all Half fass Fall öl Dass las Da kalk Ag das Sah hag Glas saga"
+  },
+  {
+   "t": "Komma",
+   "s": "k,k k,k ,k, ,k, das, als, lass, fass, glas, glas las, ja lag, hals als, sah fass, saga saal, ag öl, half das, gas gag, falls hag, dass da, kahl lass, all kalk, fall las, da ja, all fall"
+  },
+  {
+   "t": "Punkt",
+   "s": "l.l l.l .l. .l. das. als. glas. saal. hals. Das sah, falls hag. Ja als, dass hals. Kalk fass, das half. Fass saga, half glas saal. Falls das, als dass. Falls saal ag. Lag dass, fass gag. Das half kalk."
+  },
+  {
+   "t": "e und i",
+   "s": "ddd ded eee ded kkk kik iii kik ei ie ee ii eie iei galilei kasse jede fell egal leid höhe sieg kiel lage lied die heil lief je geh klasse liege ki dieses helle sage Fall des fass. Elf egal, hefe sei. Edelgase ag saga."
+  },
+  {
+   "t": "Übungen",
+   "s": "eisig lied dieses hilfe seife alles die fass idee ölig gag heil sie klasse eifel egal lage kiel lag lass sage da Edelgase hefe galilei. Elf leise, alle fass. Hilfe eisdiele, lief alles leises. Ölig diese, galilei leise. Es helle, feld lied."
+  },
+  {
+   "t": "r und u",
+   "s": "fff frf rrr frf jjj juj uuu juj ru ur rr uu rur uru keller riss jahre fuss lehrer fahrrad laufe ruhig ruder riesige erde fehler hause reis fair erfuhr jeder jahr geduldig reif akkus regel Jedes fluss, esel saal. Hag jahr, sei hagel haus. Fass die fehler."
+  },
+  {
+   "t": "Übungen",
+   "s": "jedes essig glas fahrrad kalk real rad adresse kai rief hag reif darf riesiges dieses her eule seife erde ihrer regale gerade Sehr herr jede. Sieg darf, sei eis. Drei alles eifel. Jeder rief, eier rad lied. Riesige hagel, eile lage."
+  },
+  {
+   "t": "w und o",
+   "s": "sss sws www sws lll lol ooo lol wo ow ww oo wow owo world hohler dose dorfes gehweg hose wer ohr radweg wolke wurde wohl kakao sodass hohe weder solle kohle wiese sogar ole floss Okular war wurde. Wir feld, frage wolke. Sogar geduldig ag."
+  },
+  {
+   "t": "Übungen",
+   "s": "folge galilei flog weg fall dieses lehre weise esel diese ihr gehweg kakao auf riesiges der ihrer heraus karlsruhe alles reise solle Sohle lehre wo. Wolle griff, kakao uhr wohl. Wehr woher, igel öliger jahr. Hag sowie, fiel sarah falls. Sohle lage, du höher."
+  },
+  {
+   "t": "t und z",
+   "s": "fff ftf ttt ftf jjj jzj zzz jzj tz zt tt zz tzt ztz steht ersetzt haushalts lehrkraft foto gelehrte zweifel rotes futterstelle kalkulierte fritz tage heftig etwas sollte teurer gesagt herz gerettet steif torffreie sortierte Solle gurte, referat leid. Rief auf löst. Tage steigt, ast ruhig liegt."
+  },
+  {
+   "t": "Übungen",
+   "s": "weite kreis wehr droht fast hier ewig erfuhr kalk kasse dauerhaft gesetzt karotte flog sollte jede seite freute wird weise zu wahrheit Leute erst, kette dort getreide. Eile karlsruhe, artikel ersetzt. Erfolg her, duftete kakao. Stört alte oder. Sogar kalte, flog der wert."
+  },
+  {
+   "t": "v und m",
+   "s": "fff fvf vvv fvf jjj jmj mmm jmj vm mv vv mm vmv mvm vergisst im ermutigte gelöstem kammer ausgemalt gutem heimweg lithium stellvertreter limes musik verteilt heimweh kommt mia moore umgekehrt gummitier kaufvertrag mama volk Hals aus altertum. Weise reis sei. Riss musste gutes."
+  },
+  {
+   "t": "Übungen",
+   "s": "metall emre tue torwarts mauerreste trotzdem ratsam sarah lehrkraft reise ihrer verweht gelöstem gewissheit kauf gar vorteil wege tierarzt fall lief keller Essig alter dieses. Werde hartes, mauer floss dass. Umkreist lass reise. Hervor stellte, gute vogel holte. Mittags freudig fetthaltiger."
+  },
+  {
+   "t": "b und n",
+   "s": "fff fbf bbb fbf jjj jnj nnn jnj bn nb bb nn bnb nbn gartenbesitzer lernten aber funktionierende insektenwiese heinz rieten hand fensterglas anstieg ging erbe indikatorlösung durften abend herstellung kannst beide miteinander gehirn neuerung verfahren Honigbienen verteilte absender. Jahreszeit dagegen erneut. Bahnt reflektoren, anstieg krank."
+  },
+  {
+   "t": "Übungen",
+   "s": "kurzen helfen brief wegzulegen farblosen ragte liefen verdientes essensreste kiste erraten bau vorgestellt so verwahrt ergeben warum versteht zuhause anerkannte hausmeister brieffreundin Bald enorm musik. Noah still zelt. Angetrieben weinten hinzu. Jahren abgestorbene, stöbern beziehen. Verringern wer, dankbar wattwanderungen bestes."
+  }
+ ],
+ "7": [
+  {
+   "t": "Der Ersatzspieler",
+   "s": "Als der Torwart der Schulmannschaft am Morgen krank gemeldet wurde, sah Herr Brandt sofort zu Jonas hinüber. Er sagte ruhig, Jonas stehe heute im Tor. Jonas erschrak, denn er hatte noch nie in einem richtigen Spiel gehalten. In der Pause übte er mit Lena Würfe und Paraden, bis ihm die Hände wehtaten. Das Spiel gegen die Parkschule begann hektisch. Schon nach fünf Minuten flog der erste Ball auf sein Tor, und Jonas griff mutig zu. Er hielt ihn! Danach wurde er sicherer und rief seinen Mitspielern Anweisungen zu. Am Ende stand es 2:2, und Jonas hatte beim Elfmeter noch einmal gerettet. Die ganze Mannschaft jubelte, als wäre es ein Sieg gewesen. Abends erzählte er seiner Mutter stolz von dem Tag und wollte gleich weiterüben. Am nächsten Tag meldete er sich bei Herrn Brandt freiwillig für das Training."
+  },
+  {
+   "t": "Der Regenbogen",
+   "s": "Ein Regenbogen entsteht, wenn Sonnenlicht auf Regentropfen trifft. Das weiße Licht besteht eigentlich aus vielen Farben. Tritt es in einen Wassertropfen ein, wird es gebrochen, und die Farben werden dabei unterschiedlich stark abgelenkt. An der Rückseite des Tropfens wird das Licht gespiegelt und verlässt ihn dann wieder, wobei es noch einmal gebrochen wird. So fächert sich das Licht in seine Farben auf: Rot, Orange, Gelb, Grün, Blau und Violett. Damit wir einen Regenbogen sehen, muss die Sonne hinter uns stehen und vor uns müssen Regentropfen in der Luft hängen. Am besten klappt das, wenn die Sonne tief steht, also am Morgen oder am Abend. Manchmal sieht man über dem Hauptbogen einen zweiten, schwächeren Bogen, bei dem die Farben in umgekehrter Reihenfolge erscheinen. Er ist eigentlich ein Kreis."
+  },
+  {
+   "t": "Das verlorene Handy",
+   "s": "Mia suchte schon zehn Minuten nach ihrem Handy. Sie hatte es in der Schule noch gehabt, da war sie sich sicher. Im Bus fiel ihr ein, dass sie es nach dem Sportunterricht in der Umkleide gelassen haben könnte. Sofort stieg sie an der nächsten Haltestelle aus und lief zurück. Der Hausmeister, Herr Kaya, schloss gerade die Turnhalle ab. Er fragte freundlich, ob sie etwas Bestimmtes suche. Mia nickte atemlos. Er lächelte, griff in seine Jackentasche und holte ein Handy mit einer blauen Hülle hervor. Es habe auf der Bank gelegen, und er hätte es morgen abgegeben. Mia bedankte sich mehrmals und versprach, künftig besser aufzupassen. Zu Hause legte sie das Handy gleich auf ihren Schreibtisch und schrieb sich einen Zettel mit der Erinnerung an die Sporttasche. Am Morgen dankte sie dem Hausmeister noch einmal."
+  },
+  {
+   "t": "Die Honigbiene",
+   "s": "Eine Honigbiene lebt in einem Volk, das im Sommer aus bis zu 50000 Tieren bestehen kann. In der Mitte sitzt die Königin, die jeden Tag viele Eier legt. Die Arbeiterinnen putzen die Waben, füttern die Larven, bewachen den Eingang und sammeln Nektar. Findet eine Biene eine ergiebige Blumenwiese, kehrt sie zum Stock zurück und tanzt dort. Mit diesem Schwänzeltanz zeigt sie den anderen, in welche Richtung und wie weit sie fliegen müssen. Aus dem Nektar entsteht im Stock der Honig, den die Bienen als Vorrat für den Winter anlegen. Für ein Glas Honig fliegen die Tiere viele tausend Mal aus. Außerdem bestäuben sie beim Sammeln die Blüten, und deshalb sind sie für Obstbäume und viele andere Pflanzen sehr wichtig. Im Winter rücken die Bienen eng zusammen und halten sich gegenseitig warm."
+  },
+  {
+   "t": "Die Bibliothek im Keller",
+   "s": "Im Keller der alten Schule entdeckte Paul beim Aufräumen eine Tür, die niemand kannte. Sie klemmte, doch gemeinsam mit seinem Freund Ben drückte er sie auf. Dahinter lag ein kleiner Raum voller Regale und staubiger Bücher. Die beiden pusteten den Staub von den Einbänden und fanden Atlanten, Märchen und alte Schulhefte aus dem Jahr 1962. Sie holten sofort die Lehrerin, Frau Winkler, die vor Staunen kaum sprechen konnte. Schließlich sagte sie, das sei die erste Schülerbücherei unserer Schule, die man vor vielen Jahren einfach vergessen habe. In den folgenden Wochen putzte die ganze Klasse den Raum, sortierte die Bücher und klebte neue Schilder an. Heute treffen sich dort jeden Dienstag alle, die gern lesen, und Paul darf den Schlüssel verwalten, den er stets bei sich trägt."
+  },
+  {
+   "t": "Wie ein Akku funktioniert",
+   "s": "Ein Akku speichert elektrische Energie in Form von chemischer Energie. In den meisten Handys steckt ein Lithium-Ionen-Akku. Er besitzt zwei Elektroden, zwischen denen sich eine Flüssigkeit befindet. Beim Laden wandern winzige, geladene Teilchen, die Lithium-Ionen, von der einen zur anderen Elektrode und werden dort eingelagert. Beim Entladen wandern sie zurück, und dabei fließt ein Strom durch das Gerät. Mit der Zeit nutzt sich ein Akku ab, weil sich die Materialien im Inneren verändern. Hitze schadet ihm besonders, deshalb sollte man das Handy nicht in der prallen Sonne liegen lassen. Auch ständiges vollständiges Entladen ist ungünstig. Am wohlsten fühlt sich ein Akku, wenn er meistens zwischen etwa zwanzig und achtzig Prozent geladen ist. Alte Akkus gehören nie in den Hausmüll."
+  },
+  {
+   "t": "Das Klassenfoto",
+   "s": "Jedes Jahr im Herbst kam der Fotograf in die Schule, und jedes Jahr gab es Ärger. Diesmal wollte die 7b alles besser machen. Frau Schulte stellte alle nach Größe auf, und die Kleinen durften nach vorn. Doch kaum hob der Fotograf die Kamera, begann Tim zu kichern, und plötzlich lachte die halbe Klasse. Der Mann rief, sie sollten es noch einmal ganz ernst versuchen. Beim zweiten Versuch nieste Sarah, beim dritten fiel ein Stuhl um. Am Ende gab der Fotograf lachend auf und sagte, dann nehme er eben ein Bild, auf dem alle fröhlich seien. Als die Fotos eine Woche später verteilt wurden, waren sich alle einig. Es war das schönste Klassenfoto, das die Schule je gesehen hatte, denn jedes Gesicht strahlte, und niemand wirkte steif. Frau Schulte hängte das Bild später im Klassenzimmer neben der Tafel auf."
+  },
+  {
+   "t": "Die Römer in Germanien",
+   "s": "Vor rund 2000 Jahren gehörte ein großer Teil des heutigen Deutschlands zum Römischen Reich. Die Römer gründeten am Rhein und an der Donau Städte wie Köln, Trier und Augsburg. Sie brachten viele Neuerungen mit: Straßen aus festen Steinen, Wasserleitungen, Badehäuser und Steinhäuser mit Ziegeldächern. Auch der Weinbau kam durch sie in unser Land. Zum Schutz ihrer Grenze bauten sie den Limes, eine lange Linie aus Wachtürmen, Palisaden und Kastellen. Soldaten hielten dort Wache und kontrollierten den Handel. Viele Wörter, die wir noch heute benutzen, stammen aus dem Lateinischen, zum Beispiel Straße, Fenster, Mauer und Keller. Wer ein Museum besucht, kann Münzen, Krüge und Schmuck aus dieser Zeit betrachten und sich vorstellen, wie die Menschen damals lebten. Manche Reste des Limes kann man noch heute besuchen."
+  },
+  {
+   "t": "Ein Tag im Zoo",
+   "s": "Die Klasse 7a hatte lange auf diesen Ausflug gewartet. Am Eingang des Zoos verteilte Herr Lenz Arbeitsblätter, auf denen jeder ein Tier genauer beobachten sollte. Anna entschied sich für die Pinguine und zählte, wie oft sie in zehn Minuten ins Wasser sprangen. Deniz schrieb auf, was die Affen fraßen, und musste lachen, weil einer ihm einen Apfelrest zuwarf. Mittags saßen alle auf einer Wiese und aßen ihre Brote. Danach führte eine Tierpflegerin die Gruppe hinter die Kulissen und zeigte die Futterküche. Sie erklärte, dass jedes Tier einen eigenen Speiseplan hat. Auf der Rückfahrt im Bus waren alle müde, aber zufrieden. Anna hatte vier Seiten Notizen gemacht, und sie freute sich schon darauf, ihr Referat über Pinguine zu halten. Deniz wollte am liebsten gleich noch einmal hin."
+  },
+  {
+   "t": "Der Mond",
+   "s": "Der Mond ist der einzige natürliche Begleiter der Erde und etwa 384000 Kilometer von uns entfernt. Er leuchtet nicht selbst, sondern wirft das Licht der Sonne zurück. Weil er die Erde in rund 27 Tagen einmal umrundet, sehen wir von der Erde aus unterschiedlich große Teile seiner beleuchteten Seite. So entstehen die Mondphasen: Neumond, zunehmender Mond, Vollmond und abnehmender Mond. Die dunklen Flecken auf seiner Oberfläche sind riesige Ebenen aus erstarrter Lava, die man früher für Meere hielt. Die vielen Krater stammen von Einschlägen kleiner Himmelskörper. Auf dem Mond gibt es keine Luft und kein Wetter, deshalb bleiben Fußspuren dort sehr lange erhalten. Die Anziehungskraft ist nur etwa ein Sechstel so groß wie auf der Erde, und ein Mensch könnte dort viel höher springen."
+  },
+  {
+   "t": "Die Mutprobe",
+   "s": "Am Rand des Dorfes stand ein altes Wehr, von dem sich die Kinder erzählten, dass man dort mutig sein müsse. Kai wollte schon lange dazugehören, und so sagten die anderen, er solle vom Brett ins Wasser springen, dann sei er dabei. Kai stieg langsam hinauf. Unten sah das Wasser viel dunkler und tiefer aus als vom Ufer. Sein Herz schlug schnell, und seine Knie zitterten. Da fiel ihm ein, dass der Bademeister im Frühjahr gesagt hatte, die Strömung am Wehr sei gefährlich. Er drehte um und stieg wieder hinunter. Laut sagte er, dass er nicht springe. Einen Moment war es still. Dann nickte Mira und meinte, sie habe das auch nicht gewollt, sich aber nicht getraut, es zu sagen. Gemeinsam gingen sie zum Eisstand, und keiner sprach mehr von der Mutprobe. Kai merkte, dass Nein sagen oft mehr Mut braucht."
+  },
+  {
+   "t": "Passwörter richtig wählen",
+   "s": "Ein gutes Passwort schützt dein Konto vor fremdem Zugriff. Viele Menschen wählen leider Wörter wie 123456 oder den eigenen Namen, die sich leicht erraten lassen. Besser ist ein langes Passwort aus mehreren Wörtern, Ziffern und Sonderzeichen, zum Beispiel ein ganzer Satz, aus dem man die Anfangsbuchstaben nimmt. Je länger ein Passwort ist, desto mehr Zeit braucht ein Programm, um es durch Ausprobieren zu knacken. Wichtig ist auch, für jedes Konto ein eigenes Passwort zu verwenden. Sonst kann ein Angreifer, der eines davon kennt, gleich alle Konten öffnen. Gib dein Passwort niemals an Freunde weiter und schreibe es nicht auf einen Zettel am Bildschirm. Wer sich viele Passwörter nicht merken kann, nutzt einen Passwortmanager, der sie sicher verwahrt. Frage im Zweifel eine Lehrkraft oder deine Eltern um Rat."
+  },
+  {
+   "t": "Der Brief aus Kanada",
+   "s": "Eines Nachmittags lag ein dicker Umschlag mit bunten Briefmarken im Briefkasten. Emma erkannte die Handschrift sofort, denn ihre Brieffreundin Chloe aus Kanada schrieb ihr schon seit zwei Jahren. Gespannt riss sie den Umschlag auf. Darin steckten ein Brief auf Englisch, ein Foto von einem See und ein getrocknetes Ahornblatt. Chloe schrieb, dass bei ihr schon der erste Schnee gefallen sei und sie mit ihrem Bruder einen Schneemann gebaut habe. Emma las den Brief dreimal, weil sie nicht jedes Wort verstand, und schlug einige Vokabeln nach. Dann setzte sie sich an den Schreibtisch und begann ihre Antwort. Sie erzählte von der Schule, vom Regen und von ihrem Hund Fritz. Als Beilage legte sie ein Buchenblatt dazu, damit Chloe auch ein kleines Stück Deutschland in den Händen hielt."
+  },
+  {
+   "t": "Wie Papier entsteht",
+   "s": "Papier wird heute meistens aus Holz hergestellt, aber auch Altpapier ist ein wichtiger Rohstoff. Zuerst zerkleinert man das Holz und löst die feinen Fasern heraus. Mit viel Wasser entsteht daraus ein dünner Brei, den man Pulpe nennt. Dieser Brei wird auf ein riesiges, feines Sieb gegeben, durch das das Wasser abläuft. Zurück bleibt ein nasses Fasergeflecht, das anschließend gepresst und über heiße Walzen geführt wird. Dabei trocknet es und wird glatt. Am Ende wickelt eine Maschine das fertige Papier zu großen Rollen auf. Die Erfinder des Papiers lebten vor etwa 2000 Jahren in China. In Europa entstanden die ersten Papiermühlen erst viel später. Wer Altpapier sammelt, spart Holz, Wasser und Energie, denn aus einer Zeitung kann nach dem Recycling wieder neues Papier werden."
+  },
+  {
+   "t": "Das Baumhaus",
+   "s": "Seit dem Frühling planten Leon und sein Cousin Max ein Baumhaus im alten Apfelbaum. Sie zeichneten Pläne, sammelten Bretter und baten Opa Heinz um Hilfe. Er brachte Werkzeug mit und erklärte, wie man starke Balken sicher befestigt. Er mahnte, der Baum dürfe nicht leiden, deshalb nähmen sie Gurte statt Nägel. Die Jungen arbeiteten jeden Nachmittag, sägten, schraubten und maßen mehrmals nach. Einmal war ein Brett zu kurz, und sie mussten von vorn beginnen. Nach drei Wochen stand die kleine Plattform fest und gerade zwischen den Ästen. Zum Schluss malte Max ein Schild mit dem Namen Apfelhorst und hängte es an die Leiter. Am ersten Abend schliefen die beiden in Schlafsäcken dort oben und hörten zu, wie der Wind in den Blättern rauschte. Opa Heinz winkte ihnen aus dem Fenster zu."
+  },
+  {
+   "t": "Der Wasserkreislauf",
+   "s": "Das Wasser auf der Erde ist ständig in Bewegung, und diesen Weg nennt man Wasserkreislauf. Die Sonne erwärmt Meere, Flüsse und Seen, und ein Teil des Wassers verdunstet. Als unsichtbarer Wasserdampf steigt er in die Luft auf. In der Höhe ist es kalt, deshalb kühlt der Dampf ab und kondensiert zu winzigen Tröpfchen. Sie bilden Wolken. Werden die Tröpfchen größer und schwerer, fallen sie als Regen, Schnee oder Hagel zur Erde zurück. Ein Teil des Wassers fließt über Bäche und Flüsse wieder ins Meer. Ein anderer Teil sickert in den Boden und wird zu Grundwasser, aus dem wir unser Trinkwasser gewinnen. Auch Pflanzen geben über ihre Blätter Wasser an die Luft ab. So ist das Wasser, das wir heute trinken, schon unzählige Male um die Erde gewandert. Der Kreislauf hat weder Anfang noch Ende."
+  },
+  {
+   "t": "Die Klassenfahrt",
+   "s": "Endlich war es soweit: Die 7c fuhr für fünf Tage an die Nordsee. Im Bus wurde gesungen, geredet und gelacht, und Frau Albers musste mehrmals um Ruhe bitten. In der Jugendherberge verteilten sich die Schüler auf ihre Zimmer, und Nils entdeckte, dass sein Bett direkt am Fenster stand. Am zweiten Tag wanderte die Gruppe bei Ebbe durchs Watt. Der Wattführer zeigte ihnen Wattwürmer, Muscheln und kleine Krebse. Niemand beachtete, wie schmutzig die Hosen wurden. Abends spielten alle im Gemeinschaftsraum Karten. Am letzten Morgen sammelte jeder eine Muschel als Andenken. Auf der Heimfahrt schliefen viele ein, und als der Bus vor der Schule hielt, waren sich alle einig, dass diese Woche viel zu schnell vergangen war. Nils nahm sich vor, im Sommer mit seiner Familie wiederzukommen."
+  },
+  {
+   "t": "Das Internet",
+   "s": "Das Internet ist ein riesiges Netzwerk, in dem Millionen von Computern miteinander verbunden sind. Wenn du eine Webseite öffnest, schickt dein Gerät eine Anfrage an einen Server, das ist ein besonders leistungsfähiger Computer. Der Server sendet die Daten zurück, und dein Browser setzt daraus die Seite zusammen. Damit alles den richtigen Weg findet, hat jedes Gerät eine eigene Adresse, die IP-Adresse. Die Daten werden in kleine Päckchen zerlegt, die auf verschiedenen Wegen durch das Netz reisen und am Ziel wieder zusammengefügt werden. Die Verbindungen laufen über Kabel, auch tief unter dem Meer, und über Funk. Das World Wide Web ist nur ein Teil des Internets, denn auch E-Mails und Onlinespiele nutzen es. Wer surft, sollte bedenken, dass einmal veröffentlichte Daten kaum wieder zu löschen sind."
+  },
+  {
+   "t": "Der Zauberer vom Pausenhof",
+   "s": "In der großen Pause saß Felix immer allein auf der Bank und übte Kartentricks. Niemand wusste davon, bis ihm eines Tages der ganze Stapel aus der Hand rutschte und über den Boden flog. Einige Mitschüler halfen beim Aufsammeln und staunten über die Karten. Hanna fragte, ob er etwa zaubern könne. Felix wurde rot, doch dann zog er eine Karte hervor und bat sie, sich eine Zahl zu denken. Wenig später stand eine Gruppe um ihn herum und klatschte, als er die Karte aus Hannas Jackentasche zog. Von da an bildeten sich in jeder Pause kleine Zuschauerkreise. Felix verriet keinen seiner Tricks, aber er zeigte allen, die wollten, wie man die Karten richtig mischt. Im Frühjahr trat er sogar beim Schulfest auf der Bühne auf, und der Applaus war so laut, dass er ihn noch Tage später im Ohr hatte."
+  },
+  {
+   "t": "Der Fahrradhelm",
+   "s": "Jedes Jahr verunglücken in Deutschland viele Radfahrer, und oft sind Kopfverletzungen die Folge. Ein Fahrradhelm kann das Risiko deutlich senken. Er besteht außen aus hartem Kunststoff und innen aus einer Schicht aus Schaumstoff, die bei einem Aufprall die Wucht abfängt. Damit er schützt, muss er richtig sitzen: Er soll waagerecht auf dem Kopf liegen und die Stirn bedecken. Die Riemen bilden unter den Ohren ein Dreieck, und unter dem Kinn sollten nur ein bis zwei Finger Platz haben. Nach einem Sturz muss man den Helm ersetzen, auch wenn man außen keinen Schaden erkennt, denn der Schaumstoff kann beschädigt sein. Nach etwa fünf bis zehn Jahren sollte man ihn ohnehin austauschen. Helle Farben und reflektierende Streifen helfen außerdem, in der Dämmerung besser gesehen zu werden."
+  }
+ ],
+ "8": [
+  {
+   "t": "Das Praktikum",
+   "s": "Ben hatte sich für sein Praktikum in einer Tischlerei entschieden, weil er gern mit Holz arbeitete. Am ersten Morgen erklärte ihm der Meister, dass Genauigkeit wichtiger sei als Geschwindigkeit. Er sagte, man solle messen, anzeichnen, nochmals messen und erst dann sägen. Ben sollte ein kleines Regal bauen. Er maß sorgfältig, doch beim Sägen verrutschte das Brett, und eine Seite war zwei Millimeter zu kurz. Enttäuscht wollte er das Stück wegwerfen. Der Meister lachte freundlich und zeigte ihm, wie man aus dem Fehler eine Ablage für Schlüssel macht. Am Freitag stand das fertige Regal in der Werkstatt, und Ben war stolz. Er hatte gelernt, dass Fehler zum Handwerk gehören und dass man sie mit Geduld oft sogar nutzen kann. Zum Abschied durfte er das Regal mit nach Hause nehmen, und seine Eltern waren beeindruckt."
+  },
+  {
+   "t": "Wasserkreislauf",
+   "s": "Das Wasser auf der Erde befindet sich in einem ständigen Kreislauf, der von der Sonne angetrieben wird. Ihre Wärme lässt Wasser aus Meeren, Seen und Flüssen verdunsten, sodass es als unsichtbarer Wasserdampf in die Luft steigt. Weil es in der Höhe kälter ist, kühlt der Dampf ab und kondensiert zu winzigen Tröpfchen, aus denen Wolken entstehen. Wenn die Tröpfchen zu schwer werden, fallen sie als Regen, Schnee oder Hagel zurück zur Erde. Ein Teil des Wassers fließt über Bäche und Flüsse ins Meer, ein anderer Teil versickert im Boden und bildet das Grundwasser. Pflanzen nehmen ebenfalls Wasser auf und geben es über ihre Blätter wieder ab. Dadurch geht auf der Erde kein Wasser verloren, es ändert nur ständig seine Form und seinen Ort. So wird dasselbe Wasser seit Millionen von Jahren immer wieder genutzt."
+  },
+  {
+   "t": "Die Verwechslung",
+   "s": "Lena und Mira waren seit der Grundschule befreundet, doch vor den Ferien gab es plötzlich Streit. Mira hatte gehört, Lena habe ihr Geheimnis über die Klassenfahrt weitererzählt, und sprach tagelang kein Wort mit ihr. Lena war verletzt und verstand nicht, was passiert war. Erst als Jonas in der Pause zufällig erwähnte, dass er alles im Bus mitgehört hatte, kam die Wahrheit heraus: Die Nachricht stammte von einer ganz anderen Mitschülerin. Mira schämte sich und wartete nach dem Unterricht am Fahrradständer auf Lena. Leise sagte sie, es tue ihr leid und sie hätte Lena zuerst fragen sollen. Lena nickte und lächelte erleichtert. Von diesem Tag an sprachen die beiden Probleme sofort an, bevor aus einem Missverständnis ein großer Streit werden konnte. Ihre Freundschaft wurde dadurch sogar enger."
+  },
+  {
+   "t": "Der Buchdruck",
+   "s": "Um das Jahr 1450 entwickelte Johannes Gutenberg in Mainz ein Verfahren, das die Welt veränderte. Vorher mussten Bücher mühsam von Hand abgeschrieben werden, was oft Monate dauerte und sie sehr teuer machte. Gutenberg goss einzelne Buchstaben aus Metall, die sich beliebig zu Wörtern und Zeilen zusammensetzen ließen. Diese beweglichen Lettern wurden mit Farbe bestrichen und mit einer Presse auf Papier gedrückt. So konnten in kurzer Zeit viele gleiche Seiten entstehen. Sein berühmtestes Werk ist die Gutenberg-Bibel. Bald gab es in ganz Europa Druckereien, und Wissen verbreitete sich schneller als je zuvor. Immer mehr Menschen lernten lesen, Gelehrte tauschten ihre Ideen aus, und auch Flugblätter und Zeitungen wurden möglich. Deshalb gilt der Buchdruck als eine der wichtigsten Erfindungen der Geschichte."
+  },
+  {
+   "t": "Das Experiment",
+   "s": "In der Chemiestunde sollte Frau Albers ein Experiment vorführen, doch kurz vorher fiel ihr ein, dass sie die Schutzbrillen im Lehrerzimmer vergessen hatte. Während sie nachschaute, begann die Klasse zu rätseln, was in dem Glas mit dem farblosen Wasser wohl passieren würde. Tim meinte, es werde blubbern, Sarah tippte auf einen Farbwechsel. Als die Lehrerin zurückkam, verteilte sie die Brillen und gab einen Tropfen Indikatorlösung ins Wasser. Es blieb zunächst klar. Erst nach einigen Tropfen Natronlauge färbte es sich leuchtend pink. Sie erklärte, das zeige, dass die Lösung basisch sei. Sarah jubelte, weil sie recht gehabt hatte. Danach durfte jede Gruppe selbst Haushaltsstoffe wie Essig und Zitronensaft testen und die Ergebnisse in einer Tabelle festhalten. Am Ende räumten alle gemeinsam auf."
+  },
+  {
+   "t": "Richtig trennen",
+   "s": "In Deutschland wird Abfall getrennt gesammelt, damit wertvolle Rohstoffe wiederverwendet werden können. Altpapier kommt in die blaue Tonne, Verpackungen aus Kunststoff und Metall gehören in den gelben Sack, und Essensreste wandern in den Biomüll. Glas wird nach Farben sortiert in Container geworfen, weil sich Weißglas, Braunglas und Grünglas nicht mischen dürfen. Aus gesammeltem Altpapier entsteht neues Papier, wofür deutlich weniger Energie und Wasser nötig sind als für die Herstellung aus frischem Holz. Batterien und Elektrogeräte enthalten Schadstoffe und müssen deshalb an Sammelstellen abgegeben werden. Noch besser als Recycling ist es allerdings, Müll gar nicht erst entstehen zu lassen, zum Beispiel durch Mehrwegflaschen, Stoffbeutel und die Reparatur von defekten Geräten."
+  },
+  {
+   "t": "Der Neue",
+   "s": "Am Montag stand ein Junge mit großem Rucksack neben der Lehrerin und wurde als Karim vorgestellt. Er war mit seiner Familie aus einer anderen Stadt hergezogen und kannte niemanden. In der Pause saß er allein auf einer Bank und tat so, als würde er in sein Heft schauen. Paul beobachtete ihn eine Weile und erinnerte sich daran, wie er sich im letzten Jahr beim Wechsel in die siebte Klasse gefühlt hatte. Er nahm seinen Fußball unter den Arm und fragte Karim, ob er Lust habe mitzuspielen. Karim zögerte kurz, dann stand er auf. Es stellte sich heraus, dass er ein hervorragender Torwart war. Nach der Pause erzählten sich die beiden schon von ihren Lieblingsvereinen, und am Freitag saß Karim ganz selbstverständlich am Tisch der Clique. Paul war froh, dass er den ersten Schritt gemacht hatte."
+  },
+  {
+   "t": "Fake News",
+   "s": "Im Internet verbreiten sich Nachrichten in Sekunden, doch nicht alle davon stimmen. Falschmeldungen werden oft erfunden, um Aufmerksamkeit zu bekommen oder Menschen zu verunsichern. Wer sie erkennen will, sollte zunächst die Quelle prüfen: Gibt es ein Impressum, und ist der Absender bekannt? Seriöse Medien nennen Autoren und belegen ihre Aussagen. Auch Bilder können täuschen, denn alte Fotos werden gern mit neuen Texten verbunden. Mit einer umgekehrten Bildersuche lässt sich herausfinden, woher ein Foto wirklich stammt. Misstrauisch sollte man außerdem bei Überschriften sein, die extrem Gefühle wecken. Hilfreich ist es, dieselbe Meldung auf mehreren unabhängigen Seiten zu vergleichen, bevor man sie teilt. Wer so vorgeht, schützt nicht nur sich selbst, sondern auch Freunde vor falschen Informationen."
+  },
+  {
+   "t": "Die Wette",
+   "s": "Am Sonntagabend schlossen Felix und seine Schwester Anna eine ungewöhnliche Wette ab: Wer zuerst zum Handy griff, musste eine Woche lang den Abwasch übernehmen. Zuerst fiel es beiden leicht, doch schon am zweiten Tag juckte es Felix in den Fingern, weil seine Freunde im Chat bestimmt etwas Spannendes schrieben. Er nahm stattdessen sein altes Skateboard und fuhr zum Park. Anna blätterte in einem Roman, den sie monatelang liegen gelassen hatte. Am Donnerstag trafen sich beide in der Küche und gestanden, dass sie sich erstaunlich ausgeglichen fühlten. Am Ende der Woche hatten beide durchgehalten, und niemand musste spülen. Sie beschlossen, sich künftig jeden Sonntag einen Tag ohne Bildschirm zu gönnen, und stellten fest, dass die freie Zeit viel länger wirkte. Ihre Eltern staunten darüber sehr."
+  },
+  {
+   "t": "Der Limes",
+   "s": "Vor fast 2000 Jahren sicherten die Römer ihre Grenze im Norden mit einem langen Grenzwall, den man Limes nennt. Er verlief in Deutschland von der Gegend bei Rhein und Lahn bis zur Donau und war mehrere hundert Kilometer lang. Der Limes bestand aus Wällen, Gräben, Holzpalisaden und vielen Wachtürmen, von denen aus Soldaten das Gelände beobachteten. Dahinter lagen Kastelle, in denen die Truppen wohnten. Um sich schnell zu warnen, nutzten die Wachen Signale mit Fahnen, Feuer und Rauch. Rund um die Kastelle entstanden Siedlungen, in denen Handwerker, Händler und Bauern lebten. Heute gehört der Obergermanisch-Raetische Limes zum UNESCO-Welterbe. Wanderer können an vielen Stellen noch Mauerreste und nachgebaute Türme besichtigen und so einen Eindruck vom Leben der Römer gewinnen."
+  },
+  {
+   "t": "Der Schatz im Wald",
+   "s": "Beim Geocaching hatte Jonas mit seinem Cousin Leon ein neues Versteck entdeckt, das ganz in der Nähe eines alten Steinbruchs liegen sollte. Mit dem Handy folgten sie den Koordinaten über einen schmalen Waldweg, bis das Signal plötzlich schwächer wurde. Die Anzeige sprang hin und her, und die beiden suchten zwischen Wurzeln und Baumstümpfen. Schließlich fiel Leon ein hohler Ast auf, in dem etwas Grünes schimmerte. Darin lag eine kleine Dose mit einem Notizbuch. Sie trugen ihre Namen ein, nahmen ein Gummitier aus der Dose und legten dafür einen Radiergummi hinein. Dann verschlossen sie das Versteck sorgfältig und legten den Ast zurück, damit der nächste Finder dieselbe Freude haben konnte. Auf dem Heimweg planten sie schon die nächste Suche. Für beide war es ein richtig gelungener Nachmittag."
+  },
+  {
+   "t": "Photosynthese",
+   "s": "Pflanzen können etwas, das Menschen und Tiere nicht beherrschen: Sie stellen ihre Nahrung selbst her. Diesen Vorgang nennt man Photosynthese. Dazu benötigen sie Licht, Wasser und Kohlenstoffdioxid. Das Wasser nehmen sie über die Wurzeln auf, das Gas gelangt durch winzige Öffnungen in den Blättern ins Innere. In den Chloroplasten, kleinen grünen Bestandteilen der Zellen, wandelt der Farbstoff Chlorophyll die Lichtenergie in chemische Energie um. Dabei entstehen Traubenzucker und Sauerstoff. Den Zucker nutzt die Pflanze zum Wachsen und als Vorrat, den Sauerstoff gibt sie an die Luft ab. Für uns ist das lebenswichtig, denn wir atmen diesen Sauerstoff ein. Deshalb tragen Wälder und Wiesen entscheidend dazu bei, dass die Luft auf der Erde zum Atmen geeignet bleibt. Ohne diesen Vorgang gäbe es kein Leben."
+  },
+  {
+   "t": "Der Schulgarten",
+   "s": "Im Frühjahr beschloss die Klasse 8b, den verwilderten Streifen hinter der Turnhalle in einen Schulgarten zu verwandeln. Zuerst musste Unkraut gejätet und der Boden mit Spaten und Harke gelockert werden, was auf den ersten Blick mühsam wirkte. Doch schnell fanden sich Gruppen, die Beete abmaßen, Kompost herbeischafften und Holzbretter für die Einfassung zuschnitten. Lehrer Herr Weber brachte Samen von Radieschen, Salat und Kapuzinerkresse mit. Wochenlang gossen die Schüler abwechselnd die Beete, und kleine grüne Spitzen schoben sich aus der Erde. Im Juni konnten die ersten Radieschen geerntet werden, und beim Schulfest verkaufte die Klasse einen Salat mit essbaren Blüten. Der Erlös reichte aus, um eine Insektenwiese anzulegen und ein Insektenhotel zu kaufen. Alle waren stolz auf das Ergebnis."
+  },
+  {
+   "t": "Warum Schlaf wichtig ist",
+   "s": "Jugendliche brauchen ungefähr acht bis zehn Stunden Schlaf pro Nacht, auch wenn es ihnen manchmal unnötig erscheint. Im Schlaf ruht der Körper nicht einfach, sondern arbeitet auf Hochtouren. Das Gehirn sortiert Erlebnisse des Tages, speichert Gelerntes im Langzeitgedächtnis und räumt Abfallstoffe aus den Zellen. In der Tiefschlafphase werden außerdem Wachstumshormone ausgeschüttet, die für Muskeln und Knochen wichtig sind. Wer dauerhaft zu wenig schläft, kann sich schlechter konzentrieren und reagiert schneller gereizt. Das Licht von Bildschirmen hemmt abends die Bildung des Hormons Melatonin, das uns müde macht. Deshalb ist es ratsam, das Handy eine Stunde vor dem Zubettgehen wegzulegen, das Zimmer zu lüften und möglichst immer zur gleichen Zeit schlafen zu gehen. So bleibt man tagsüber fit."
+  },
+  {
+   "t": "Der Staffellauf",
+   "s": "Beim Sportfest der Schule stand der Staffellauf als letzte Disziplin auf dem Programm, und die Klasse 8a lag knapp hinter der Parallelklasse. Eva sollte als Schlussläuferin antreten, obwohl sie am Morgen leichte Zweifel hatte, ob ihre Kondition ausreichen würde. Die Übergabe des Stabes klappte bei den ersten drei Läufern gut, aber beim dritten Wechsel fiel er beinahe zu Boden. Eva spürte ihr Herz klopfen, als sie den Stab endlich in der Hand hielt und losrannte. Sie dachte nur an die Linie vor ihr und hörte kaum den Lärm der Zuschauer. Auf den letzten Metern zog sie am Gegner vorbei und überquerte das Ziel einen Wimpernschlag früher. Die ganze Klasse stürmte jubelnd auf die Bahn, und Eva wurde auf die Schultern gehoben. Später lobte der Sportlehrer den Teamgeist der gesamten Klasse."
+  },
+  {
+   "t": "Sichere Passwörter",
+   "s": "Ein Passwort ist wie ein Schlüssel zu persönlichen Daten, deshalb sollte es gut gewählt sein. Kurze Wörter wie Namen oder Geburtsdaten lassen sich von Programmen in Sekunden erraten. Sicherer sind lange Kombinationen aus Groß- und Kleinbuchstaben, Zahlen und Sonderzeichen mit mindestens zwölf Zeichen. Eine gute Methode ist es, sich einen Satz auszudenken und von jedem Wort nur den Anfangsbuchstaben zu nehmen. Wichtig ist außerdem, für jedes Konto ein eigenes Passwort zu verwenden, denn sonst kann ein einziger Datenklau alle Zugänge gefährden. Wer sich so viele Passwörter nicht merken kann, darf einen Passwortmanager benutzen. Zusätzlichen Schutz bietet die Anmeldung in zwei Schritten, bei der ein Code aufs Handy kommt. Passwörter gibt man niemals an andere weiter, auch nicht an Freunde."
+  },
+  {
+   "t": "Brief aus Lyon",
+   "s": "Seit dem Austauschprogramm der Schule schrieb Clara regelmäßig mit ihrer Brieffreundin Camille aus Lyon. Zuerst fiel ihr das Französisch noch schwer, und sie verbrachte Stunden mit dem Wörterbuch, um einen einzigen Absatz zu verfassen. Camille korrigierte ihre Fehler freundlich und schickte jedes Mal ein kleines Foto aus ihrer Stadt mit. Im Frühling lud sie Clara zu einem Besuch ein. Am Bahnhof umarmten sich die beiden, als würden sie sich schon ewig kennen. Clara probierte zum ersten Mal Pfannkuchen mit Zitrone und bestaunte den Fluss, der durch die Altstadt fließt. Überrascht stellte sie fest, dass sie sich ohne große Mühe unterhalten konnte. Beim Abschied versprachen die beiden, im Sommer wieder zu schreiben, und Camille wollte im Herbst nach Deutschland kommen. Es war eine schöne Zeit."
+  },
+  {
+   "t": "Bienen",
+   "s": "Honigbienen leben in Völkern, die im Sommer bis zu 50000 Tiere zählen können. Jede Biene hat eine feste Aufgabe, die sich im Laufe ihres Lebens ändert. Junge Arbeiterinnen putzen die Waben und füttern die Larven, ältere bewachen den Eingang und die ältesten fliegen als Sammlerinnen aus. Eine Königin legt pro Tag viele Eier und hält das Volk zusammen. Wenn eine Sammlerin eine gute Futterquelle gefunden hat, tanzt sie im Stock und zeigt den anderen mit ihrem Schwänzeltanz, in welcher Richtung und wie weit entfernt die Blüten liegen. Beim Sammeln des Nektars bestäuben Bienen unzählige Pflanzen, wodurch Obst und Samen entstehen. Weil viele Nahrungsmittel von dieser Arbeit abhängen, gelten Bienen als besonders wichtig für Natur und Landwirtschaft. Ohne sie wären viele Früchte deutlich seltener."
+  },
+  {
+   "t": "Die Sternwarte",
+   "s": "An einem klaren Novemberabend besuchte die Klasse die kleine Sternwarte am Stadtrand. Der Leiter, ein pensionierter Physiklehrer, öffnete die Kuppel und richtete das große Teleskop auf den Himmel. Zuerst sahen die Schüler den Mond, dessen Krater im Okular so scharf wirkten, dass Mia unwillkürlich die Luft anhielt. Dann stellte der Leiter das Gerät auf den Jupiter ein. Neben dem hellen Planeten waren vier winzige Lichtpunkte zu erkennen, die größten Monde, die schon Galileo Galilei beobachtet hatte. Er erklärte, die Monde wanderten von Nacht zu Nacht ein Stück weiter. Noah fragte, wie weit entfernt der Planet sei, und bekam eine Antwort, die ihn staunen ließ. Auf der Heimfahrt schauten alle durchs Busfenster zum Himmel und suchten nach den Sternbildern, die sie gerade gelernt hatten."
+  },
+  {
+   "t": "Ebbe und Flut",
+   "s": "An der Nordsee steigt und sinkt das Wasser zweimal am Tag, was man als Gezeiten bezeichnet. Ursache ist vor allem die Anziehungskraft des Mondes, die das Wasser der Meere ein Stück zu sich hinzieht. Auf der gegenüberliegenden Seite der Erde entsteht durch die Drehung ebenfalls eine Wasserwölbung. Während sich die Erde dreht, wandern diese beiden Wölbungen scheinbar um die Welt, und an der Küste erleben wir Hochwasser, die Flut, und Niedrigwasser, die Ebbe. Zwischen beiden vergehen etwa sechs Stunden. Bei Ebbe zieht sich das Meer weit zurück und gibt den Meeresboden frei, das sogenannte Watt. Dort leben Muscheln, Krebse und Würmer, die Vögeln als Nahrung dienen. Bei Wattwanderungen sollte man unbedingt einen erfahrenen Führer mitnehmen, denn die Flut kehrt schneller zurück, als man denkt."
+  }
+ ],
+ "9": [
+  {
+   "t": "Das Praktikum",
+   "s": "Am Montagmorgen stand Jonas nervös vor der Werkstatt eines Elektrobetriebs, in der er zwei Wochen lang sein Schulpraktikum absolvieren sollte. Der Meister, Herr Kaya, reichte ihm einen Blaumann und erklärte, dass Sicherheit immer an erster Stelle stehe. Zuerst durfte Jonas nur Kabel sortieren, was ihm ziemlich langweilig vorkam. Doch am dritten Tag nahm ihn die Gesellin Lena zu einer Kundin mit, deren Sicherung ständig heraussprang. Gemeinsam suchten sie die Ursache und fanden ein altes, beschädigtes Kabel hinter der Wand. Jonas hielt die Lampe und reichte das Werkzeug an, und als das Licht schließlich wieder dauerhaft brannte, spürte er echten Stolz. Am letzten Tag fragte ihn der Meister, ob er sich um einen Ausbildungsplatz bewerben wolle. Jonas lächelte und nickte sofort."
+  },
+  {
+   "t": "Künstliche Intelligenz",
+   "s": "Künstliche Intelligenz bezeichnet Computerprogramme, die Aufgaben lösen, für die normalerweise menschliches Denken nötig wäre. Moderne Systeme lernen dabei aus riesigen Datenmengen: Sie erkennen Muster in Bildern, Texten oder Sprache und nutzen diese, um Vorhersagen zu treffen. Ein Programm zur Bilderkennung sieht zum Beispiel Millionen beschrifteter Fotos und lernt so, Katzen von Hunden zu unterscheiden. Trotzdem versteht es nicht wirklich, was eine Katze ist. Deshalb können solche Systeme Fehler machen, die ein Mensch kaum begehen würde. Wichtig ist daher, Ergebnisse kritisch zu prüfen und Quellen zu vergleichen. Wer KI sinnvoll nutzen will, sollte außerdem keine privaten Daten preisgeben, denn Eingaben können gespeichert werden. Als Werkzeug kann KI helfen, ersetzt aber nicht das eigene Nachdenken."
+  },
+  {
+   "t": "Der Ferienjob",
+   "s": "In den Sommerferien arbeitete Selin vier Wochen lang täglich als Aushilfe in einer Eisdiele. Vorher hatte sie mit ihrer Mutter den Arbeitsvertrag gelesen, denn als Fünfzehnjährige darf sie nur begrenzt arbeiten und braucht die Zustimmung ihrer Eltern. Die Tage waren anstrengend, doch das Team war freundlich, und Selin lernte schnell, Bestellungen zu merken und freundlich zu bleiben, auch wenn die Schlange lang war. Am Monatsende erhielt sie ihre Abrechnung und staunte, wie viel Geld am Ende tatsächlich auf ihrem Konto ankam. Ihr Chef lobte sie ausdrücklich und bot ihr an, im nächsten Jahr wiederzukommen. Zum ersten Mal hatte sie richtig Verantwortung getragen. Selin legte einen Teil des Lohns beiseite, kaufte sich aber auch die Kopfhörer, von denen sie schon lange geträumt hatte."
+  },
+  {
+   "t": "Zinsen und Sparen",
+   "s": "Wer Geld auf einem Sparkonto anlegt, bekommt von der Bank dafür Zinsen. Das ist eine Art Gebühr, die die Bank zahlt, weil sie das Geld für eigene Geschäfte verwenden darf. Besonders interessant wird es durch den Zinseszins: Die Zinsen des ersten Jahres werden im zweiten Jahr mitverzinst, sodass das Guthaben immer schneller wächst. Über viele Jahre macht das einen großen Unterschied. Allerdings gilt auch das Gegenteil, wenn man sich Geld leiht, denn dann zahlt man selbst Zinsen. Außerdem können steigende Preise, die Inflation, den Wert des Ersparten verringern. Deshalb vergleichen kluge Sparer verschiedene Angebote und überlegen genau, wie lange sie auf ihr Geld verzichten können. Frühes Sparen lohnt sich meistens, wie viele Beispiele zeigen, selbst bei kleinen Beträgen."
+  },
+  {
+   "t": "Die Zeitkapsel",
+   "s": "Beim Umbau des alten Schulgebäudes stießen die Bauarbeiter hinter einer Mauer auf eine verrostete Blechkiste. Die Klasse 9b durfte sie im Beisein des Direktors öffnen. Darin lagen Zeitungen, Schulhefte, ein Foto der damaligen Klasse und ein Brief, geschrieben vor genau dreißig Jahren. Die Schüler von damals erzählten darin, wovon sie träumten, und vermuteten, dass es in der Zukunft fliegende Autos geben werde. Lachend und staunend lasen die Neuntklässler die Zeilen vor. Dann kam ihnen plötzlich eine großartige Idee: Sie packten eigene Gegenstände in eine neue Kiste, darunter ein Smartphone-Foto, einen Brief und eine Liste mit Vorhersagen. Die Kiste wurde wieder eingemauert, und der Direktor lächelte zufrieden und versprach, dass sie erst in dreißig Jahren geöffnet werden darf."
+  },
+  {
+   "t": "Der Buchdruck",
+   "s": "Um das Jahr 1450 entwickelte Johannes Gutenberg in Mainz ein Verfahren, das die Welt verändern sollte. Vorher mussten Bücher von Hand abgeschrieben werden, was Monate dauerte und die Bücher unbezahlbar machte. Gutenberg goss einzelne Buchstaben aus Metall, die sich immer wieder neu zu Wörtern und Zeilen zusammensetzen ließen. Mit einer Presse und öliger Druckfarbe konnten nun viele gleiche Seiten in kurzer Zeit entstehen. Sein berühmtestes Werk ist die Gutenberg-Bibel. Weil Wissen dadurch günstiger und schneller verbreitet wurde, lernten mehr Menschen lesen, und neue Ideen reisten weit über Landesgrenzen hinweg. Viele Historiker sehen im Buchdruck daher einen wichtigen Grundstein (neben anderen Erfindungen) für die Neuzeit, so wie das Internet heute unsere Kommunikation prägt."
+  },
+  {
+   "t": "Das Vorstellungsgespräch",
+   "s": "Leonie hatte die Nacht kaum geschlafen, denn heute war ihr erstes Vorstellungsgespräch für einen Ausbildungsplatz als Medizinische Fachangestellte. Sie hatte ihre Bewerbungsmappe dreimal kontrolliert und sich über die Praxis informiert. Im Wartezimmer setzte sie sich hin und atmete tief durch. Die Ärztin begrüßte sie freundlich und fragte, warum sie diesen Beruf wählen wolle. Leonie erzählte von ihrem Praktikum und davon, wie gerne sie Menschen hilft. Als die Frage nach ihren Schwächen kam, antwortete sie ehrlich, dass sie manchmal zu perfekt sein wolle. Beide lachten. Zum Schluss durfte Leonie eigene Fragen stellen, und das gefiel der Ärztin besonders. Sie atmete erleichtert auf. Drei Tage später klingelte das Telefon, und Leonie erhielt die Zusage für den Ausbildungsplatz."
+  },
+  {
+   "t": "Schlaf und Lernen",
+   "s": "Jugendliche brauchen im Durchschnitt acht bis zehn Stunden Schlaf pro Nacht, doch viele schlafen deutlich weniger. Dabei ist der Schlaf für das Lernen enorm wichtig. Während wir schlafen, sortiert das Gehirn die Eindrücke des Tages und festigt wichtige Informationen im Langzeitgedächtnis. Wer vor einer Klassenarbeit die ganze Nacht durchlernt, vergisst daher oft mehr, als er behält. In der Pubertät verschiebt sich zudem die innere Uhr, weshalb Jugendliche abends später müde werden. Experten raten, vor dem Einschlafen das Handy wegzulegen, weil das helle Licht des Bildschirms die Ausschüttung des Schlafhormons Melatonin hemmt. Auch feste Zeiten, ein dunkles Zimmer und wenig Koffein am Nachmittag helfen, besser zu schlafen und am nächsten Tag konzentrierter und besser gelaunt zu sein."
+  },
+  {
+   "t": "Der Fehler im Code",
+   "s": "Im Informatik-Club der Schule arbeitete Tim seit Wochen an einem kleinen Spiel, in dem eine Figur durch ein Labyrinth läuft. Plötzlich blieb die Figur an einer bestimmten Stelle immer hängen. Tim las den Code mehrmals durch, fand aber nichts. Frustriert und ratlos rief er seine Freundin Hanna zu Hilfe. Sie schlug vor, das Programm Schritt für Schritt auszuführen und dabei die Werte der Variablen zu beobachten. Nach einer halben Stunde entdeckten sie die Ursache: Ein einziges Zeichen in einer Bedingung war falsch gesetzt. Tim lachte erleichtert und besserte den Fehler aus, und die Figur lief endlich durch das ganze Labyrinth. Stolz speicherte er den Stand ab. Seitdem weiß er, dass Fehlersuche zum Programmieren gehört und dass es oft hilft, gemeinsam auf ein Problem zu schauen."
+  },
+  {
+   "t": "Das Grundgesetz",
+   "s": "Das Grundgesetz der Bundesrepublik Deutschland trat am 23. Mai 1949 in Kraft. Es bildet die Grundlage unseres Zusammenlebens und gilt als Verfassung des Landes. Der erste Artikel beginnt mit dem Satz, dass die Würde des Menschen unantastbar ist. Danach folgen die Grundrechte, zum Beispiel die Meinungsfreiheit, die Religionsfreiheit und die Gleichberechtigung von Frauen und Männern. Diese Rechte schützen jeden Menschen vor willkürlichen Eingriffen des Staates. Außerdem legt das Grundgesetz fest, wie der Staat aufgebaut ist, etwa mit Bund und Ländern sowie der Teilung der Gewalten in Gesetzgebung, Regierung und Rechtsprechung. Das Bundesverfassungsgericht in Karlsruhe wacht darüber, dass alle Gesetze mit dem Grundgesetz vereinbar sind. Wer mit 18 Jahren wählen darf, sollte diese Regeln daher gut kennen."
+  },
+  {
+   "t": "Erste Hilfe",
+   "s": "Beim Schulsportfest stürzte ein Junge vom Nachbargymnasium beim Weitsprung und blieb regungslos liegen. Alle starrten erschrocken hin, nur Emre reagierte sofort. Im Erste-Hilfe-Kurs hatte er gelernt, zuerst die Lage zu prüfen und dann den Betroffenen anzusprechen. Der Junge war ansprechbar, klagte aber über Schmerzen im Knöchel. Emre bat eine Mitschülerin, die Lehrerin zu holen, und eine weitere, den Notruf unter der Nummer 112 zu wählen. Dann beruhigte er den Verletzten, bis die Sanitäter eintrafen und den Fuß schienten. Später lobte die Sportlehrerin Emres kühlen Kopf vor der ganzen Klasse. Der Verletzte bedankte sich später. Er zuckte nur mit den Schultern und sagte, dass jeder so handeln könne, weil das Wichtigste sei, nicht wegzuschauen und rechtzeitig Hilfe zu holen."
+  },
+  {
+   "t": "Der Lithium-Akku",
+   "s": "Smartphones, Laptops und Elektroautos beziehen ihre Energie aus Lithium-Ionen-Akkus. In ihnen wandern beim Laden und Entladen winzige, geladene Teilchen, die Ionen, zwischen zwei Elektroden hin und her. Dazwischen liegt eine Flüssigkeit, der Elektrolyt, die den Transport ermöglicht. Beim Laden speichert der Akku Energie, beim Entladen gibt er sie wieder ab. Solche Akkus haben den Vorteil, dass sie viel Energie auf kleinem Raum speichern. Allerdings altern sie mit der Zeit, besonders bei großer Hitze und wenn sie oft ganz entleert werden. Wer die Lebensdauer verlängern möchte, lädt den Akku am besten zwischen etwa 20 und 80 Prozent. Defekte Akkus gehören nie in den Hausmüll, sondern in spezielle Sammelstellen, weil sie wertvolle Rohstoffe enthalten und Brände auslösen können."
+  },
+  {
+   "t": "Die Wahl",
+   "s": "Zwei Wochen vor der Klassensprecherwahl hingen im Flur plötzlich Plakate. Nora wollte kandidieren und versprach, sich für ein Mitspracherecht bei Klassenfahrten einzusetzen. Ihr Konkurrent Felix trat mit dem Slogan an, mehr Pausenfreude für alle zu schaffen. Beide hielten vor der Klasse eine kurze Rede, und danach gab es Fragen. Dann wurde geheim abgestimmt, jeder schrieb einen Namen auf einen Zettel. Beim Auszählen lag Nora knapp vorn, am Ende mit nur zwei Stimmen Vorsprung. Felix gratulierte ihr fair und bot an, als Stellvertreter mitzuarbeiten. Die Klasse klatschte, und Nora merkte, dass ihr Amt Verantwortung bedeutet. Sie nahm sich vor, zuerst allen zuzuhören, bevor sie Entscheidungen traf. Das fühlte sich gut an. Demokratie, dachte sie, beginnt schon im Klassenzimmer."
+  },
+  {
+   "t": "Verträge im Alltag",
+   "s": "Ein Vertrag entsteht, wenn zwei Seiten sich über etwas einig sind, zum Beispiel über einen Kauf oder ein Handyabo. Dafür muss nicht immer etwas unterschrieben werden, schon das Bezahlen an der Kasse ist ein Kaufvertrag. Minderjährige sind nur beschränkt geschäftsfähig, deshalb brauchen sie für größere Käufe die Zustimmung ihrer Eltern. Wer online bestellt, hat in der Regel ein Widerrufsrecht von 14 Tagen und kann die Ware ohne Begründung zurückschicken. Bei Verträgen mit langer Laufzeit sollte man das Kleingedruckte lesen, denn dort stehen Kündigungsfristen und versteckte Kosten. Besonders bei kostenlosen Probeangeboten lohnt sich Vorsicht, weil sie sich oft automatisch verlängern. Wer Fristen im Kalender notiert und im Zweifel nachfragt, schützt sich vor unangenehmen Überraschungen und unnötigen Kosten."
+  },
+  {
+   "t": "Der Roboterwettbewerb",
+   "s": "Das Robotik-Team der Schule hatte monatelang an seinem Roboter gebaut, der Bälle sammeln und in einen Korb werfen sollte. Beim Regionalwettbewerb trat es gegen acht andere Schulen an. Im ersten Durchgang fiel plötzlich ein Sensor aus, und der Roboter drehte sich im Kreis. Die Teammitglieder blieben erstaunlich ruhig, tauschten das Bauteil in der Pause aus und prüften die Verkabelung noch einmal. Im zweiten Durchgang funktionierte alles, und der Roboter erzielte die zweithöchste Punktzahl des Tages. Den Pokal gewann zwar eine andere Schule, doch die Jury lobte die kreative Konstruktion. Auf der Heimfahrt im Bus, müde, aber zufrieden, planten die Jugendlichen schon den Bau einer verbesserten Version, denn sie hatten gelernt, dass Scheitern ein wichtiger Teil jeder Entwicklung ist."
+  },
+  {
+   "t": "Die Römer in Germanien",
+   "s": "Vor etwa zweitausend Jahren gehörte ein Teil des heutigen Deutschlands zum Römischen Reich. Die Römer gründeten Städte wie Köln, Trier und Mainz, bauten Straßen aus festem Stein und brachten Neuerungen mit, zum Beispiel Wein, Fensterglas und Wasserleitungen. Als Grenze sicherten sie den Limes, eine lange Kette aus Wällen, Gräben und Wachtürmen, die heute zum Weltkulturerbe zählt. Entlang dieser Linie lebten Soldaten, Händler und Handwerker, und sie tauschten Waren mit den germanischen Stämmen. Viele lateinische Wörter, die wir täglich benutzen, sind bis heute in unserer Sprache erhalten, etwa Straße, Mauer, Fenster oder Keller. In Trier kann man die Porta Nigra, ein gewaltiges römisches Stadttor, noch immer besichtigen und so erleben, wie weit das römische Erbe in unseren Alltag reicht."
+  },
+  {
+   "t": "Nachbarschaftshilfe",
+   "s": "Frau Brandt, die ältere Dame aus dem dritten Stock, konnte nach einer Operation nicht mehr allein einkaufen gehen. Das bemerkte der Schüler Ben, als er ihr im Treppenhaus half, die Tasche zu tragen. Er erzählte seinen Freunden davon, und gemeinsam gründeten sie eine kleine Einkaufsgruppe. Jeden Samstag holten sie bei Frau Brandt eine Liste ab, besorgten alles im Supermarkt und brachten es nach oben. Schnell sprach sich das alles im Haus herum, und bald meldeten sich weitere Nachbarn, die Hilfe brauchten. Die Jugendlichen merkten, wie sehr ein kurzes Gespräch an der Tür die Menschen freute. Jede Woche kamen neue Wünsche dazu. Frau Brandt backte zum Dank einen Kuchen, und Ben stellte fest, dass Helfen nicht nur anderen guttut, sondern auch einem selbst ein gutes Gefühl gibt."
+  },
+  {
+   "t": "Das Herz",
+   "s": "Das Herz ist ein faustgroßer Muskel, der unermüdlich arbeitet. Es schlägt in Ruhe etwa 60- bis 80-mal pro Minute, also ungefähr 100000-mal am Tag, und pumpt dabei Blut durch den ganzen Körper. Das Blut transportiert Sauerstoff und Nährstoffe zu den Organen und nimmt Abfallstoffe mit. Das Herz besteht aus vier Kammern, den zwei Vorhöfen und den zwei Herzkammern, deren Klappen wie Ventile wirken und den Blutstrom in die richtige Richtung lenken. Damit es gesund bleibt, braucht es regelmäßige Bewegung, denn Ausdauersport kräftigt den Muskel. Auch regelmäßige Arztbesuche sind sinnvoll. Auch ausgewogene Ernährung und der Verzicht auf Zigaretten schützen das Herz. Wer nach dem Sport seinen Puls an Handgelenk oder Hals ertastet, kann sein Herz also tatsächlich arbeiten spüren."
+  },
+  {
+   "t": "Der Austauschschüler",
+   "s": "Im Herbst kam Kenji aus Japan für ein halbes Jahr in Marens Klasse. Anfangs sprach er nur wenig Deutsch und wirkte schüchtern. Maren zeigte ihm die Schule und erklärte ihm, wie das Essen in der Mensa funktioniert. Beim ersten gemeinsamen Abendessen wusste Kenji nicht, dass man in Deutschland zum Anstoßen in die Augen schaut, und er lachte über sein Missgeschick. Umgekehrt brachte er Maren bei, wie man mit Stäbchen isst und wie man sich auf Japanisch bedankt. Im Unterricht stellte er seine Heimatstadt vor, und alle hörten gespannt zu. Nach einigen Wochen hatte Kenji Freunde gefunden und sprach immer sicherer. Am letzten Abend feierte die Klasse eine kleine Party. Zum Abschied weinten beide ein wenig, und sie versprachen sich, in Kontakt zu bleiben und sich bald wieder zu besuchen."
+  },
+  {
+   "t": "Das duale System",
+   "s": "In Deutschland lernen viele junge Menschen ihren Beruf im dualen System. Dual bedeutet, dass die Ausbildung an zwei Orten stattfindet: im Betrieb und in der Berufsschule. Im Betrieb sammeln die Auszubildenden praktische Erfahrung und arbeiten an echten Aufgaben mit. In der Berufsschule lernen sie die Theorie, zum Beispiel Fachwissen, Wirtschaft und Sprache. Die meisten Ausbildungen dauern zwischen zwei und dreieinhalb Jahren und enden mit einer Abschlussprüfung vor der Kammer. Während der Lehrzeit erhalten die Azubis eine Vergütung, die mit jedem Lehrjahr steigt. Es gibt mehr als 300 anerkannte Ausbildungsberufe, vom Bäcker bis zur Mechatronikerin. Wer sich frühzeitig informiert, Praktika macht und seine Bewerbung sorgfältig vorbereitet, hat gute Chancen, den passenden Platz zu finden."
+  }
+ ],
+ "10": [
+  {
+   "t": "Das Vorstellungsgespräch",
+   "s": "Lena saß seit zwanzig Minuten im Wartezimmer der Tischlerei Brandt und las zum dritten Mal ihre Bewerbungsmappe durch. Sie hatte sich wochenlang auf diesen Tag vorbereitet, typische Fragen geübt und das Firmenprofil fast auswendig gelernt. Trotzdem zitterten ihre Hände, als der Meister sie hereinbat. Zuerst fragte er nach ihren Stärken, danach wollte er wissen, warum sie ausgerechnet Tischlerin werden wolle. Lena atmete tief durch und erzählte von dem Regal, das sie im Werkunterricht gebaut hatte, und von der Freude, aus rohem Holz etwas Nützliches zu schaffen. Der Meister nickte anerkennend und zeigte ihr anschließend die Werkstatt. Beim Abschied gab er ihr die Hand und bat sie, eine Woche Geduld zu haben. Schon drei Tage später klingelte das Telefon: Der Ausbildungsvertrag lag bereit."
+  },
+  {
+   "t": "Sichere Passwörter",
+   "s": "Ein Passwort ist der Schlüssel zu persönlichen Daten, daher lohnt es sich, ihn sorgfältig auszuwählen. Experten empfehlen, mindestens zwölf Zeichen zu verwenden und Groß- und Kleinbuchstaben, Ziffern sowie Sonderzeichen zu mischen. Besonders unsicher sind Namen, Geburtsdaten und Wörterbuchbegriffe, denn Angreifer probieren sie mit speziellen Programmen in Sekunden aus. Wer für jedes Konto dasselbe Passwort nutzt, setzt außerdem alle Zugänge gleichzeitig aufs Spiel, sobald ein einziger Dienst gehackt wird. Hilfreich sind Passwortmanager, die für jede Seite ein zufälliges Passwort erzeugen. Zusätzlich bietet die Zwei-Faktor-Authentifizierung einen wirksamen Schutz: Nach der Eingabe des Passworts muss ein zweiter Code bestätigt werden, den nur der Besitzer des Smartphones erhält."
+  },
+  {
+   "t": "Die Schülerfirma",
+   "s": "Als der Wirtschaftslehrer vorschlug, eine Schülerfirma zu gründen, war die Begeisterung in der 10b zunächst gedämpft. Dann brachte Murat die Idee ein, nachhaltige Notizbücher aus Altpapier herzustellen und in der Pause zu verkaufen. Die Klasse verteilte die Aufgaben: Einkauf, Produktion, Buchhaltung und Werbung. Nach vier Wochen lag der erste Geschäftsbericht vor, und er zeigte ein ernüchterndes Ergebnis, denn die Kosten für Klebstoff und Bindfäden waren höher als die Einnahmen. Die Gruppe überlegte gemeinsam, kalkulierte die Preise neu und besorgte günstigeres Material bei einer Druckerei, die ihre Reste spendete. Am Halbjahresende stand erstmals ein kleiner Gewinn in der Bilanz. Besonders stolz waren alle darauf, dass sie nicht nur Zahlen gelernt hatten, sondern auch, wie man Verantwortung im Team teilt."
+  },
+  {
+   "t": "Was ist Inflation?",
+   "s": "Unter Inflation versteht man einen allgemeinen und anhaltenden Anstieg der Preise, durch den sich mit demselben Geldbetrag immer weniger Waren und Dienstleistungen kaufen lassen. Gemessen wird sie mithilfe eines Warenkorbs, der typische Ausgaben eines Haushalts enthält, etwa Lebensmittel, Miete und Kleidung. Verändert sich der Gesamtpreis dieses Warenkorbs, berechnen Statistiker daraus die Inflationsrate. Ursachen können steigende Rohstoffpreise, eine hohe Nachfrage oder höhere Löhne sein, die Unternehmen weitergeben. Die Europäische Zentralbank strebt langfristig eine Rate von etwa zwei Prozent an. Sie beeinflusst die Entwicklung vor allem über den Leitzins: Steigt er, werden Kredite teurer, und die Menschen geben weniger Geld aus, wodurch der Preisdruck meist nachlässt."
+  },
+  {
+   "t": "Die Zeitkapsel",
+   "s": "Beim Abriss der alten Turnhalle stieß ein Bauarbeiter im Fundament auf eine verrostete Metallkiste. Darin lagen eine Zeitung aus dem Jahr 1989, ein Schulheft, mehrere Kassetten und ein Brief, der mit den Worten begann: An die Schüler der Zukunft. Die Direktorin lud die zehnten Klassen ein, den Inhalt gemeinsam zu öffnen. Mit Staunen lasen sie, dass sich damals ein Jahrgang ausgemalt hatte, wie das Leben in dreißig Jahren aussehen könnte. Manche Vorhersagen waren erstaunlich treffend, etwa die über tragbare Telefone, andere wirkten dagegen rührend naiv, zum Beispiel die über fliegende Autos. Die Schüler beschlossen, ebenfalls eine Kapsel zu füllen, und legten Fotos, Wünsche und einen Ausdruck ihres Stundenplans hinein. Der neue Sportplatz würde sie bewachen, bis sie jemand wiederfindet."
+  },
+  {
+   "t": "Strom von der Sonne",
+   "s": "Photovoltaikanlagen wandeln Sonnenlicht direkt in elektrischen Strom um. Das Herzstück jeder Solarzelle besteht meist aus Silizium, einem Halbleiter, in dem das einfallende Licht Elektronen in Bewegung versetzt. Dadurch entsteht Gleichstrom, den ein Wechselrichter in den haushaltsüblichen Wechselstrom verwandelt. Eine Anlage auf dem Dach kann über das Jahr einen großen Teil des Bedarfs einer Familie decken, nachts und bei bedecktem Himmel liefert sie allerdings kaum Energie. Deshalb werden häufig Batteriespeicher installiert, die überschüssigen Strom für die Abendstunden aufbewahren. Der Rest wird ins öffentliche Netz eingespeist und vergütet. Zwar verursacht die Herstellung der Module zunächst Emissionen, doch nach wenigen Jahren hat eine Anlage diese Energie wieder erzeugt."
+  },
+  {
+   "t": "Jugend forscht",
+   "s": "Seit Wochen tüftelten Jonas und Amira im Physikraum an ihrem Projekt für den Regionalwettbewerb. Ihr Ziel war ein kleines Gewächshaus für den Balkon, das mithilfe von Sensoren die Bodenfeuchtigkeit misst und die Pflanzen automatisch gießt. Anfangs scheiterte fast alles: Die Pumpe lief ununterbrochen, und der Mikrocontroller meldete ständig falsche Werte. Erst nach etlichen Abenden entdeckten sie, dass ein loses Kabel die Messung verfälschte. Am Wettbewerbstag präsentierten sie ihre Arbeit vor einer Jury. Besonders die Fragen zur Genauigkeit der Messreihen forderten sie heraus, doch dank ihrer sorgfältigen Dokumentation konnten sie alles belegen und erklären. Am Ende erhielten sie zwar nur den zweiten Platz, dafür aber das Angebot eines Unternehmens für ein Ferienpraktikum."
+  },
+  {
+   "t": "Der Buchdruck",
+   "s": "Um das Jahr 1450 entwickelte Johannes Gutenberg in Mainz ein Verfahren, das die Verbreitung von Wissen grundlegend veränderte. Seine entscheidende Neuerung bestand darin, einzelne bewegliche Buchstaben aus Metall zu gießen und sie zu Zeilen zusammenzusetzen. Diese Lettern ließen sich nach dem Druck wiederverwenden, sodass man nicht mehr jede Seite neu schnitzen musste. Mit einer umgebauten Weinpresse und fetthaltiger Druckerfarbe stellte er nun schnell viele identische Exemplare her. Sein berühmtestes Werk, die lateinische Bibel mit zweiundvierzig Zeilen pro Seite, gilt als Meisterstück der frühen Druckkunst. Bücher wurden dadurch deutlich billiger, und immer mehr Menschen lernten lesen. Historiker sehen in dieser Erfindung eine wichtige Voraussetzung für Reformation, Aufklärung und die moderne Wissenschaft."
+  },
+  {
+   "t": "Abitur oder Ausbildung",
+   "s": "Sara stand vor der wohl wichtigsten Entscheidung ihres bisherigen Lebens. Ihre Eltern rieten zum Abitur, ihr Bruder schwärmte dagegen von seiner Lehre als Mechatroniker. Also vereinbarte sie einen Termin bei der Berufsberatung. Die Beraterin stellte ihr viele Fragen über Interessen, Stärken und Vorstellungen vom Arbeitsalltag und erklärte, dass beide Wege später zu einem Studium führen können. Sara besuchte einen Tag der offenen Tür an einem Gymnasium und verbrachte eine Woche als Praktikantin in einem Betrieb für Medizintechnik. Dort merkte sie, wie sehr es ihr gefiel, Geräte zu prüfen und Fehler zu finden. Am Ende entschied sie sich für eine Ausbildung mit der Option, später die Fachhochschulreife nachzuholen. Sie war erleichtert, weil die Entscheidung jetzt ihre eigene war."
+  },
+  {
+   "t": "Kreislaufwirtschaft",
+   "s": "In der klassischen Wirtschaft wird ein Produkt hergestellt, benutzt und anschließend weggeworfen. Dieses lineare Modell verbraucht viele Rohstoffe und erzeugt große Mengen Abfall. Die Kreislaufwirtschaft verfolgt dagegen das Ziel, Materialien möglichst lange im Umlauf zu halten. Dazu gehören langlebiges Design, Reparaturen, die gemeinsame Nutzung von Geräten und schließlich das Recycling, bei dem aus alten Stoffen neue Rohstoffe gewonnen werden. Altglas lässt sich beispielsweise beliebig oft einschmelzen, ohne an Qualität zu verlieren. Auch Metalle und Papier werden in Deutschland teilweise wiederverwertet. Schwieriger ist es bei Verbundmaterialien, etwa bei Getränkekartons, deren Schichten sich nur aufwendig trennen lassen. Deshalb gestalten viele Firmen Verpackungen sortenrein."
+  },
+  {
+   "t": "Die verdächtige Mail",
+   "s": "Am Montagmorgen erhielt Tim eine E-Mail, angeblich von seiner Bank. Der Text warnte vor einer Kontosperrung und forderte ihn auf, über einen Link sofort seine Zugangsdaten zu bestätigen. Er wollte schon klicken, doch dann erinnerte er sich an eine Unterrichtsstunde zum Thema Datenschutz. Misstrauisch betrachtete er die Absenderadresse und entdeckte einen kleinen Buchstabendreher im Namen der Bank. Außerdem fehlte eine persönliche Anrede, und die Rechtschreibung war auffallend schlecht. Tim bewegte den Mauszeiger über den Link, ohne zu klicken, und sah eine völlig fremde Internetadresse. Er löschte die Nachricht, meldete sie als Phishing und erzählte seiner Familie davon. Am Abend erfuhr er, dass seine Tante auf eine ähnliche Mail hereingefallen war, und half ihr, rechtzeitig die Passwörter zu ändern."
+  },
+  {
+   "t": "Die Dampfmaschine",
+   "s": "Im achtzehnten Jahrhundert begann in England ein Wandel, den man heute als Industrielle Revolution bezeichnet. Eine zentrale Rolle spielte dabei die Dampfmaschine, die James Watt entscheidend verbesserte. Sie verwandelte die Energie von verbranntem Brennstoff in Bewegung und machte Fabriken unabhängig von Wasserkraft. Dadurch konnten Produktionsstätten in der Nähe von Städten und Kohlegruben entstehen. Spinnereien und Webereien stellten Stoffe nun in Mengen her, die zuvor undenkbar waren. Auch der Verkehr veränderte sich, denn Lokomotiven und Dampfschiffe verkürzten die Reisezeiten erheblich. Gleichzeitig zogen viele Menschen vom Land in die Städte, wo sie oft unter harten Bedingungen arbeiteten. Aus diesen sozialen Problemen entwickelten sich später Gewerkschaften und Gesetze zum Schutz der Beschäftigten."
+  },
+  {
+   "t": "Ein Jahr in Kanada",
+   "s": "Nach langem Überlegen hatte Emma sich für ein Austauschjahr in Kanada entschieden. In den ersten Wochen fühlte sie sich fremd, denn der Dialekt ihrer Gastfamilie klang anders als das Schulenglisch, das sie kannte. Beim Abendessen verstand sie oft nur die Hälfte, und im Unterricht traute sie sich kaum, Fragen zu stellen. Doch ihre Gastschwester ermutigte sie, einfach drauflos zu sprechen und Fehler nicht zu fürchten. Allmählich fand Emma Anschluss im Schulchor und in der Umweltgruppe, die einen Bach in der Nähe säuberte. Nach einem halben Jahr dachte sie sogar schon auf Englisch und träumte in der fremden Sprache, was sie anfangs für undenkbar gehalten hatte. Als sie im Sommer zurückflog, nahm sie nicht nur ein Zeugnis mit, sondern auch Freundschaften und die Gewissheit, dass man an Herausforderungen wächst."
+  },
+  {
+   "t": "Warum Schlaf wichtig ist",
+   "s": "Während wir schlafen, ruht das Gehirn keineswegs, sondern arbeitet in mehreren Phasen, die sich in etwa neunzig Minuten langen Zyklen wiederholen. In der Tiefschlafphase erholt sich der Körper, und das Immunsystem wird gestärkt. Im sogenannten REM-Schlaf, in dem wir intensiv träumen, werden dagegen Erlebnisse verarbeitet und Gelerntes im Gedächtnis gefestigt. Wer nachts zu wenig schläft, kann sich tagsüber schlechter konzentrieren und reagiert langsamer. Jugendliche benötigen im Durchschnitt acht bis zehn Stunden Schlaf, weil ihr Körper noch wächst. Hinzu kommt, dass sich die innere Uhr in der Pubertät nach hinten verschiebt, weshalb frühes Aufstehen schwerfällt. Hilfreich sind feste Zeiten. Bildschirme sollte man abends meiden, da ihr blaues Licht die Ausschüttung des Schlafhormons Melatonin hemmt."
+  },
+  {
+   "t": "Das Reparaturcafé",
+   "s": "Jeden zweiten Samstag verwandelte sich der Gemeinschaftsraum der Kirchengemeinde in eine Werkstatt voller Lötkolben, Schraubenzieher und Nähmaschinen. Ben hatte sich für sein Sozialpraktikum dort angemeldet, ohne zu ahnen, wie lebendig es zugehen würde. Eine Rentnerin brachte einen defekten Toaster, ein Student ein zerrissenes Fahrradlicht, und ein kleiner Junge einen Teddybären mit gelöstem Arm. Ehrenamtliche Fachleute erklärten, wie man Fehler sucht, und ließen die Besitzer selbst Hand anlegen. Ben lernte, einen Wackelkontakt zu finden und eine Sicherung zu wechseln. Am Ende des Tages liefen sieben von zehn Geräten wieder. Er begriff, dass Reparieren nicht nur Geld spart, sondern auch Rohstoffe schont und Müll vermeidet. Seitdem fragt er sich vor jedem Neukauf, ob nicht ein Schraubenzieher genügt."
+  },
+  {
+   "t": "Zinsen und Sparen",
+   "s": "Wer Geld auf einem Sparkonto anlegt, überlässt der Bank für einen bestimmten Zeitraum sein Kapital und erhält dafür Zinsen. Der Zinssatz gibt an, wie viel Prozent des Guthabens pro Jahr hinzukommen. Besonders wirksam ist der Zinseszins: Bleiben die Zinsen auf dem Konto, werden sie im nächsten Jahr mitverzinst, sodass das Guthaben immer schneller wächst. Bei hundert Euro und vier Prozent Zinsen ergeben sich nach zehn Jahren bereits etwa einhundertachtundvierzig Euro. Allerdings sollte man die Inflation berücksichtigen, denn steigen die Preise schneller als das Guthaben, verliert das Geld real an Wert. Deshalb ziehen Anleger auch andere Formen in Betracht, etwa Wertpapiere oder Fonds. Diese versprechen oft höhere Erträge, bergen jedoch Risiken, weshalb Fachleute dazu raten, das Kapital breit zu streuen."
+  },
+  {
+   "t": "Nacht der Sterne",
+   "s": "Die Sternwarte der Stadt lud zur Beobachtungsnacht ein, und Paul überredete seine Freunde mitzukommen. Anfangs murrten sie, weil es eiskalt war, doch dann richtete der Astronom das große Teleskop auf den Saturn. Als Paul durch das Okular blickte, sah er den Planeten mit seinen Ringen so deutlich, dass er laut staunte. Der Fachmann erklärte, dass das Licht der Sterne oft Tausende von Jahren unterwegs ist, bevor es unsere Augen erreicht. Wir sehen den Himmel also gewissermaßen in der Vergangenheit. Später zeigte er den Jugendlichen den Orionnebel, in dem neue Sonnen entstehen. Auf dem Heimweg schwiegen alle eine Weile. Dann sagte Pauls Freundin, sie wolle nach der Schule Physik studieren, und keiner lachte, denn jeder spürte, wie klein und zugleich wundervoll die Welt sein kann."
+  },
+  {
+   "t": "Moore als Klimaschützer",
+   "s": "Moore bedecken nur wenige Prozent der Landfläche, speichern aber mehr Kohlenstoff als alle Wälder der Erde zusammen. Der Grund liegt in ihrem Wasserreichtum: Abgestorbene Pflanzen zersetzen sich unter Luftabschluss nur unvollständig und bilden Torf, in dem der Kohlenstoff über Jahrtausende gebunden bleibt. Wird ein Moor jedoch entwässert, etwa für Landwirtschaft oder Torfabbau, gelangt Sauerstoff in den Boden. Der Torf zersetzt sich, und das gespeicherte Kohlendioxid entweicht in die Atmosphäre. Aus diesem Grund versuchen Naturschützer, trockengelegte Flächen wieder zu vernässen, indem sie Entwässerungsgräben verschließen. Auf diese Weise kehren seltene Tiere und Pflanzen wie der Sonnentau zurück, und das Moor beginnt erneut zu wachsen. Auch Gartenbesitzer können helfen, indem sie torffreie Blumenerde kaufen."
+  },
+  {
+   "t": "Der Ferienjob",
+   "s": "In den Sommerferien arbeitete Kai zum ersten Mal in einem Supermarkt, um sich Geld für einen Führerschein zu verdienen. Weil er noch nicht achtzehn war, galten besondere Regeln des Jugendarbeitsschutzgesetzes: Er durfte höchstens acht Stunden täglich arbeiten und musste regelmäßige Pausen einhalten. Seine Aufgaben bestanden darin, Regale einzuräumen, Pfandflaschen zu sortieren und Kunden den Weg zu zeigen. Anfangs fand er die Arbeit eintönig, doch mit der Zeit lernte er, Verantwortung zu übernehmen und freundlich zu bleiben, auch wenn die Schlange an der Kasse lang war. Am Monatsende bekam er seine erste Gehaltsabrechnung und staunte, wie viel Geld für Steuern und Versicherungen abgezogen wurde. Trotzdem war er stolz auf sein selbst verdientes Geld und begriff, was eine Stunde Arbeit wirklich wert ist."
+  },
+  {
+   "t": "Das Periodensystem",
+   "s": "Im Jahr 1869 ordnete der russische Chemiker Dmitri Mendelejew die damals bekannten chemischen Elemente nach ihrer Atommasse und ihren Eigenschaften. Dabei fiel ihm auf, dass sich ähnliche Merkmale in regelmäßigen Abständen wiederholen. Er ließ in seiner Tabelle bewusst Lücken, weil er überzeugt war, dass dort noch unentdeckte Elemente hineingehörten, und sagte sogar deren Eigenschaften voraus. Als wenige Jahre später Gallium und Germanium gefunden wurden, bestätigten sich seine Vermutungen erstaunlich genau. Heute sind die Elemente nach der Anzahl der Protonen im Atomkern angeordnet. Die senkrechten Spalten heißen Gruppen, und Elemente einer Gruppe verhalten sich chemisch ähnlich, wie etwa die Edelgase, die kaum Verbindungen eingehen. Es gilt bis heute als wichtiges Werkzeug."
+  }
+ ]
+};
+Object.keys(TEXTS).forEach(k=>TEXTS[k].forEach(x=>{x.s=x.s.trim()}));
+
+/* ---------- Klassen ---------- */
+const KLASSEN = [
+  {id:"5",   gruppe:"Regelklasse", label:"5",    name:"5. Klasse"},
+  {id:"6",   gruppe:"Regelklasse", label:"6",    name:"6. Klasse"},
+  {id:"7",   gruppe:"Regelklasse", label:"7",    name:"7. Klasse"},
+  {id:"8",   gruppe:"Regelklasse", label:"8",    name:"8. Klasse"},
+  {id:"9",   gruppe:"Regelklasse", label:"9",    name:"9. Klasse"},
+  {id:"7u",  gruppe:"Übergangsklasse", label:"7 Ü", name:"7. Klasse (Ü-Klasse)"},
+  {id:"7m",  gruppe:"M-Zug",       label:"7 M",  name:"7. Klasse (M-Zug)"},
+  {id:"8m",  gruppe:"M-Zug",       label:"8 M",  name:"8. Klasse (M-Zug)"},
+  {id:"9m",  gruppe:"M-Zug",       label:"9 M",  name:"9. Klasse (M-Zug)"},
+  {id:"10m", gruppe:"10. Klasse",  label:"10 M", name:"10. Klasse (M-Zug)"}
+];
+const baseK = v => String(parseInt(v,10));
+const klName = v => (KLASSEN.find(k=>k.id===v)||{}).name || v;
+
+/* ---------- Erwartungshorizont: Mindestanschläge je Monat (Sep … Jul) ---------- */
+const GOALS = {
+  "10m":[1400,1400,1400,1400,1500,1500,1500,1500,1600,1600,1600],
+  "9m": [1300,1300,1300,1325,1350,1375,1400,1425,1450,1475,1500],
+  "9":  [1200,1200,1200,1225,1250,1275,1300,1325,1350,1375,1400],
+  "8m": [700,700,725,750,775,800,900,1000,1100,1200,1300],
+  "8":  [600,600,625,650,675,700,800,900,1000,1100,1200],
+  "7m": [490,490,490,555,620,685,750,750,815,815,880],
+  "7":  [390,390,390,455,520,585,650,650,715,715,780],
+  "7u": [300,300,300,350,400,450,500,500,550,550,600]
+};
+const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const SCHULMONATE = ["Sep","Okt","Nov","Dez","Jan","Feb","Mär","Apr","Mai","Jun","Jul"];
+function monthIdx(){ const m=new Date().getMonth(); return m===7?0:(m>=8?m-8:m+4); }
+function goalFor(kv){ const g=GOALS[kv]; return g? g[monthIdx()] : null; }
+const COLLECT_MAX = 500;  // 5./6. Klasse: Kronen bis 500 Anschläge
+
+/* ---------- Bewertung ---------- */
+const NOTEN = ["","sehr gut","gut","befriedigend","ausreichend","mangelhaft","ungenügend"];
+const GCOL = ["","var(--g1)","var(--g2)","var(--g3)","var(--g4)","var(--g5)","var(--g6)"];
+const NSL = [[1,"0,00 % – 0,10 %","0 – 0,8"],[2,"0,11 % – 0,20 %","0,9 – 1,6"],[3,"0,21 % – 0,30 %","1,7 – 2,4"],[4,"0,31 % – 0,40 %","2,5 – 3,2"],[5,"0,41 % – 0,50 %","3,3 – 4,0"],[6,"ab 0,51 %","ab 4,1"]];
+function noteFor(pct){ const r=Math.round(pct*100)/100; return r<=0.10?1:r<=0.20?2:r<=0.30?3:r<=0.40?4:r<=0.50?5:6; }
+const fmt2 = x => (Math.round(x*100)/100).toFixed(2).replace(".",",");
+const de = x => Math.round(x).toLocaleString("de-DE");
+
+/* ---------- Speicher ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const HKEY="tipp-profi-verlauf-v2";
+
+/* ---------- Zustand ---------- */
+const S = {name:"", klasse:null, lrs:0, textIdx:null, mode:"std", cur:null, start:null, end:null, done:false, clock:null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Navigation ---------- */
+const SCREENS = {1:"s-start",2:"s-texts",3:"s-type",4:"s-result"};
+function go(n){
+  Object.values(SCREENS).forEach(id=>$(id).classList.remove("show"));
+  $(SCREENS[n]).classList.add("show");
+  document.querySelectorAll(".step").forEach(st=>{const s=+st.dataset.s;st.classList.toggle("active",s===n);st.classList.toggle("done",s<n)});
+  if(n!==3) stopClock();
+  if(n===2) renderTexts();
+  if(n===3) prepare();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.go)));
+
+/* ---------- Schritt 1: Name, Klasse, LRS ---------- */
+function renderClasses(){
+  const groups=[...new Set(KLASSEN.map(k=>k.gruppe))];
+  $("classGroups").innerHTML = groups.map(g=>`<div class="group"><h3>${g}</h3><div class="chips">${
+    KLASSEN.filter(k=>k.gruppe===g).map(k=>`<button class="chip" data-k="${k.id}">${k.label}</button>`).join("")}</div></div>`).join("");
+  $("classGroups").querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    if(S.klasse!==c.dataset.k) S.textIdx=null;
+    S.klasse=c.dataset.k;
+    $("classGroups").querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x===c));
+    updateGoal(); checkStart();
+  }));
+}
+function updateGoal(){
+  if(!S.klasse){$("goalBox").hidden=true;return}
+  const m=new Date().getMonth();
+  $("goalBox").hidden=false;
+  $("goalWhen").textContent = m===7? "August (Wert für September)" : MONATE[m];
+  const g=goalFor(S.klasse);
+  $("goalLine").hidden=!g; $("goalNone").hidden=!!g;
+  if(g){ $("goalKl").textContent=klName(S.klasse); $("goalN").textContent=de(g); }
+}
+function checkStart(){ S.name=$("name").value.trim(); $("toTexts").disabled=!(S.name.length>=2 && S.klasse); }
+$("name").addEventListener("input",checkStart);
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("toTexts").disabled)go(2)});
+$("toTexts").addEventListener("click",()=>go(2));
+$("lrsPct").innerHTML=[5,10,15,20,25,30,35,40,45,50].map(p=>`<option value="${p}"${p===10?" selected":""}>${p} %</option>`).join("");
+$("lrs").addEventListener("change",()=>{ $("lrsRow").hidden=!$("lrs").checked; S.lrs=$("lrs").checked?+$("lrsPct").value:0; });
+$("lrsPct").addEventListener("change",()=>{ if($("lrs").checked) S.lrs=+$("lrsPct").value; });
+
+/* ---------- Schritt 2: Text & Modus ---------- */
+function renderTexts(){
+  const list=TEXTS[baseK(S.klasse)];
+  $("textsLead").textContent=`Hallo ${S.name}! Hier sind die Texte für die ${klName(S.klasse)}.`;
+  $("textList").innerHTML=list.map((t,i)=>`<button class="tcard${S.textIdx===i?" sel":""}" data-i="${i}">
+    <span class="nr">${String(i+1).padStart(2,"0")}</span><span class="tt">${esc(t.t)}</span>
+    <span class="meta">${t.s.length} Anschläge · Text wiederholt sich</span></button>`).join("");
+  $("textList").querySelectorAll(".tcard").forEach(c=>c.addEventListener("click",()=>{
+    S.textIdx=+c.dataset.i; $("textList").querySelectorAll(".tcard").forEach(x=>x.classList.toggle("sel",x===c)); checkTexts();
+  }));
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("sel",b.dataset.m===S.mode));
+  checkTexts();
+}
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{
+  S.mode=b.dataset.m; document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===b));
+}));
+function checkTexts(){ $("toType").disabled = S.textIdx===null; }
+$("toType").addEventListener("click",()=>go(3));
+
+/* ---------- Bildschirmtastatur ---------- */
+const ROWS = [
+  [["^","°","lp"],["1","!","lp"],["2","\"","lr"],["3","§","lm"],["4","$","li"],["5","%","li"],["6","&","ri"],["7","/","ri"],["8","(","rm"],["9",")","rr"],["0","=","rp"],["ß","?","rp"],["´","`","rp"],["⌫","","rp",1.8]],
+  [["Tab","","lp",1.5],["q","Q","lp"],["w","W","lr"],["e","E","lm"],["r","R","li"],["t","T","li"],["z","Z","ri"],["u","U","ri"],["i","I","rm"],["o","O","rr"],["p","P","rp"],["ü","Ü","rp"],["+","*","rp"],["↵","","rp",1.3]],
+  [["⇪","","lp",1.8],["a","A","lp"],["s","S","lr"],["d","D","lm"],["f","F","li"],["g","G","li"],["h","H","ri"],["j","J","ri"],["k","K","rm"],["l","L","rr"],["ö","Ö","rp"],["ä","Ä","rp"],["#","'","rp"],["","","rp",1]],
+  [["⇧L","","lp",1.3],["<",">","lp"],["y","Y","lp"],["x","X","lr"],["c","C","lm"],["v","V","li"],["b","B","li"],["n","N","ri"],["m","M","ri"],[",",";","rm"],[".",":","rr"],["-","_","rp"],["⇧R","","rp",2.5]],
+  [[" ","","th",8]]
+];
+const ALTGR = {"@":"q","€":"e","{":"7","[":"8","]":"9","}":"0","\\":"ß","~":"+","|":"<"};
+const FINGER = {lp:"linker kleiner Finger",lr:"linker Ringfinger",lm:"linker Mittelfinger",li:"linker Zeigefinger",ri:"rechter Zeigefinger",rm:"rechter Mittelfinger",rr:"rechter Ringfinger",rp:"rechter kleiner Finger",th:"Daumen"};
+const KEYMAP = {};
+function buildKb(){
+  let html="";
+  ROWS.forEach(r=>{
+    html+=`<div class="kr">`+r.map(([k,sh,f,w])=>{
+      const id=k===" "?"space":k;
+      if(k===" "||/^[^⌫↵⇪⇧]$/.test(k)){ KEYMAP[k]={key:id,shift:false,f}; if(sh) KEYMAP[sh]={key:id,shift:true,f}; }
+      const lab=k===" "?"Leertaste":(k==="⇧L"||k==="⇧R")?"⇧":(/^[a-zäöü]$/.test(k)?k.toUpperCase():k);
+      return `<div class="key${(k==="f"||k==="j")?" home":""}" data-key="${esc(id)}" style="flex-grow:${w||1};--fc:var(--f-${f})">${esc(lab)}</div>`;
+    }).join("")+`</div>`;
+  });
+  Object.entries(ALTGR).forEach(([c,k])=>{ if(KEYMAP[k]) KEYMAP[c]={key:k,shift:false,altgr:true,f:KEYMAP[k].f}; });
+  $("kb").innerHTML=html;
+  $("legend").innerHTML=["lp","lr","lm","li","ri","rm","rr","rp","th"].map(f=>`<span><i style="background:var(--f-${f})"></i>${FINGER[f]}</span>`).join("");
+}
+const keyEl = k => $("kb").querySelector(`[data-key="${CSS.escape(k)}"]`);
+function showNext(pos){
+  $("kb").querySelectorAll(".next").forEach(e=>e.classList.remove("next"));
+  if(!S.cur||S.done){ $("fingerhint").textContent=""; return; }
+  const ch=S.cur.s[pos], m=KEYMAP[ch];
+  if(!m){ $("fingerhint").innerHTML=ch?`Nächstes Zeichen: <b>${esc(ch)}</b>`:""; return; }
+  const el=keyEl(m.key); if(el) el.classList.add("next");
+  let extra="";
+  if(m.shift){ const left=m.f[0]==="l"; const sk=keyEl(left?"⇧R":"⇧L"); if(sk) sk.classList.add("next"); extra=` + <b>Umschalttaste ${left?"rechts":"links"}</b>`; }
+  if(m.altgr) extra=" + <b>AltGr</b>";
+  $("fingerhint").innerHTML=`Nächste Taste: <b>${ch===" "?"Leertaste":esc(ch)}</b>${extra} · Finger: <b>${FINGER[m.f]}</b>`;
+}
+$("kbToggle").addEventListener("change",e=>{ $("kb").hidden=$("legend").hidden=!e.target.checked; $("inp").focus(); });
+
+/* ---------- Kronen (5./6. Klasse) ---------- */
+function crownSvg(lv){
+  const M={bronze:["#d98a4b","#f4c08f","#7a4a1f"],silber:["#cfd6df","#f5f8fb","#5f6b7a"],gold:["#ffcc33","#fff0a6","#8a5a00"]};
+  const m=lv<=2?M.bronze:(lv<=4?M.silber:M.gold), st=` stroke="${m[2]}" stroke-width="1.6" stroke-linejoin="round"`;
+  const body=lv>=5?"M6 26 L5.5 12 L10.5 18 L13 9.5 L17 17 L20 7 L23 17 L27 9.5 L29.5 18 L34.5 12 L34 26 Z":"M6 26 L7 12 L14 19 L20 8 L26 19 L33 12 L34 26 Z";
+  const pts=lv>=5?[[5.5,12],[13,9.5],[20,7],[27,9.5],[34.5,12]]:[[7,12],[20,8],[33,12]];
+  let o=`<path d="${body}" fill="${m[0]}"${st}/>`;
+  pts.forEach(p=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.3" fill="${lv>=8?"#fffaf0":m[1]}"${st}/>`});
+  o+=`<rect x="4.5" y="24" width="31" height="8.5" rx="4.25" fill="${m[0]}"${st}/>`;
+  const J=["#ff4d7d","#3d8bff","#2fd27a","#a259ff","#1fc8c0"], gems=lv>=6?[9,14.5,20,25.5,31]:(lv>=4?[12,20,28]:(lv>=2?[20]:[]));
+  gems.forEach((x,i)=>{o+=`<circle cx="${x}" cy="28.6" r="2.1" fill="${lv>=6?J[i%5]:"#ff4d7d"}" stroke="${m[2]}" stroke-width="1"/>`});
+  return `<svg viewBox="0 0 40 36">${o}</svg>`;
+}
+function buildCrowns(){ const total=COLLECT_MAX/25; let h=""; for(let i=0;i<total;i++) h+=crownSvg(Math.max(1,Math.ceil((i+1)*10/total))); $("crowns").innerHTML=h; }
+
+/* ---------- Schritt 3: Schreiben ---------- */
+function grow(s,base,n){ let o=s; while(o.length<n) o+=" "+base; return o; }
+function prepare(){
+  const tx=TEXTS[baseK(S.klasse)][S.textIdx];
+  S.cur={k:S.klasse,t:tx.t,b:tx.s,timed:S.mode==="10",s:grow(tx.s,tx.s,S.mode==="10"?3000:tx.s.length)};
+  S.start=null; S.end=null; S.done=false; stopClock();
+  $("hText").textContent=tx.t;
+  $("timeLabel").textContent=S.cur.timed?"Restzeit":"Zeit";
+  $("hTime").textContent=S.cur.timed?"10:00":"0:00"; $("hTime").classList.remove("low");
+  $("hChars").textContent="0"; $("hSpeed").textContent="0"; $("msg").textContent="";
+  $("evalBtn").hidden=S.cur.timed;
+  $("inp").value=""; $("inp").disabled=false;
+  renderVorlage();
+  const g=goalFor(S.klasse), collect=!g&&(baseK(S.klasse)==="5"||baseK(S.klasse)==="6");
+  $("prog").hidden=!(g||collect); $("crowns").hidden=!collect; if(collect) buildCrowns();
+  update();
+  setTimeout(()=>$("inp").focus(),60);
+}
+let vspans=[];
+function renderVorlage(){
+  const box=$("vtxt"); box.textContent=""; vspans=[];
+  addVSpans(0); $("vorlage").scrollTop=0;
+}
+function addVSpans(from){
+  const frag=document.createDocumentFragment();
+  for(let i=from;i<S.cur.s.length;i++){ const sp=document.createElement("span"); sp.textContent=S.cur.s[i]; frag.appendChild(sp); vspans.push(sp); }
+  $("vtxt").appendChild(frag);
+}
+let lastPos=0;
+function markPos(pos){
+  for(let i=Math.min(lastPos,pos);i<=Math.max(lastPos,pos)&&i<vspans.length;i++) vspans[i].className = i<pos?"t":"";
+  if(vspans[lastPos]) vspans[lastPos].className = lastPos<pos?"t":"";
+  const el=vspans[pos]; if(el) el.className="cur";
+  lastPos=pos;
+  const ref=el||vspans[pos-1]; if(!ref) return;
+  const box=$("vorlage"), lh=parseFloat(getComputedStyle(box).lineHeight)||36;
+  const y=ref.offsetTop;
+  if(y<box.scrollTop+4 || y>box.scrollTop+box.clientHeight-lh*1.6) box.scrollTop=Math.max(0,y-lh*0.9);
+  const top=y-(lh-ref.offsetHeight)/2;
+  $("band").style.top=top+"px"; $("band").style.height=lh+"px";
+  $("lm").style.top=(top+lh/2-7)+"px";
+}
+// Position der Schreibmarke: klickt man zum Korrigieren in eine andere Zeile, folgt die Vorlage
+function caretPos(){ const el=$("inp"), v=el.value; const p=(typeof el.selectionStart==="number")?el.selectionStart:v.length; return Math.min(p,v.length); }
+function followCaret(){ if(!S.cur||S.done) return; const cp=caretPos(); markPos(cp); showNext(cp); }
+["click","keyup","mouseup","select","focus"].forEach(ev=>$("inp").addEventListener(ev,()=>requestAnimationFrame(followCaret)));
+document.addEventListener("selectionchange",()=>{ if(document.activeElement===$("inp")) followCaret(); });
+function nb(n){ return n+Math.round(n*(S.lrs||0)/100); }
+function elapsed(){ if(S.start===null) return 0; return ((S.done&&S.end?S.end:Date.now())-S.start)/1000; }
+const mmss = s => { s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+function update(){
+  if(!S.cur) return;
+  const v=$("inp").value, n=nb(v.length), el=elapsed();
+  const cp=caretPos(); markPos(cp); showNext(cp);
+  $("hChars").textContent=de(n);
+  $("hSpeed").textContent= el>2? Math.round(n/el*60) : 0;
+  if(S.cur.timed){ const left=600-el; $("hTime").textContent=mmss(Math.ceil(left)); $("hTime").classList.toggle("low",left<=60); }
+  else $("hTime").textContent=mmss(el);
+  // Fortschritt
+  const g=goalFor(S.cur.k), collect=!g;
+  if($("prog").hidden) return;
+  const max=collect?COLLECT_MAX:g, ok=n>=max;
+  $("progFill").style.width=Math.min(100,n/max*100)+"%";
+  $("prog").classList.toggle("done",ok);
+  if(collect){
+    const total=COLLECT_MAX/25, got=Math.min(total,Math.floor(n/25));
+    [...$("crowns").children].forEach((c,i)=>c.classList.toggle("on",i<got));
+    $("progLbl").textContent="Kronen sammeln";
+    $("progTxt").textContent=`${de(n)} Anschläge · ${got} von ${total} Kronen${ok?" · Alle Kronen gesammelt!":""}`;
+  } else {
+    $("progLbl").textContent="Mindestanschläge";
+    $("progTxt").textContent=`${de(n)} von ${de(max)} Anschlägen${ok?" · Ziel erreicht! 🎯":""}`;
+  }
+}
+function startClock(){
+  stopClock();
+  S.clock=setInterval(()=>{ update(); if(S.cur.timed && elapsed()>=600 && !S.done) finish(); },250);
+}
+function stopClock(){ if(S.clock){clearInterval(S.clock);S.clock=null;} }
+
+["paste","drop"].forEach(ev=>$("inp").addEventListener(ev,e=>e.preventDefault()));
+$("inp").addEventListener("keydown",e=>{
+  if(e.key==="Tab"){e.preventDefault();return}
+  if(e.key==="Enter"){ e.preventDefault(); return; }
+  const m=KEYMAP[e.key]; if(m){ const el=keyEl(m.key); if(el){el.classList.add("press");setTimeout(()=>el.classList.remove("press"),90);} }
+});
+$("inp").addEventListener("input",()=>{
+  if(!S.cur||S.done) return;
+  let v=$("inp").value;
+  if(/\n/.test(v)){ v=v.replace(/\n/g," "); $("inp").value=v; }
+  if(S.start===null && v.length>0){ S.start=Date.now(); startClock(); }
+  if(v.length>S.cur.s.length-400){ const old=S.cur.s.length; S.cur.s=grow(S.cur.s,S.cur.b,old+1000); addVSpans(old); }
+  $("msg").textContent="";
+  update();
+});
+$("evalBtn").addEventListener("click",()=>{
+  if(!S.cur||S.done) return;
+  if(S.start===null||!$("inp").value.length){ $("msg").textContent="Tippe zuerst ein paar Zeichen."; $("inp").focus(); return; }
+  finish();
+});
+$("abortBtn").addEventListener("click",()=>{ stopClock(); S.done=true; go(2); });
+
+/* ---------- Abgleich Eingabe ↔ Vorlage (Edit-Distanz im Band) ---------- */
+// ein ausgelassenes oder zusätzliches Zeichen zählt als genau ein Fehler
+function align(a,b){
+  const B=80,INF=1e9,n=a.length,L=Math.min(b.length,n+B),W=2*B+1,dp=[],op=[];
+  let i,k,j,c;
+  for(i=0;i<=n;i++){dp.push(new Int32Array(W).fill(INF));op.push(new Uint8Array(W))}
+  for(i=0;i<=n;i++){
+    for(k=0;k<W;k++){
+      j=i+k-B; if(j<0||j>L) continue;
+      if(i===0&&j===0){dp[0][k]=0;continue}
+      let best=INF,o=0;
+      if(i>0&&j>0){c=dp[i-1][k];if(c<INF){const same=a[i-1]===b[j-1];best=c+(same?0:1);o=same?1:2}}
+      if(i>0&&k+1<W){c=dp[i-1][k+1];if(c<INF&&c+1<best){best=c+1;o=3}}
+      if(j>0&&k>0){c=dp[i][k-1];if(c<INF&&c+1<best){best=c+1;o=4}}
+      dp[i][k]=best;op[i][k]=o;
+    }
+  }
+  let bk=B,bc=INF;
+  for(k=0;k<W;k++){j=n+k-B;if(j<0||j>L)continue;c=dp[n][k];if(c<bc||(c===bc&&Math.abs(k-B)<Math.abs(bk-B))){bc=c;bk=k}}
+  const end=n+bk-B, mt=new Uint8Array(n), mr=new Uint8Array(L); let err=0;
+  i=n;k=bk;j=end;
+  while(i>0||j>0){
+    const p=op[i][k];
+    if(p===1){i--;j--}
+    else if(p===2){mt[i-1]=1;mr[j-1]=1;err++;i--;j--}
+    else if(p===3){mt[i-1]=1;err++;i--;k++}
+    else if(p===4){mr[j-1]=1;err++;j--;k--}
+    else break;
+  }
+  return {err,end,mt,mr};
+}
+function markRuns(str,marks,el){
+  el.textContent="";
+  const fr=document.createDocumentFragment(); let i=0;
+  while(i<str.length){
+    const m=marks[i]?1:0; let j=i;
+    while(j<str.length&&(marks[j]?1:0)===m) j++;
+    if(m){const sp=document.createElement("span");sp.className="bad";sp.textContent=str.slice(i,j);fr.appendChild(sp)}
+    else fr.appendChild(document.createTextNode(str.slice(i,j)));
+    i=j;
+  }
+  el.appendChild(fr);
+}
+
+/* ---------- Schritt 4: Auswertung ---------- */
+function finish(){
+  if(S.done) return;
+  S.done=true; S.end=Date.now(); stopClock(); $("inp").disabled=true;
+  const v=$("inp").value, n=v.length;
+  const sec = S.cur.timed? 600 : Math.max(1,(S.end-S.start)/1000);
+  const al=align(v,S.cur.s);
+  // LRS-Ausgleich: gewählte Prozentzahl zu den erreichten Anschlägen addieren
+  const total=nb(n), lrsAdd=total-n;
+  // Mindestanschlagszahl nicht erreicht: je volle 100 fehlende Anschläge 1 Zusatzfehler (höchstens 6)
+  const goal=goalFor(S.cur.k), miss=goal?Math.max(0,goal-total):0, pen=Math.min(6,Math.floor(miss/100));
+  const typo=al.err, err=typo+pen;
+  const apm=Math.round(total/sec*60), pct=total? err*100/total : 0;
+  const note = total? noteFor(pct) : 6;
+  const d=new Date();
+  const R={name:S.name,kid:S.cur.k,klasse:klName(S.cur.k),text:S.cur.t+(S.cur.timed?" (10 Min.)":""),n,total,lrsAdd,lrs:S.lrs,goal,miss,pen,typo,err,apm,pct,note,sec,date:d.toISOString()};
+  const hist=store.get(HKEY,[]); hist.unshift(R); store.set(HKEY,hist.slice(0,30));
+  markRuns(S.cur.s.slice(0,al.end),al.mr,$("txtRef"));
+  markRuns(v,al.mt,$("txtIn"));
+  renderResult(R);
+  go(4);
+  if(note<=2) confetti();
+}
+function renderResult(R){
+  $("gNum").textContent=R.note; $("gWord").textContent=NOTEN[R.note];
+  $("gradeBox").style.background=`linear-gradient(145deg, ${GCOL[R.note]}, color-mix(in srgb, ${GCOL[R.note]} 70%, #000))`;
+  const titles={1:`Wahnsinn, ${R.name}! 🏆`,2:`Stark, ${R.name}! 🌟`,3:`Gut gemacht, ${R.name}! 👍`,4:`Geschafft, ${R.name}! 💪`,5:`Dranbleiben, ${R.name}! 🔁`,6:`Nicht aufgeben, ${R.name}! 🌱`};
+  $("rTitle").textContent=titles[R.note];
+  let tip;
+  if(R.pen>0) tip=`Du hast die Mindestanschlagszahl von ${de(R.goal)} noch nicht erreicht – dafür gab es ${R.pen} Zusatzfehler. Übe weiter, damit du schneller wirst!`;
+  else if(R.note<=2) tip="Tempo und Genauigkeit passen super zusammen. Probier als Nächstes einen anderen Text oder den 10-Minuten-Modus!";
+  else if(R.note<=4) tip="Solide! Achte vor allem auf Genauigkeit – jeder Fehler zählt. Lieber gleichmäßig im Rhythmus als hektisch.";
+  else tip="Jeder Profi hat klein angefangen. Schreib etwas langsamer und konzentriert, schau auf den Bildschirm statt auf die Tastatur.";
+  $("rPraise").textContent=tip;
+  const d=new Date(R.date);
+  $("rMeta").textContent=`${R.klasse} · ${R.text}${R.lrs?" · LRS +"+R.lrs+" %":""} · ${d.toLocaleDateString("de-DE")} ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;
+  let errSub = R.pen? `${R.typo} Tippfehler + ${R.pen} für ${de(R.miss)} fehlende Anschläge`
+    : (R.miss? `${de(R.miss)} Anschläge unter dem Mindestwert, kein Zusatzfehler` : (R.goal? "Mindestanschlagszahl erreicht ✔" : "Tippfehler"));
+  $("rStats").innerHTML=[
+    ["Anschläge pro Minute", R.apm, "zur Information"],
+    ["Fehlerprozent", fmt2(R.pct)+" %", "entscheidet über die Note"],
+    ["Fehler", R.err, errSub],
+    ["Anschläge gesamt", de(R.total), R.lrsAdd? `${de(R.n)} + ${de(R.lrsAdd)} LRS` : "geschriebene Zeichen"],
+    ["Mindestanschläge", R.goal? de(R.goal) : "–", R.goal? (R.miss? `${de(R.miss)} fehlen` : "erreicht ✔") : "keine Vorgabe (Kl. 5/6)"],
+    ["Zeit", mmss(R.sec)+" min", Math.round(R.sec)+" Sekunden"]
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("rCalc").innerHTML =
+    `Anschläge = ${de(R.n)}${R.lrsAdd?` + ${R.lrs} % LRS (${de(R.lrsAdd)})`:""} = <b>${de(R.total)}</b><br>`+
+    (R.goal? `Mindestanschläge ${de(R.goal)} → ${R.miss? de(R.miss)+" fehlen → "+R.pen+" Zusatzfehler" : "erreicht → 0 Zusatzfehler"}<br>` : "")+
+    `Fehler = ${R.typo} Tippfehler${R.goal?` + ${R.pen} Zusatzfehler`:""} = <b>${R.err}</b><br>`+
+    `Fehlerprozent = ${R.err} × 100 : ${de(R.total)} = <b>${fmt2(R.pct)} %</b> → Note <b>${R.note}</b> (${NOTEN[R.note]})`;
+  $("nslTable").innerHTML=`<tr><th>Note</th><th>Fehlerprozent</th><th>Bsp. 800 Anschläge</th></tr>`+
+    NSL.map(([n,p,b])=>`<tr class="${n===R.note?"me":""}"><td>${n} (${NOTEN[n]})</td><td>${p}</td><td>${b} Fehler</td></tr>`).join("");
+  $("penTable").innerHTML=`<tr><th>Fehlende Anschläge</th><th>Zusatzfehler</th></tr>`+
+    [1,2,3,4,5,6].map(i=>`<tr class="${R.goal&&R.pen===i?"me":""}"><td>ab ${i*100}</td><td>${i} Fehler</td></tr>`).join("")+`<tr><td colspan="2" class="note">höchstens 6 Zusatzfehler</td></tr>`;
+  renderHist();
+}
+function renderHist(){
+  const h=store.get(HKEY,[]);
+  $("histSec").hidden = h.length<2;
+  $("histTable").innerHTML=`<tr><th>Datum</th><th>Name</th><th>Klasse</th><th>Text</th><th>Anschl./Min.</th><th>Fehlerprozent</th><th>Note</th></tr>`+
+    h.slice(0,12).map(r=>`<tr><td>${new Date(r.date).toLocaleDateString("de-DE")}</td><td>${esc(r.name)}</td><td>${esc(r.klasse)}</td><td>${esc(r.text)}</td><td>${r.apm}</td><td>${fmt2(r.pct)} %</td><td><b style="color:${GCOL[r.note]}">${r.note}</b></td></tr>`).join("");
+}
+$("copyBtn").addEventListener("click",()=>{
+  const h=store.get(HKEY,[]), r=h[0]; if(!r) return;
+  const txt=`Auswertung Tastschreiben\nName: ${r.name}\n${r.klasse} · ${r.text}${r.lrs?" · LRS +"+r.lrs+" %":""}\nAnschläge pro Minute: ${r.apm}\nFehlerprozent: ${fmt2(r.pct)} %\nFehler: ${r.err}${r.pen?" ("+r.typo+" Tippfehler + "+r.pen+" Zusatzfehler)":""}\nAnschläge gesamt: ${r.total}\nZeit: ${Math.round(r.sec)} s\nNote: ${r.note} (${NOTEN[r.note]})`;
+  const ok=()=>$("copied").textContent="✔ Kopiert.", fail=()=>$("copied").textContent="Kopieren nicht möglich – bitte von Hand markieren.";
+  try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
+});
+$("printBtn").addEventListener("click",()=>window.print());
+$("againBtn").addEventListener("click",()=>go(3));
+
+/* ---------- Konfetti ---------- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=$("confetti"), x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const cols=["#6d4aff","#00b8a3","#ffb86b","#ff8fab","#ffe07a","#7fd6ff"];
+  const P=Array.from({length:160},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,vx:-2+Math.random()*4,vy:2+Math.random()*4,a:Math.random()*6,va:-.2+Math.random()*.4,c:cols[Math.random()*cols.length|0]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});
+    if(++t<220) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height);})();
+}
+
+/* ---------- Lehrkraft: Erwartungshorizont ---------- */
+function renderGoalTable(){
+  const mi=monthIdx();
+  const order=["7u","7","7m","8","8m","9","9m","10m"];
+  $("goalTable").innerHTML=`<tr><th>Klasse</th>${SCHULMONATE.map((m,i)=>`<th${i===mi?' style="color:var(--accent)"':""}>${m}</th>`).join("")}</tr>`+
+    order.map(k=>`<tr><td>${klName(k)}</td>${GOALS[k].map((v,i)=>`<td class="${i===mi?"me":""}">${de(v)}</td>`).join("")}</tr>`).join("")+
+    `<tr><td>5. und 6. Klasse</td><td colspan="11" class="note">keine Mindestanschlagszahl · Kronen sammeln bis ${COLLECT_MAX} Anschläge</td></tr>`;
+}
+$("teacherBtn").addEventListener("click",()=>{ renderGoalTable(); $("dlg").showModal(); });
+$("closeDlg").addEventListener("click",()=>$("dlg").close());
+$("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
+$("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set(HKEY,[]); renderHist(); } });
+
+/* ---------- Design ---------- */
+const savedTheme=store.get("tp_theme",null); if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+$("themeBtn").addEventListener("click",()=>{
+  const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const nxt=cur==="dark"?"light":"dark"; document.documentElement.dataset.theme=nxt; store.set("tp_theme",nxt);
+});
+
+renderClasses(); buildKb(); go(1);
+})();
+</script>
+</body>
+</html>
