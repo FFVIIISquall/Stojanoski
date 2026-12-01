@@ -7,7 +7,7 @@
 <meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern – Name und Klasse wählen, Text abschreiben, Auswertung mit Fehlerprozent, Mindestanschlägen, LRS-Ausgleich und Note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&family=Bangers&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f2ff; --bg2:#e9f7f5; --surface:#ffffff; --surface2:#f7f6fd; --line:#e3e0f2;
@@ -101,6 +101,33 @@ ellipse.gs-out{stroke:none}
 :root[data-theme="titan"] .key.next{background:var(--accent);color:var(--accent-ink)}
 #titan{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.75;display:none}
 :root[data-theme="titan"] #titan{display:block}
+/* Drachen-Modus: heller Kampfhimmel mit Wolken, schwebenden Felsen, Energieringen und Ki-Kugeln. Orange, Kobaltblau, Gelb */
+:root[data-theme="dragon"]{
+  --bg:#8fd0ff; --bg2:#ffe7b8; --surface:#fffaf0; --surface2:#fff1d9; --line:#f2c98a;
+  --text:#1a2148; --muted:#5a5f86; --accent:#ff7a00; --accent2:#1f5fe0; --accent-ink:#ffffff;
+  --ok:#1f9d55; --ok-bg:#dcf5e6; --bad:#e0302f; --bad-bg:#ffe1dc; --warn:#ffb400;
+  --cursor:#ffe27a; --band:#ffe2b3; --shadow:0 12px 30px rgba(31,95,224,.18);
+  --key:#ffffff; --key-ink:#1a2148;
+  --f-lp:#ff9e8a; --f-lr:#ffbf6b; --f-lm:#ffe066; --f-li:#9be37a; --f-ri:#7fd0ff; --f-rm:#8fa8ff; --f-rr:#c9a2ff; --f-rp:#ff9fd6; --f-th:#d9dce6;
+  color-scheme:light;
+}
+:root[data-theme="dragon"] body{background:linear-gradient(180deg,#5fb6ff 0%,#9fdcff 55%,#ffe7b8 100%)}
+:root[data-theme="dragon"] h1,:root[data-theme="dragon"] .logo{font-family:"Bangers","Lexend",system-ui,sans-serif;font-weight:400;letter-spacing:.04em;color:var(--accent);-webkit-text-stroke:1.5px #1a2148;text-shadow:3px 3px 0 #1a2148}
+:root[data-theme="dragon"] h1{font-size:clamp(2rem,4.4vw,3rem)}
+:root[data-theme="dragon"] h2{font-family:"Bangers","Lexend",system-ui,sans-serif;font-weight:400;letter-spacing:.05em;font-size:1.5rem;color:var(--accent2)}
+:root[data-theme="dragon"] .logo small{-webkit-text-stroke:0;text-shadow:none;color:var(--muted);font-family:"Lexend",system-ui,sans-serif;letter-spacing:0}
+:root[data-theme="dragon"] .card,:root[data-theme="dragon"] .stat,:root[data-theme="dragon"] .step{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(3px);border:2px solid #1a2148}
+:root[data-theme="dragon"] .card{box-shadow:6px 6px 0 rgba(26,33,72,.85)}
+:root[data-theme="dragon"] .btn.primary,:root[data-theme="dragon"] .logo .mark{background:linear-gradient(135deg,#ff9a1a,#ff5a00);color:#fff;border:2px solid #1a2148;box-shadow:3px 3px 0 #1a2148}
+:root[data-theme="dragon"] .chip.sel{box-shadow:3px 3px 0 #1a2148;border-color:#1a2148}
+:root[data-theme="dragon"] .bar{border:2px solid #1a2148}
+:root[data-theme="dragon"] .bar i{background:linear-gradient(90deg,#ffd23f,#ff7a00,#1f5fe0)}
+:root[data-theme="dragon"] .vorlage span.t{color:#9aa0bf}
+:root[data-theme="dragon"] .key.next{background:#ffd23f}
+:root[data-theme="dragon"] .logo .mark{-webkit-text-stroke:0;text-shadow:none;font-family:system-ui,sans-serif;font-size:1.1rem}
+:root[data-theme="dragon"] .logo{font-size:1.6rem}
+#dragon{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.9;display:none}
+:root[data-theme="dragon"] #dragon{display:block}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
@@ -271,7 +298,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
 
 @media print{
   body{background:#fff;color:#000}
-  header.top,.steps,.actions,.noprint,#confetti,#rain,#titan{display:none!important}
+  header.top,.steps,.actions,.noprint,#confetti,#rain,#titan,#dragon{display:none!important}
   .card{box-shadow:none;border:1px solid #bbb}
   .printhead{display:block;margin-bottom:12px}
   .screen{display:none!important}
@@ -290,12 +317,13 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
 <body>
 <canvas id="rain" aria-hidden="true"></canvas>
 <canvas id="titan" aria-hidden="true"></canvas>
+<canvas id="dragon" aria-hidden="true"></canvas>
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <header class="top">
     <div class="logo"><div class="mark">⌨</div><div>Tipp-Profi<small>Tastschreiben · Mittelschule Bayern · Klassen 5 bis 10</small></div></div>
     <div class="spacer"></div>
-    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix, Titan">🌓 Design</button>
+    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix, Titan, Drache">🌓 Design</button>
     <button class="iconbtn" id="teacherBtn" title="Erwartungshorizont und Notenschlüssel">📋 Lehrkraft</button>
   </header>
 
@@ -1375,9 +1403,9 @@ $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close();
 $("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set(HKEY,[]); renderHist(); } });
 
 /* ---------- Design: Hell → Dunkel → Matrix ---------- */
-const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"]];
+const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"],["dragon","🐉 Drache"]];
 function themeNow(){ return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
-function applyTheme(t){ document.documentElement.dataset.theme=t; const x=THEMES.find(z=>z[0]===t)||THEMES[0]; $("themeBtn").textContent=x[1]; rain(t==="matrix"); titan(t==="titan"); }
+function applyTheme(t){ document.documentElement.dataset.theme=t; const x=THEMES.find(z=>z[0]===t)||THEMES[0]; $("themeBtn").textContent=x[1]; rain(t==="matrix"); titan(t==="titan"); dragon(t==="dragon"); }
 $("themeBtn").addEventListener("click",()=>{
   const i=THEMES.findIndex(z=>z[0]===themeNow()); const nxt=THEMES[(i+1)%THEMES.length][0];
   applyTheme(nxt); store.set("tp_theme",nxt);
@@ -1467,6 +1495,52 @@ function titan(on){
     titanRaf=requestAnimationFrame(frame); }
   if(titanRaf) cancelAnimationFrame(titanRaf);
   if(still) draw(16); else { t0=0; titanRaf=requestAnimationFrame(frame); }
+}
+// Drachen-Hintergrund: ziehende Wolken, schwebende Felsen, Energieringe, Ki-Kugeln, Speedlines (nur im Drachen-Modus)
+let dragonOn=false, dragonRaf=null, dragonLast=0;
+function dragon(on){
+  dragonOn=on; const c=$("dragon"); if(!c) return;
+  if(!on){ if(dragonRaf) cancelAnimationFrame(dragonRaf); dragonRaf=null; return; }
+  const x=c.getContext("2d"); let W=0,H=0, clouds=[], rocks=[], rings=[], orbs=[], lines=[], t0=0;
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const cloud=init=>({x:init?R(-100,W):W+R(50,300), y:R(H*.05,H*.6), s:R(.6,1.6), v:R(.15,.45)});
+  const rock=init=>{ const n=7+(Math.random()*4|0), r=R(10,34), pts=[]; for(let i=0;i<n;i++){const a=i/n*Math.PI*2; pts.push([Math.cos(a)*r*R(.7,1.15),Math.sin(a)*r*R(.6,1)]);} return {x:R(0,W), y:init?R(H*.3,H):H+R(20,120), r, pts, v:R(.1,.35), ph:R(0,6), rot:R(-.3,.3)}; };
+  const orb=init=>({x:R(0,W), y:init?R(0,H):H+20, r:R(4,10), v:R(.2,.6), ph:R(0,6), hue:Math.random()<.5?"255,210,63":"120,200,255"});
+  function size(){ W=c.width=innerWidth; H=c.height=innerHeight;
+    clouds=Array.from({length:9},()=>cloud(true)); rocks=Array.from({length:9},()=>rock(true)); orbs=Array.from({length:22},()=>orb(true)); rings=[]; lines=[]; }
+  size(); window.addEventListener("resize",()=>{ if(dragonOn) size(); });
+  function drawCloud(cl){ x.fillStyle="rgba(255,255,255,.92)"; const s=cl.s;
+    [[0,0,34],[30,-14,30],[62,0,32],[28,12,30],[-28,8,24],[90,10,22]].forEach(([dx,dy,r])=>{x.beginPath();x.arc(cl.x+dx*s,cl.y+dy*s,r*s,0,7);x.fill();});
+    x.fillStyle="rgba(170,205,240,.45)"; x.beginPath(); x.ellipse(cl.x+30*s,cl.y+26*s,70*s,10*s,0,0,7); x.fill(); }
+  function draw(dt){
+    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#3e9cff"); g.addColorStop(.6,"#9fdcff"); g.addColorStop(1,"#ffe1a8"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    // Bergkette am Horizont
+    x.fillStyle="rgba(120,140,190,.55)"; x.beginPath(); x.moveTo(0,H); for(let i=0;i<=W;i+=80){ x.lineTo(i,H*.82-Math.abs(Math.sin(i*.013))*H*.12-((i/80)%2)*18); } x.lineTo(W,H); x.fill();
+    for(const cl of clouds){ cl.x-=cl.v*dt*.06; drawCloud(cl); if(cl.x<-200) Object.assign(cl,cloud(false)); }
+    // Speedlines
+    if(Math.random()<.04) lines.push({y:R(0,H),x:W+20,len:R(80,260),v:R(14,24),a:.5});
+    x.lineCap="round"; for(const l of lines){ l.x-=l.v*dt*.06; x.strokeStyle=`rgba(255,255,255,${l.a})`; x.lineWidth=2; x.beginPath(); x.moveTo(l.x,l.y); x.lineTo(l.x+l.len,l.y); x.stroke(); }
+    lines=lines.filter(l=>l.x+l.len>-10);
+    // Energieringe
+    if(Math.random()<.02) rings.push({x:R(W*.1,W*.9),y:R(H*.2,H*.8),r:4,a:.8,c:Math.random()<.5?"255,200,40":"90,180,255"});
+    for(const r of rings){ r.r+=1.6*dt*.06; r.a-=.006*dt*.06; x.strokeStyle=`rgba(${r.c},${Math.max(0,r.a)})`; x.lineWidth=3; x.beginPath(); x.arc(r.x,r.y,r.r,0,7); x.stroke(); }
+    rings=rings.filter(r=>r.a>0);
+    // schwebende Felsen
+    for(const k of rocks){ k.y-=k.v*dt*.06; k.ph+=dt*.002; x.save(); x.translate(k.x+Math.sin(k.ph)*6,k.y); x.rotate(Math.sin(k.ph)*k.rot);
+      x.fillStyle="#9b6b3f"; x.strokeStyle="#4a2f19"; x.lineWidth=2; x.beginPath(); k.pts.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py)); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle="rgba(255,255,255,.25)"; x.beginPath(); x.ellipse(-k.r*.25,-k.r*.25,k.r*.35,k.r*.15,0,0,7); x.fill(); x.restore();
+      if(k.y<-60) Object.assign(k,rock(false)); }
+    // Ki-Kugeln
+    for(const o of orbs){ o.y-=o.v*dt*.06; o.ph+=dt*.004; const r=o.r*(1+Math.sin(o.ph)*.2);
+      const gg=x.createRadialGradient(o.x,o.y,0,o.x,o.y,r*3); gg.addColorStop(0,"rgba(255,255,255,.95)"); gg.addColorStop(.3,`rgba(${o.hue},.8)`); gg.addColorStop(1,`rgba(${o.hue},0)`);
+      x.fillStyle=gg; x.beginPath(); x.arc(o.x,o.y,r*3,0,7); x.fill(); if(o.y<-30) Object.assign(o,orb(false)); }
+  }
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function frame(t){ if(!dragonOn) return; const dt=Math.min(100,t-(t0||t)); t0=t;
+    if(t-dragonLast>33){ dragonLast=t; draw(Math.max(dt,16)); }
+    dragonRaf=requestAnimationFrame(frame); }
+  if(dragonRaf) cancelAnimationFrame(dragonRaf);
+  if(still) draw(16); else { t0=0; dragonRaf=requestAnimationFrame(frame); }
 }
 const savedTheme=store.get("tp_theme",null); applyTheme(THEMES.some(z=>z[0]===savedTheme)?savedTheme:themeNow());
 
