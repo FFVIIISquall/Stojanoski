@@ -7,7 +7,7 @@
 <meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern – Name und Klasse wählen, Text abschreiben, Auswertung mit Fehlerprozent, Mindestanschlägen, LRS-Ausgleich und Note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&family=Bangers&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&family=Bangers&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f2ff; --bg2:#e9f7f5; --surface:#ffffff; --surface2:#f7f6fd; --line:#e3e0f2;
@@ -90,7 +90,6 @@ ellipse.gs-out{stroke:none}
   color-scheme:dark;
 }
 :root[data-theme="titan"] body{background:linear-gradient(180deg,#120b08 0%,#2a120a 55%,#3d170c 100%)}
-:root[data-theme="titan"] h1,:root[data-theme="titan"] h2,:root[data-theme="titan"] .logo{font-family:"Oswald","Lexend",system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase}
 :root[data-theme="titan"] h1{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 22px rgba(212,56,42,.25)}
 :root[data-theme="titan"] .card,:root[data-theme="titan"] .stat,:root[data-theme="titan"] .step{background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(3px)}
 :root[data-theme="titan"] .card{border-color:#5a4030;box-shadow:inset 0 0 0 1px rgba(243,231,211,.04),var(--shadow)}
@@ -144,7 +143,8 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom
 .logo .mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1.1rem;box-shadow:var(--shadow)}
 .logo small{display:block;font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:0}
 .spacer{flex:1}
-.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:.9rem}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:.9rem;font-family:"Lexend",system-ui,sans-serif}
+#themeBtn{min-width:8.5rem;text-align:center}
 .iconbtn:hover{border-color:var(--accent)}
 
 .steps{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
