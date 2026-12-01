@@ -108,6 +108,12 @@ select.sel{padding:8px 12px;border-radius:10px;border:2px solid var(--line);back
 .tcard{border:2px solid var(--line);background:var(--surface2);border-radius:16px;padding:12px 14px;cursor:pointer;transition:.15s;text-align:left;display:flex;flex-direction:column;gap:4px}
 .tcard:hover{border-color:var(--accent);transform:translateY(-2px)}
 .tcard.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.ico{display:inline-grid;place-items:center;font-size:1.15rem;line-height:1;vertical-align:-2px}
+.ico.big{width:46px;height:46px;border-radius:14px;font-size:1.6rem;background:var(--surface);border:1px solid var(--line)}
+.tcard.sel .ico.big{border-color:var(--accent)}
+.ico.keycap{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;font-size:.62rem;padding:3px 6px;border-radius:6px;background:var(--key);color:var(--key-ink);border:1px solid var(--line);border-bottom-width:3px;white-space:nowrap}
+.ico.keycap.big{width:auto;min-width:46px;height:46px;padding:0 8px;font-size:.8rem;border-radius:10px;border-bottom-width:4px}
 .tcard .nr{font-size:.75rem;font-weight:800;color:var(--accent)}
 .tcard .tt{font-weight:600}
 .tcard .meta{font-size:.78rem;color:var(--muted)}
@@ -867,6 +873,9 @@ const TEXTS = {
  ]
 };
 Object.keys(TEXTS).forEach(k=>TEXTS[k].forEach(x=>{x.s=x.s.trim()}));
+/* Icon je Text: Emoji oder Tastenkappe (key:…) für die Tasten-Lektionen */
+const ICONS = {"asdf jklö": "key:ASDF·JKLÖ", "Übungen": "🏋️", "g und h": "key:G·H", "Großschreibung": "key:⇧ Aa", "Komma": "key:,", "Punkt": "key:.", "e und i": "key:E·I", "r und u": "key:R·U", "w und o": "key:W·O", "t und z": "key:T·Z", "v und m": "key:V·M", "b und n": "key:B·N", "Der Ersatzspieler": "⚽", "Der Regenbogen": "🌈", "Das verlorene Handy": "📱", "Die Honigbiene": "🐝", "Die Bibliothek im Keller": "📚", "Wie ein Akku funktioniert": "🔋", "Das Klassenfoto": "📸", "Die Römer in Germanien": "🏛️", "Ein Tag im Zoo": "🦒", "Der Mond": "🌙", "Die Mutprobe": "🧗", "Passwörter richtig wählen": "🔐", "Der Brief aus Kanada": "✉️", "Wie Papier entsteht": "📜", "Das Baumhaus": "🌳", "Der Wasserkreislauf": "💧", "Die Klassenfahrt": "🚌", "Das Internet": "🌐", "Der Zauberer vom Pausenhof": "🪄", "Der Fahrradhelm": "🚲", "Das Praktikum": "🛠️", "Wasserkreislauf": "🌧️", "Die Verwechslung": "🔀", "Der Buchdruck": "🖨️", "Das Experiment": "🧪", "Richtig trennen": "♻️", "Der Neue": "👋", "Fake News": "📰", "Die Wette": "🤝", "Der Limes": "🧱", "Der Schatz im Wald": "🗺️", "Photosynthese": "🌱", "Der Schulgarten": "🥕", "Warum Schlaf wichtig ist": "😴", "Der Staffellauf": "🏃", "Sichere Passwörter": "🔑", "Brief aus Lyon": "🇫🇷", "Bienen": "🍯", "Die Sternwarte": "🔭", "Ebbe und Flut": "🌊", "Künstliche Intelligenz": "🤖", "Der Ferienjob": "🍦", "Zinsen und Sparen": "🐷", "Die Zeitkapsel": "⏳", "Das Vorstellungsgespräch": "💼", "Schlaf und Lernen": "🛌", "Der Fehler im Code": "🐞", "Das Grundgesetz": "⚖️", "Erste Hilfe": "⛑️", "Der Lithium-Akku": "🔌", "Die Wahl": "🗳️", "Verträge im Alltag": "📝", "Der Roboterwettbewerb": "🦾", "Nachbarschaftshilfe": "🏘️", "Das Herz": "❤️", "Der Austauschschüler": "🌍", "Das duale System": "🏭", "Die Schülerfirma": "🏪", "Was ist Inflation?": "💶", "Strom von der Sonne": "☀️", "Jugend forscht": "🔬", "Abitur oder Ausbildung": "🎓", "Kreislaufwirtschaft": "🔄", "Die verdächtige Mail": "🎣", "Die Dampfmaschine": "🚂", "Ein Jahr in Kanada": "🍁", "Das Reparaturcafé": "🔧", "Nacht der Sterne": "✨", "Moore als Klimaschützer": "🌾", "Das Periodensystem": "⚗️"};
+function iconHtml(t,big){ const i=ICONS[t]||"⌨️"; return i.startsWith("key:")? `<span class="ico keycap${big?" big":""}" aria-hidden="true">${esc(i.slice(4))}</span>` : `<span class="ico${big?" big":""}" aria-hidden="true">${i}</span>`; }
 
 /* ---------- Klassen ---------- */
 const KLASSEN = [
@@ -968,7 +977,7 @@ function renderTexts(){
   const list=TEXTS[baseK(S.klasse)];
   $("textsLead").textContent=`Hallo ${S.name}! Hier sind die Texte für die ${klName(S.klasse)}.`;
   $("textList").innerHTML=list.map((t,i)=>`<button class="tcard${S.textIdx===i?" sel":""}" data-i="${i}">
-    <span class="nr">${String(i+1).padStart(2,"0")}</span><span class="tt">${esc(t.t)}</span>
+    <span class="thead">${iconHtml(t.t,true)}<span class="nr">${String(i+1).padStart(2,"0")}</span></span><span class="tt">${esc(t.t)}</span>
     <span class="meta">${t.s.length} Anschläge · Text wiederholt sich</span></button>`).join("");
   $("textList").querySelectorAll(".tcard").forEach(c=>c.addEventListener("click",()=>{
     S.textIdx=+c.dataset.i; $("textList").querySelectorAll(".tcard").forEach(x=>x.classList.toggle("sel",x===c)); checkTexts();
@@ -1042,7 +1051,7 @@ function prepare(){
   const tx=TEXTS[baseK(S.klasse)][S.textIdx];
   S.cur={k:S.klasse,t:tx.t,b:tx.s,timed:S.mode==="10",s:grow(tx.s,tx.s,S.mode==="10"?3000:tx.s.length)};
   S.start=null; S.end=null; S.done=false; stopClock();
-  $("hText").textContent=tx.t;
+  $("hText").innerHTML=iconHtml(tx.t)+" "+esc(tx.t);
   $("timeLabel").textContent=S.cur.timed?"Restzeit":"Zeit";
   $("hTime").textContent=S.cur.timed?"10:00":"0:00"; $("hTime").classList.remove("low");
   $("hChars").textContent="0"; $("hSpeed").textContent="0"; $("msg").textContent="";
