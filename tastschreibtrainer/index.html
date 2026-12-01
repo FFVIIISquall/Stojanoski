@@ -376,7 +376,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
     <h3 style="margin-top:20px">So wird bewertet</h3>
     <ol class="note" style="margin:0;padding-left:1.2rem;line-height:1.7">
       <li><b>Anschläge</b> = geschriebene Zeichen; bei LRS-Ausgleich + gewählte Prozent (5–50 %).</li>
-      <li><b>Fehler</b> = Abgleich mit der Vorlage: falsches, fehlendes oder überzähliges Zeichen = je 1 Fehler.</li>
+      <li><b>Fehler</b> = Abgleich mit der Vorlage: jedes Wort mit falschen, fehlenden oder überzähligen Zeichen = 1 Fehler, auch wenn mehrere Buchstaben im Wort falsch sind. Ein fehlendes oder falsches Leerzeichen zählt zum Wort davor.</li>
       <li><b>Zusatzfehler</b>, wenn die Mindestanschlagszahl nicht erreicht ist: je volle 100 fehlende Anschläge 1 Fehler (höchstens 6).</li>
       <li><b>Fehlerprozent</b> = Fehler × 100 : Anschläge → Note nach Notenschlüssel (bis 0,10 % = 1 … ab 0,51 % = 6).</li>
       <li><b>Anschläge pro Minute</b> werden zur Information angezeigt; im 10-Minuten-Modus zählen genau 600 Sekunden.</li>
@@ -1167,17 +1167,22 @@ function align(a,b){
   }
   let bk=B,bc=INF;
   for(k=0;k<W;k++){j=n+k-B;if(j<0||j>L)continue;c=dp[n][k];if(c<bc||(c===bc&&Math.abs(k-B)<Math.abs(bk-B))){bc=c;bk=k}}
-  const end=n+bk-B, mt=new Uint8Array(n), mr=new Uint8Array(L); let err=0;
+  const end=n+bk-B, mt=new Uint8Array(n), mr=new Uint8Array(L), at=[]; let err=0;
   i=n;k=bk;j=end;
   while(i>0||j>0){
     const p=op[i][k];
     if(p===1){i--;j--}
-    else if(p===2){mt[i-1]=1;mr[j-1]=1;err++;i--;j--}
-    else if(p===3){mt[i-1]=1;err++;i--;k++}
-    else if(p===4){mr[j-1]=1;err++;j--;k--}
+    else if(p===2){mt[i-1]=1;mr[j-1]=1;err++;at.push(j-1);i--;j--}
+    else if(p===3){mt[i-1]=1;err++;at.push(Math.max(0,j-1));i--;k++}
+    else if(p===4){mr[j-1]=1;err++;at.push(j-1);j--;k--}
     else break;
   }
-  return {err,end,mt,mr};
+  // Fehler je Wort: mehrere falsche Zeichen in einem Wort zählen nur als 1 Fehler.
+  // Ein Leerzeichen gehört zum Wort davor (fehlendes oder falsches Leerzeichen = Fehler dieses Wortes).
+  const wid=new Int32Array(Math.max(1,L)); let w=0, inWord=false;
+  for(let x=0;x<L;x++){ const sp=b[x]===" "; if(!sp&&!inWord&&x>0) w++; inWord=!sp; wid[x]=w; }
+  const words=new Set(at.map(x=>wid[Math.min(x,Math.max(0,L-1))]));
+  return {err:words.size,chars:err,end,mt,mr};
 }
 function markRuns(str,marks,el){
   el.textContent="";
@@ -1203,11 +1208,11 @@ function finish(){
   const total=nb(n), lrsAdd=total-n;
   // Mindestanschlagszahl nicht erreicht: je volle 100 fehlende Anschläge 1 Zusatzfehler (höchstens 6)
   const goal=goalFor(S.cur.k), miss=goal?Math.max(0,goal-total):0, pen=Math.min(6,Math.floor(miss/100));
-  const typo=al.err, err=typo+pen;
+  const typo=al.err, chars=al.chars, err=typo+pen;
   const apm=Math.round(total/sec*60), pct=total? err*100/total : 0;
   const note = total? noteFor(pct) : 6;
   const d=new Date();
-  const R={name:S.name,kid:S.cur.k,klasse:klName(S.cur.k),text:S.cur.t+(S.cur.timed?" (10 Min.)":""),n,total,lrsAdd,lrs:S.lrs,goal,miss,pen,typo,err,apm,pct,note,sec,date:d.toISOString()};
+  const R={name:S.name,kid:S.cur.k,klasse:klName(S.cur.k),text:S.cur.t+(S.cur.timed?" (10 Min.)":""),n,total,lrsAdd,lrs:S.lrs,goal,miss,pen,typo,chars,err,apm,pct,note,sec,date:d.toISOString()};
   const hist=store.get(HKEY,[]); hist.unshift(R); store.set(HKEY,hist.slice(0,30));
   markRuns(S.cur.s.slice(0,al.end),al.mr,$("txtRef"));
   markRuns(v,al.mt,$("txtIn"));
@@ -1228,8 +1233,8 @@ function renderResult(R){
   $("rPraise").textContent=tip;
   const d=new Date(R.date);
   $("rMeta").textContent=`${R.klasse} · ${R.text}${R.lrs?" · LRS +"+R.lrs+" %":""} · ${d.toLocaleDateString("de-DE")} ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;
-  let errSub = R.pen? `${R.typo} Tippfehler + ${R.pen} für ${de(R.miss)} fehlende Anschläge`
-    : (R.miss? `${de(R.miss)} Anschläge unter dem Mindestwert, kein Zusatzfehler` : (R.goal? "Mindestanschlagszahl erreicht ✔" : "Tippfehler"));
+  let errSub = R.pen? `${R.typo} Wortfehler + ${R.pen} für ${de(R.miss)} fehlende Anschläge`
+    : (R.miss? `${de(R.miss)} Anschläge unter dem Mindestwert, kein Zusatzfehler` : (R.goal? "Mindestanschlagszahl erreicht ✔" : "falsch geschriebene Wörter"));
   $("rStats").innerHTML=[
     ["Anschläge pro Minute", R.apm, "zur Information"],
     ["Fehlerprozent", fmt2(R.pct)+" %", "entscheidet über die Note"],
@@ -1241,7 +1246,7 @@ function renderResult(R){
   $("rCalc").innerHTML =
     `Anschläge = ${de(R.n)}${R.lrsAdd?` + ${R.lrs} % LRS (${de(R.lrsAdd)})`:""} = <b>${de(R.total)}</b><br>`+
     (R.goal? `Mindestanschläge ${de(R.goal)} → ${R.miss? de(R.miss)+" fehlen → "+R.pen+" Zusatzfehler" : "erreicht → 0 Zusatzfehler"}<br>` : "")+
-    `Fehler = ${R.typo} Tippfehler${R.goal?` + ${R.pen} Zusatzfehler`:""} = <b>${R.err}</b><br>`+
+    `Fehler = ${R.typo} Wortfehler${R.chars>R.typo?` (${R.chars} falsche Zeichen, je Wort nur 1 Fehler)`:""}${R.goal?` + ${R.pen} Zusatzfehler`:""} = <b>${R.err}</b><br>`+
     `Fehlerprozent = ${R.err} × 100 : ${de(R.total)} = <b>${fmt2(R.pct)} %</b> → Note <b>${R.note}</b> (${NOTEN[R.note]})`;
   $("nslTable").innerHTML=`<tr><th>Note</th><th>Fehlerprozent</th><th>Bsp. 800 Anschläge</th></tr>`+
     NSL.map(([n,p,b])=>`<tr class="${n===R.note?"me":""}"><td>${n} (${NOTEN[n]})</td><td>${p}</td><td>${b} Fehler</td></tr>`).join("");
@@ -1257,7 +1262,7 @@ function renderHist(){
 }
 $("copyBtn").addEventListener("click",()=>{
   const h=store.get(HKEY,[]), r=h[0]; if(!r) return;
-  const txt=`Auswertung Tastschreiben\nName: ${r.name}\n${r.klasse} · ${r.text}${r.lrs?" · LRS +"+r.lrs+" %":""}\nAnschläge pro Minute: ${r.apm}\nFehlerprozent: ${fmt2(r.pct)} %\nFehler: ${r.err}${r.pen?" ("+r.typo+" Tippfehler + "+r.pen+" Zusatzfehler)":""}\nAnschläge gesamt: ${r.total}\nZeit: ${Math.round(r.sec)} s\nNote: ${r.note} (${NOTEN[r.note]})`;
+  const txt=`Auswertung Tastschreiben\nName: ${r.name}\n${r.klasse} · ${r.text}${r.lrs?" · LRS +"+r.lrs+" %":""}\nAnschläge pro Minute: ${r.apm}\nFehlerprozent: ${fmt2(r.pct)} %\nFehler: ${r.err}${r.pen?" ("+r.typo+" Wortfehler + "+r.pen+" Zusatzfehler)":""}\nAnschläge gesamt: ${r.total}\nZeit: ${Math.round(r.sec)} s\nNote: ${r.note} (${NOTEN[r.note]})`;
   const ok=()=>$("copied").textContent="✔ Kopiert.", fail=()=>$("copied").textContent="Kopieren nicht möglich – bitte von Hand markieren.";
   try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
 });
