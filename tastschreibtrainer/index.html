@@ -274,6 +274,48 @@ textarea.inp:focus{border-color:var(--accent)}
 .calc{font-size:.88rem;color:var(--muted);background:var(--surface2);border-radius:14px;padding:12px 16px;margin-top:18px;font-family:"JetBrains Mono",ui-monospace,monospace;overflow-x:auto;line-height:1.8}
 .calc b{color:var(--text)}
 .sec{margin-top:26px}
+/* Wettkampf: Rennstrecke, Code, Schalter */
+.track{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.track.mini{margin:0 0 14px}
+.track:empty{display:none}
+.lane{display:grid;grid-template-columns:2.4rem minmax(7rem,13rem) 1fr minmax(8.5rem,auto);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.lane.me{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.lane.off{opacity:.45}
+.lane .pl{font-weight:800;font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums}
+.lane .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lane .nm small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;overflow:hidden;text-overflow:ellipsis}
+.road{position:relative;height:32px;border-radius:99px;background:linear-gradient(90deg,var(--line) 50%,transparent 0) 0 50%/22px 2px repeat-x,var(--surface2);border:1px solid var(--line);overflow:hidden}
+.road i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 30%,transparent));transition:width .9s linear}
+.road .car{position:absolute;top:50%;left:calc((100% - 2.2rem)*var(--p));transform:translateY(-50%) scaleX(-1);font-size:1.45rem;line-height:1;transition:left .9s linear}
+.road .flag{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:1.05rem;opacity:.8}
+.lane .st{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap;text-align:right}
+.lane .st b{color:var(--text)}
+.lane.fin .st b{color:var(--ok)}
+.lane .kick{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 4px;margin-left:4px;border-radius:6px}
+.lane .kick:hover{color:var(--bad)}
+@media (max-width:640px){.lane{grid-template-columns:2rem 1fr auto}.lane .road{grid-column:1/-1;grid-row:2}}
+.hosthead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hosthead h1{margin:0}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:800;font-size:1.05rem;position:relative}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .sl{width:60px;height:34px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
+.switch .sl::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.switch input:checked+.sl{background:var(--ok)}
+.switch input:checked+.sl::after{left:30px}
+.switch input:focus-visible+.sl{outline:3px solid var(--accent);outline-offset:2px}
+.codebox{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;background:var(--surface2);border:2px dashed var(--accent);border-radius:18px;padding:14px 20px;margin-top:18px}
+.codebox .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.codebox .code{font:800 clamp(2.2rem,7vw,3.8rem)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:var(--accent)}
+.codebox .cnt{margin-left:auto;font-weight:600}
+.hostctl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
+.hostctl label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:600;min-width:0;max-width:100%}
+.hostctl select.sel{max-width:100%;font:inherit;font-size:.95rem;color:var(--text)}
+.rstate{font-weight:600;margin:14px 0 0}
+.joinrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.joinrow .txt{max-width:11rem;font:700 1.6rem "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-align:center}
+.cdown{font:800 clamp(4rem,16vw,8rem)/1 "Lexend",system-ui,sans-serif;text-align:center;color:var(--accent);margin:12px 0}
+.rstatus{font-size:1.25rem;font-weight:600;text-align:center;margin:10px 0}
+.rstatus .big{display:block;font-size:clamp(2rem,8vw,3.4rem);font-weight:800;color:var(--accent)}
 .tablewrap{overflow-x:auto}
 table.t{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 table.t th,table.t td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
@@ -366,7 +408,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
 </figure>
         </div>
       </div>
-      <div class="actions"><button class="btn primary" id="toTexts" disabled>Weiter zur Textauswahl →</button></div>
+      <div class="actions"><button class="btn ghost" id="toRace" disabled>🏁 Wettkampf beitreten</button><button class="btn primary" id="toTexts" disabled>Weiter zur Textauswahl →</button></div>
     </div>
   </section>
 
@@ -403,6 +445,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
       <div class="prog-top"><span class="k" id="progLbl">Mindestanschläge</span><span id="progTxt"></span></div>
       <div class="bar" role="progressbar" aria-label="Fortschritt"><i id="progFill"></i></div>
     </div>
+    <div class="track mini" id="raceTrack" aria-label="Rennstand"></div>
     <div class="card typecard">
       <div class="vorlage" id="vorlage" aria-hidden="true"><span class="band" id="band"></span><span class="lm" id="lm"></span><div class="txtl" id="vtxt"></div></div>
       <textarea class="inp" id="inp" placeholder="Hier tippen. Die Zeit startet mit dem ersten Zeichen." spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Eingabefeld"></textarea>
@@ -472,6 +515,54 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
       </div>
     </div>
   </section>
+
+  <!-- 5: Wettkampf (Schülerseite) -->
+  <section class="screen" id="s-race">
+    <div class="card">
+      <h1>🏁 Wettkampf</h1>
+      <div id="joinBox">
+        <p class="lead">Gib den Code ein, den deine Lehrkraft an die Tafel schreibt. Dann tretet ihr alle gleichzeitig gegeneinander an.</p>
+        <label class="lbl" for="raceCode">Wettkampf-Code</label>
+        <div class="joinrow">
+          <input class="txt" id="raceCode" inputmode="numeric" maxlength="5" placeholder="00000" autocomplete="off">
+          <button class="btn primary" id="raceJoin">Beitreten →</button>
+        </div>
+      </div>
+      <div id="lobbyBox" hidden>
+        <p class="lead" id="lobbyLead"></p>
+        <div class="cdown" id="cdown" hidden></div>
+        <div class="rstatus" id="rstatus" role="status"></div>
+      </div>
+      <p class="msg" id="raceMsg" role="status"></p>
+      <div class="track" id="pBoard"></div>
+      <div class="actions"><button class="btn ghost" id="raceLeave">← Wettkampf verlassen</button></div>
+    </div>
+  </section>
+
+  <!-- 6: Wettkampf leiten (Lehrkraft) -->
+  <section class="screen" id="s-host">
+    <div class="card">
+      <div class="hosthead">
+        <h1>🏁 Wettkampf leiten</h1>
+        <label class="switch"><input type="checkbox" id="hostSw"><span class="sl" aria-hidden="true"></span><span id="hostSwLbl">Wettkampf aus</span></label>
+      </div>
+      <p class="lead" id="hostLead" style="margin-top:10px">Schalte den Wettkampf ein. Du bekommst einen Code, mit dem deine Schülerinnen und Schüler beitreten. Ihren Fortschritt siehst du hier live.</p>
+      <div id="hostPanel" hidden>
+        <div class="codebox"><div><div class="k">Code für die Klasse</div><div class="code" id="hostCode">· · · · ·</div></div><div class="cnt" id="hostCount">0 verbunden</div></div>
+        <div class="hostctl">
+          <label>Text<select class="sel" id="hostText"></select></label>
+          <label>Zeitlimit<select class="sel" id="hostLimit"><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="180" selected>3 Minuten</option><option value="300">5 Minuten</option><option value="600">10 Minuten</option></select></label>
+          <button class="btn primary" id="hostStart">▶ Rennen starten</button>
+          <button class="btn ghost" id="hostStop" hidden>■ Rennen beenden</button>
+        </div>
+        <p class="rstate" id="hostState" role="status"></p>
+        <p class="note" style="margin:4px 0 0">Wertung: Wer den Text zuerst fertig schreibt, gewinnt – jeder Fehler kostet 2 Sekunden Strafzeit. Wer nicht ins Ziel kommt, wird nach geschriebenen Anschlägen gereiht.</p>
+        <div class="track" id="hostBoard"></div>
+      </div>
+      <p class="msg" id="hostMsg" role="status"></p>
+      <div class="actions"><button class="btn ghost" id="hostBack">← Zurück zum Trainer</button></div>
+    </div>
+  </section>
 </div>
 
 <!-- Lehrkraft-Infos -->
@@ -489,6 +580,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
       <li><b>Anschläge pro Minute</b> werden zur Information angezeigt; im 10-Minuten-Modus zählen genau 600 Sekunden.</li>
     </ol>
     <div class="actions">
+      <button class="btn ghost" id="raceHost">🏁 Wettkampf leiten</button>
       <button class="btn ghost" id="clearHist">Verlauf auf diesem Gerät löschen</button>
       <button class="btn primary" id="closeDlg">Schließen</button>
     </div>
@@ -1032,16 +1124,17 @@ const store = {
 const HKEY="tipp-profi-verlauf-v2";
 
 /* ---------- Zustand ---------- */
-const S = {name:"", klasse:null, lrs:0, textIdx:null, mode:"std", cur:null, start:null, end:null, done:false, clock:null};
+const S = {name:"", klasse:null, lrs:0, textIdx:null, mode:"std", cur:null, start:null, end:null, done:false, clock:null, race:null};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- Navigation ---------- */
-const SCREENS = {1:"s-start",2:"s-texts",3:"s-type",4:"s-result"};
+const SCREENS = {1:"s-start",2:"s-texts",3:"s-type",4:"s-result",5:"s-race",6:"s-host"};
 function go(n){
   Object.values(SCREENS).forEach(id=>$(id).classList.remove("show"));
   $(SCREENS[n]).classList.add("show");
   document.querySelectorAll(".step").forEach(st=>{const s=+st.dataset.s;st.classList.toggle("active",s===n);st.classList.toggle("done",s<n)});
+  document.querySelector(".steps").hidden = n>=5;
   if(n!==3) stopClock();
   if(n===2) renderTexts();
   if(n===3) prepare();
@@ -1070,7 +1163,7 @@ function updateGoal(){
   $("goalLine").hidden=!g; $("goalNone").hidden=!!g;
   if(g){ $("goalKl").textContent=klName(S.klasse); $("goalN").textContent=de(g); }
 }
-function checkStart(){ S.name=$("name").value.trim(); $("toTexts").disabled=!(S.name.length>=2 && S.klasse); }
+function checkStart(){ S.name=$("name").value.trim(); $("toTexts").disabled=$("toRace").disabled=!(S.name.length>=2 && S.klasse); }
 $("name").addEventListener("input",checkStart);
 $("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("toTexts").disabled)go(2)});
 $("toTexts").addEventListener("click",()=>go(2));
@@ -1156,18 +1249,24 @@ function buildCrowns(){ const total=COLLECT_MAX/25; let h=""; for(let i=0;i<tota
 /* ---------- Schritt 3: Schreiben ---------- */
 function grow(s,base,n){ let o=s; while(o.length<n) o+=" "+base; return o; }
 function prepare(){
-  const tx=TEXTS[baseK(S.klasse)][S.textIdx];
-  S.cur={k:S.klasse,t:tx.t,b:tx.s,timed:S.mode==="10",s:grow(tx.s,tx.s,S.mode==="10"?3000:tx.s.length)};
+  const race=S.race; S.race=null;
+  const tx=race? {t:race.title,s:race.text} : TEXTS[baseK(S.klasse)][S.textIdx];
+  S.cur=race? {k:S.klasse,t:tx.t,b:tx.s,timed:true,race:true,limit:race.limit,s:tx.s}
+            : {k:S.klasse,t:tx.t,b:tx.s,timed:S.mode==="10",limit:600,s:grow(tx.s,tx.s,S.mode==="10"?3000:tx.s.length)};
   S.start=null; S.end=null; S.done=false; stopClock();
-  $("hText").innerHTML=iconHtml(tx.t)+" "+esc(tx.t);
+  $("hText").innerHTML=(race?"🏁 ":iconHtml(tx.t)+" ")+esc(tx.t);
   $("timeLabel").textContent=S.cur.timed?"Restzeit":"Zeit";
-  $("hTime").textContent=S.cur.timed?"10:00":"0:00"; $("hTime").classList.remove("low");
+  $("hTime").textContent=S.cur.timed?mmss(S.cur.limit):"0:00"; $("hTime").classList.remove("low");
   $("hChars").textContent="0"; $("hSpeed").textContent="0"; $("msg").textContent="";
   $("evalBtn").hidden=S.cur.timed;
+  $("abortBtn").textContent=race?"✕ Rennen verlassen":"✕ Abbrechen";
   $("inp").value=""; $("inp").disabled=false;
+  if(race) $("inp").maxLength=tx.s.length; else $("inp").removeAttribute("maxlength");
+  $("raceTrack").hidden=!race; if(!race) $("raceTrack").innerHTML=""; else raceRender("race");
   renderVorlage();
   const g=goalFor(S.klasse), collect=!g&&(baseK(S.klasse)==="5"||baseK(S.klasse)==="6");
-  $("prog").hidden=!(g||collect); $("crowns").hidden=!collect; if(collect) buildCrowns();
+  $("prog").hidden=race||!(g||collect); $("crowns").hidden=!collect; if(collect) buildCrowns();
+  if(race){ S.start=Date.now(); startClock(); }
   update();
   setTimeout(()=>$("inp").focus(),60);
 }
@@ -1209,7 +1308,7 @@ function update(){
   const cp=caretPos(); markPos(cp); showNext(cp);
   $("hChars").textContent=de(n);
   $("hSpeed").textContent= el>2? Math.round(n/el*60) : 0;
-  if(S.cur.timed){ const left=600-el; $("hTime").textContent=mmss(Math.ceil(left)); $("hTime").classList.toggle("low",left<=60); }
+  if(S.cur.timed){ const left=S.cur.limit-el; $("hTime").textContent=mmss(Math.ceil(left)); $("hTime").classList.toggle("low",left<=60); }
   else $("hTime").textContent=mmss(el);
   // Fortschritt
   const g=goalFor(S.cur.k), collect=!g;
@@ -1229,7 +1328,9 @@ function update(){
 }
 function startClock(){
   stopClock();
-  S.clock=setInterval(()=>{ update(); if(S.cur.timed && elapsed()>=600 && !S.done) finish(); },250);
+  S.clock=setInterval(()=>{ update();
+    if(S.cur.race && !S.done && (++P.tick%2===0)) raceSend();
+    if(S.cur.timed && elapsed()>=S.cur.limit && !S.done) (S.cur.race?raceDone():finish()); },250);
 }
 function stopClock(){ if(S.clock){clearInterval(S.clock);S.clock=null;} }
 
@@ -1244,6 +1345,7 @@ $("inp").addEventListener("input",()=>{
   let v=$("inp").value;
   if(/\n/.test(v)){ v=v.replace(/\n/g," "); $("inp").value=v; }
   if(S.start===null && v.length>0){ S.start=Date.now(); startClock(); }
+  if(S.cur.race){ $("msg").textContent=""; update(); if(v.length>=S.cur.s.length) raceDone(); return; }
   if(v.length>S.cur.s.length-400){ const old=S.cur.s.length; S.cur.s=grow(S.cur.s,S.cur.b,old+1000); addVSpans(old); }
   $("msg").textContent="";
   update();
@@ -1253,7 +1355,7 @@ $("evalBtn").addEventListener("click",()=>{
   if(S.start===null||!$("inp").value.length){ $("msg").textContent="Tippe zuerst ein paar Zeichen."; $("inp").focus(); return; }
   finish();
 });
-$("abortBtn").addEventListener("click",()=>{ stopClock(); S.done=true; go(2); });
+$("abortBtn").addEventListener("click",()=>{ if(S.cur&&S.cur.race){ if(!S.done) raceDone(); return; } stopClock(); S.done=true; go(2); });
 
 /* ---------- Abgleich Eingabe ↔ Vorlage (Edit-Distanz im Band) ---------- */
 // ein ausgelassenes oder zusätzliches Zeichen zählt als genau ein Fehler
@@ -1544,6 +1646,253 @@ function dragon(on){
   if(dragonRaf) cancelAnimationFrame(dragonRaf);
   if(still) draw(16); else { t0=0; dragonRaf=requestAnimationFrame(frame); }
 }
+/* ---------- Wettkampf: alle schreiben gleichzeitig, die Lehrkraft sieht live zu ----------
+   Verbindung direkt zwischen den Browsern (WebRTC über PeerJS). Der Vermittlungsserver
+   sieht nur zufällige Kennungen; Namen und Ergebnisse gehen direkt an den Lehrerrechner. */
+const RACE_PREFIX="tipp-profi-wettkampf-";
+const QS=(()=>{ try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(""); } })();
+const PEER_LIBS=QS.get("peerlib")?[QS.get("peerlib")]:["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"];
+function peerOpts(){ const s=QS.get("peerserver"); if(!s) return {debug:0}; const p=s.split(":"); return {host:p[0],port:+p[1]||9000,path:"/",secure:false,debug:0}; }
+let peerLoad=null;
+function loadPeer(){
+  if(window.Peer) return Promise.resolve();
+  if(peerLoad) return peerLoad;
+  peerLoad=new Promise((res,rej)=>{ let i=0; (function next(){
+    if(i>=PEER_LIBS.length){ peerLoad=null; rej(new Error("lib")); return; }
+    const sc=document.createElement("script"); sc.src=PEER_LIBS[i++]; sc.async=true;
+    sc.onload=()=>window.Peer?res():next(); sc.onerror=()=>{ sc.remove(); next(); };
+    document.head.appendChild(sc);
+  })(); });
+  return peerLoad;
+}
+const CARS=["🏎️","🚗","🚙","🚕","🏍️","🚓","🚑","🚒","🛻","🚌","🚜","🛵"];
+const carFor=id=>{ let h=0; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; return CARS[h%CARS.length]; };
+const num=(v,max)=>{ v=Math.round(+v||0); return Math.max(0,Math.min(max,v)); };
+const fmtSec=ms=>{ const s=ms/1000; return Math.floor(s/60)+":"+(s%60).toFixed(1).padStart(4,"0").replace(".",","); };
+function laneHtml(r,me,kick){
+  const medal=r.fin&&r.place<=3?["🥇","🥈","🥉"][r.place-1]:r.place+".";
+  const st=r.fin?`<b>🏁 ${fmtSec(r.ms)}</b>${r.err?` (+${r.err*2} s)`:""}<br>${r.apm} A/min · ${r.err} F`:`<b>${Math.round(r.p*100)} %</b><br>${r.apm} A/min · ${r.err} F`;
+  return `<div class="lane${r.id===me?" me":""}${r.off?" off":""}${r.fin?" fin":""}"><span class="pl">${medal}</span><span class="nm">${esc(r.name)}${r.id===me?" (du)":""}<small>${esc(r.kl)}${r.off?" · getrennt":""}</small></span><div class="road" style="--p:${Math.max(0,Math.min(1,r.p)).toFixed(3)}"><i></i><span class="flag">🏁</span><span class="car">${carFor(r.id)}</span></div><span class="st">${st}${kick?`<button class="kick" data-kick="${esc(r.id)}" title="Aus dem Wettkampf entfernen" aria-label="${esc(r.name)} entfernen">✕</button>`:""}</span></div>`;
+}
+
+/* ----- Lehrkraft: Wettkampf leiten ----- */
+const H={peer:null,code:null,conns:new Map(),racers:new Map(),race:null,timer:null,on:false};
+function hostTexts(){
+  $("hostText").innerHTML=Object.keys(TEXTS).filter(k=>k!=="6").map(k=>`<optgroup label="${k==="5"?"Klasse 5/6":"Klasse "+k}">${
+    TEXTS[k].map((t,i)=>`<option value="${k}|${i}">${esc(t.t)} (${t.s.length} Zeichen)</option>`).join("")}</optgroup>`).join("");
+}
+function hostMsg(t){ $("hostMsg").textContent=t||""; }
+function hostSet(on){
+  $("hostSw").checked=on; $("hostSwLbl").textContent=on?"Wettkampf an":"Wettkampf aus";
+  $("hostPanel").hidden=!on;
+}
+async function hostOn(){
+  hostMsg("Verbinde …"); hostSet(true); H.on=true; $("hostCode").textContent="· · · · ·";
+  try{ await loadPeer(); }catch(e){ hostMsg("Der Wettkampf-Baustein konnte nicht geladen werden. Dafür braucht der Rechner Internet."); hostOff(); return; }
+  if(!H.on) return;
+  H.code=String(10000+Math.floor(Math.random()*90000));
+  const peer=new Peer(RACE_PREFIX+H.code,peerOpts()); H.peer=peer;
+  peer.on("open",()=>{ if(H.peer!==peer) return; $("hostCode").textContent=H.code; hostMsg(""); hostBoard(); });
+  peer.on("connection",conn=>{
+    conn.on("data",d=>hostData(conn,d));
+    conn.on("close",()=>{ H.conns.delete(conn.peer); const r=H.racers.get(conn.peer); if(r) r.off=true; hostBoard(); });
+    conn.on("error",()=>{});
+  });
+  peer.on("error",err=>{
+    if(H.peer!==peer) return;
+    if(err&&err.type==="unavailable-id"){ peer.destroy(); H.peer=null; hostOn(); return; }
+    if(err&&err.type==="peer-unavailable") return;
+    hostMsg("Verbindungsproblem: Der Vermittlungsserver ist nicht erreichbar. Prüfe die Internetverbindung und schalte den Wettkampf neu ein."); hostOff(true);
+  });
+  peer.on("disconnected",()=>{ if(H.peer===peer&&!peer.destroyed) try{peer.reconnect()}catch(e){} });
+  if(!H.timer) H.timer=setInterval(hostTick,1000);
+}
+function hostOff(keepMsg){
+  H.on=false;
+  H.conns.forEach(c=>{ try{ c.send({t:"close"}); }catch(e){} });
+  const p=H.peer; H.peer=null; if(p) setTimeout(()=>{ try{p.destroy()}catch(e){} },300);
+  H.conns.clear(); H.racers.clear(); H.race=null; clearInterval(H.timer); H.timer=null;
+  hostSet(false); $("hostBoard").innerHTML=""; $("hostState").textContent="";
+  $("hostStart").hidden=false; $("hostStop").hidden=true;
+  if(!keepMsg) hostMsg("");
+}
+function hostSend(c,m){ try{ if(c.open) c.send(m); }catch(e){} }
+function hostData(conn,d){
+  if(!d||typeof d!=="object") return;
+  if(d.t==="join"){
+    H.conns.set(conn.peer,conn);
+    const old=H.racers.get(conn.peer);
+    H.racers.set(conn.peer,{id:conn.peer,name:String(d.name||"?").slice(0,40),kl:String(d.kl||"").slice(0,30),len:0,err:0,apm:0,p:0,fin:false,ms:0,off:false,inRace:old?old.inRace:false});
+    hostSend(conn,{t:"hello",state:H.race&&!H.race.ended?"race":"lobby",code:H.code});
+    hostBoard();
+  } else if(d.t==="prog"){
+    const r=H.racers.get(conn.peer), R=H.race;
+    if(!r||!R||!r.inRace||r.fin) return;
+    if(R.ended && Date.now()>R.endAt+3000) return;
+    r.len=num(d.len,R.text.length); r.err=num(d.err,9999); r.apm=num(d.apm,2000);
+    r.p=r.len/R.text.length;
+    if(r.len>=R.text.length){ r.fin=true; r.ms=Math.max(0,Math.min(R.limit*1000,Date.now()-R.startAt)); }
+  }
+}
+function hostRank(){
+  const R=H.race, arr=[...H.racers.values()].filter(r=>!R||r.inRace||!R.ended);
+  const score=r=>r.ms+r.err*2000;
+  arr.sort((a,b)=>(b.fin-a.fin)||(a.fin&&b.fin?score(a)-score(b):0)||(b.len-a.len)||(a.err-b.err)||a.name.localeCompare(b.name,"de"));
+  arr.forEach((r,i)=>r.place=i+1);
+  return arr;
+}
+function hostBoard(){
+  const list=hostRank(), R=H.race;
+  const on=[...H.racers.values()].filter(r=>!r.off).length;
+  $("hostCount").textContent=on===1?"1 verbunden":on+" verbunden";
+  $("hostBoard").innerHTML=list.length?list.map(r=>laneHtml(r,null,true)).join(""):`<p class="note" style="text-align:center">Noch niemand da. Die Schülerinnen und Schüler klicken auf „🏁 Wettkampf beitreten“ und geben den Code ein.</p>`;
+  if(R){
+    const left=Math.ceil((R.startAt+R.limit*1000-Date.now())/1000);
+    $("hostState").textContent = R.ended? `Rennen beendet: „${R.title}“` : (Date.now()<R.startAt? `Start in ${Math.ceil((R.startAt-Date.now())/1000)} …` : `Rennen läuft: „${R.title}“ · noch ${mmss(Math.max(0,left))}`);
+  } else $("hostState").textContent = H.code&&H.peer&&H.peer.open? "Bereit. Wähle einen Text und starte das Rennen." : "";
+  const msg={t:"board",state:R?(R.ended?"end":"race"):"lobby",list:list.map(r=>({id:r.id,name:r.name,kl:r.kl,p:r.p,apm:r.apm,err:r.err,fin:r.fin,ms:r.ms,place:r.place,off:r.off}))};
+  H.conns.forEach(c=>hostSend(c,msg));
+}
+function hostTick(){
+  const R=H.race;
+  if(R&&!R.ended){
+    const active=[...H.racers.values()].filter(r=>r.inRace&&!r.off);
+    if(Date.now()>=R.startAt+R.limit*1000+1500 || (active.length&&active.every(r=>r.fin))) hostEnd();
+  }
+  hostBoard();
+}
+function hostStart(){
+  if(!H.peer||!H.peer.open){ hostMsg("Noch nicht verbunden – einen Moment."); return; }
+  const live=[...H.racers.values()].filter(r=>!r.off);
+  if(!live.length){ hostMsg("Es ist noch niemand beigetreten."); return; }
+  const [k,i]=$("hostText").value.split("|"), tx=TEXTS[k][+i];
+  H.racers.forEach((r,id)=>{ if(r.off) H.racers.delete(id); });
+  H.racers.forEach(r=>Object.assign(r,{len:0,err:0,apm:0,p:0,fin:false,ms:0,inRace:true}));
+  const delay=4000;
+  H.race={title:tx.t,text:tx.s,limit:+$("hostLimit").value,startAt:Date.now()+delay,ended:false};
+  H.conns.forEach(c=>hostSend(c,{t:"start",title:tx.t,text:tx.s,limit:H.race.limit,delay}));
+  $("hostStart").hidden=true; $("hostStop").hidden=false; hostMsg(""); hostBoard();
+}
+function hostEnd(){
+  const R=H.race; if(!R||R.ended) return;
+  R.ended=true; R.endAt=Date.now();
+  H.conns.forEach(c=>hostSend(c,{t:"end"}));
+  $("hostStart").hidden=false; $("hostStop").hidden=true; $("hostStart").textContent="▶ Neues Rennen starten";
+  setTimeout(hostBoard,1200); hostBoard();
+}
+hostTexts();
+$("hostSw").addEventListener("change",()=>{ if($("hostSw").checked) hostOn(); else hostOff(); });
+$("hostStart").addEventListener("click",hostStart);
+$("hostStop").addEventListener("click",hostEnd);
+$("hostBack").addEventListener("click",()=>go(1));
+$("hostBoard").addEventListener("click",e=>{
+  const b=e.target.closest("[data-kick]"); if(!b) return;
+  const id=b.dataset.kick, c=H.conns.get(id);
+  if(c){ hostSend(c,{t:"kick"}); setTimeout(()=>{ try{c.close()}catch(e){} },200); }
+  H.conns.delete(id); H.racers.delete(id); hostBoard();
+});
+$("raceHost").addEventListener("click",()=>{ $("dlg").close(); go(6); });
+
+/* ----- Schülerinnen und Schüler: beitreten und mitfahren ----- */
+const P={peer:null,conn:null,race:null,board:[],cd:null,leaving:false,tick:0};
+function raceMsg(t){ $("raceMsg").textContent=t||""; }
+function raceStatus(html){ $("rstatus").innerHTML=html||""; }
+function openRace(){
+  go(5); raceMsg("");
+  const joined=!!(P.conn&&P.conn.open);
+  $("joinBox").hidden=joined; $("lobbyBox").hidden=!joined;
+  if(!joined) setTimeout(()=>$("raceCode").focus(),60);
+}
+async function raceJoin(){
+  const code=$("raceCode").value.replace(/\D/g,"");
+  if(code.length!==5){ raceMsg("Der Code hat 5 Ziffern."); return; }
+  raceLeave(true); P.leaving=false;
+  raceMsg("Verbinde …"); $("raceJoin").disabled=true;
+  try{ await loadPeer(); }catch(e){ raceMsg("Der Wettkampf-Baustein konnte nicht geladen werden. Dafür braucht der Rechner Internet."); $("raceJoin").disabled=false; return; }
+  const peer=new Peer(peerOpts()); P.peer=peer;
+  const fail=t=>{ if(P.peer!==peer) return; raceMsg(t); $("raceJoin").disabled=false; raceLeave(true); };
+  const to=setTimeout(()=>fail("Kein Wettkampf mit diesem Code gefunden. Prüfe den Code und ob die Lehrkraft den Wettkampf eingeschaltet hat."),12000);
+  peer.on("error",err=>{ clearTimeout(to); fail(err&&err.type==="peer-unavailable"?"Kein Wettkampf mit diesem Code gefunden. Prüfe den Code und ob die Lehrkraft den Wettkampf eingeschaltet hat.":"Verbindung nicht möglich. Prüfe die Internetverbindung."); });
+  peer.on("open",()=>{
+    const conn=peer.connect(RACE_PREFIX+code,{reliable:true,serialization:"json"}); P.conn=conn;
+    conn.on("open",()=>{ clearTimeout(to); $("raceJoin").disabled=false; conn.send({t:"join",name:S.name,kl:klName(S.klasse)}); });
+    conn.on("data",raceData);
+    conn.on("close",()=>{ if(P.conn!==conn||P.leaving) return; raceLost("Die Verbindung zur Lehrkraft wurde getrennt."); });
+  });
+}
+function raceLost(t){
+  raceLeave(true);
+  if(S.cur&&S.cur.race&&!S.done){ S.done=true; stopClock(); $("inp").disabled=true; }
+  openRace(); raceMsg(t);
+}
+function raceLeave(silent){
+  P.leaving=true; clearInterval(P.cd); P.cd=null; P.race=null; P.board=[];
+  const c=P.conn, p=P.peer; P.conn=null; P.peer=null;
+  try{ if(c) c.close(); }catch(e){} setTimeout(()=>{ try{ if(p) p.destroy(); }catch(e){} },200);
+  $("pBoard").innerHTML=""; $("raceTrack").innerHTML=""; $("cdown").hidden=true; raceStatus("");
+  if(!silent){ raceMsg(""); go(1); }
+}
+function myId(){ return P.peer&&P.peer.id; }
+function raceData(d){
+  if(!d||typeof d!=="object") return;
+  if(d.t==="hello"){
+    raceMsg(""); $("joinBox").hidden=true; $("lobbyBox").hidden=false;
+    $("lobbyLead").textContent=`Hallo ${S.name}, du bist dabei! Leg die Finger in die Grundstellung.`;
+    raceStatus(d.state==="race"?"Gerade läuft ein Rennen. Beim nächsten bist du dabei!":"Warte, bis deine Lehrkraft das Rennen startet …");
+  } else if(d.t==="start"){
+    const text=String(d.text||""); if(!text) return;
+    P.race={title:String(d.title||"Rennen").slice(0,80),text,limit:num(d.limit,3600)||180,startAt:Date.now()+num(d.delay,10000)};
+    if(S.cur&&S.cur.race&&!S.done){ S.done=true; stopClock(); }
+    openRace(); raceStatus(""); $("cdown").hidden=false;
+    clearInterval(P.cd);
+    const cd=()=>{ const left=P.race?P.race.startAt-Date.now():0;
+      if(!P.race){ clearInterval(P.cd); return; }
+      if(left<=0){ clearInterval(P.cd); P.cd=null; $("cdown").hidden=true; S.race=P.race; go(3); return; }
+      $("cdown").textContent=Math.ceil(left/1000); };
+    cd(); P.cd=setInterval(cd,100);
+  } else if(d.t==="board"){
+    P.board=Array.isArray(d.list)?d.list.slice(0,200).map(r=>({id:String(r.id),name:String(r.name||"?").slice(0,40),kl:String(r.kl||"").slice(0,30),p:Math.max(0,Math.min(1,+r.p||0)),apm:num(r.apm,2000),err:num(r.err,9999),fin:!!r.fin,ms:num(r.ms,3600000),place:num(r.place,999),off:!!r.off})):[];
+    raceRender(d.state);
+  } else if(d.t==="end"){
+    if(S.cur&&S.cur.race&&!S.done) raceDone();
+    P.race=null; clearInterval(P.cd); $("cdown").hidden=true;
+    if(!$("s-race").classList.contains("show")) openRace();
+  } else if(d.t==="close"||d.t==="kick"){
+    raceLost(d.t==="kick"?"Du wurdest von der Lehrkraft aus dem Wettkampf genommen.":"Die Lehrkraft hat den Wettkampf beendet.");
+  }
+}
+function raceRender(state){
+  const me=myId(), list=P.board;
+  $("pBoard").innerHTML=list.map(r=>laneHtml(r,me,false)).join("");
+  if(S.cur&&S.cur.race){
+    const i=list.findIndex(r=>r.id===me), show=list.filter((r,j)=>j<3||j===i);
+    $("raceTrack").innerHTML=show.map(r=>laneHtml(r,me,false)).join("");
+  }
+  const mine=list.find(r=>r.id===me);
+  if(state==="end"&&mine&&$("s-race").classList.contains("show")){
+    const medal=mine.place<=3?["🥇","🥈","🥉"][mine.place-1]+" ":"";
+    raceStatus(`<span class="big">${medal}Platz ${mine.place} von ${list.length}</span>${mine.apm} Anschläge pro Minute · ${mine.err} ${mine.err===1?"Fehler":"Fehler"}<br><span class="note">Warte auf das nächste Rennen …</span>`);
+  }
+}
+function raceSend(){
+  if(!P.conn||!P.conn.open||!S.cur||!S.cur.race) return;
+  const v=$("inp").value, el=elapsed();
+  const err=v.length?align(v,S.cur.s).err:0;
+  try{ P.conn.send({t:"prog",len:v.length,err,apm:el>2?Math.round(v.length/el*60):0}); }catch(e){}
+}
+function raceDone(){
+  if(S.done) return;
+  S.done=true; S.end=Date.now(); stopClock(); $("inp").disabled=true;
+  raceSend();
+  const fin=$("inp").value.length>=S.cur.s.length;
+  openRace(); $("cdown").hidden=true;
+  raceStatus(fin?`<span class="big">🏁 Im Ziel!</span>Warte, bis alle fertig sind …`:`<span class="big">⏱ Zeit ist um!</span>Gleich kommt das Ergebnis …`);
+}
+$("toRace").addEventListener("click",openRace);
+$("raceJoin").addEventListener("click",raceJoin);
+$("raceCode").addEventListener("keydown",e=>{ if(e.key==="Enter") raceJoin(); });
+$("raceLeave").addEventListener("click",()=>raceLeave(false));
+addEventListener("beforeunload",()=>{ if(H.on) hostOff(); });
 const savedTheme=store.get("tp_theme",null); applyTheme(THEMES.some(z=>z[0]===savedTheme)?savedTheme:themeNow());
 
 renderClasses(); buildKb(); go(1);
