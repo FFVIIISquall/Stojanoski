@@ -307,6 +307,7 @@ textarea.inp:focus{border-color:var(--accent)}
 .codebox .k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .codebox .code{font:800 clamp(2.2rem,7vw,3.8rem)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:var(--accent)}
 .codebox .cnt{margin-left:auto;font-weight:600}
+.codebox .code.wait{opacity:.45}
 .hostctl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
 .hostctl label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:600;min-width:0;max-width:100%}
 .hostctl select.sel{max-width:100%;font:inherit;font-size:.95rem;color:var(--text)}
@@ -548,7 +549,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
       </div>
       <p class="lead" id="hostLead" style="margin-top:10px">Schalte den Wettkampf ein. Du bekommst einen Code, mit dem deine Schülerinnen und Schüler beitreten. Ihren Fortschritt siehst du hier live.</p>
       <div id="hostPanel" hidden>
-        <div class="codebox"><div><div class="k">Code für die Klasse</div><div class="code" id="hostCode">· · · · ·</div></div><div class="cnt" id="hostCount">0 verbunden</div></div>
+        <div class="codebox"><div><div class="k">Code für die Klasse</div><div class="code" id="hostCode">· · · · ·</div></div><div class="cnt" id="hostCount">0 verbunden</div><button class="btn ghost" id="hostNewCode" title="Neuen Code erzeugen – alle Verbundenen werden getrennt">🔄 Neuer Code</button></div>
         <div class="hostctl">
           <label>Text<select class="sel" id="hostText"></select></label>
           <label>Zeitlimit<select class="sel" id="hostLimit"><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="180" selected>3 Minuten</option><option value="300">5 Minuten</option><option value="600">10 Minuten</option></select></label>
@@ -1687,12 +1688,15 @@ function hostSet(on){
   $("hostPanel").hidden=!on;
 }
 async function hostOn(){
-  hostMsg("Verbinde …"); hostSet(true); H.on=true; $("hostCode").textContent="· · · · ·";
+  hostSet(true); H.on=true; hostMsg("");
+  // Code sofort automatisch erzeugen und anzeigen
+  H.code=String(10000+Math.floor(Math.random()*90000));
+  $("hostCode").textContent=H.code; $("hostCode").classList.add("wait");
+  $("hostState").textContent="Verbinde mit dem Vermittlungsserver …";
   try{ await loadPeer(); }catch(e){ hostMsg("Der Wettkampf-Baustein konnte nicht geladen werden. Dafür braucht der Rechner Internet."); hostOff(); return; }
   if(!H.on) return;
-  H.code=String(10000+Math.floor(Math.random()*90000));
   const peer=new Peer(RACE_PREFIX+H.code,peerOpts()); H.peer=peer;
-  peer.on("open",()=>{ if(H.peer!==peer) return; $("hostCode").textContent=H.code; hostMsg(""); hostBoard(); });
+  peer.on("open",()=>{ if(H.peer!==peer) return; $("hostCode").classList.remove("wait"); hostMsg(""); hostBoard(); });
   peer.on("connection",conn=>{
     conn.on("data",d=>hostData(conn,d));
     conn.on("close",()=>{ H.conns.delete(conn.peer); const r=H.racers.get(conn.peer); if(r) r.off=true; hostBoard(); });
@@ -1700,7 +1704,7 @@ async function hostOn(){
   });
   peer.on("error",err=>{
     if(H.peer!==peer) return;
-    if(err&&err.type==="unavailable-id"){ peer.destroy(); H.peer=null; hostOn(); return; }
+    if(err&&err.type==="unavailable-id"){ peer.destroy(); H.peer=null; hostOn(); return; } // Code schon vergeben: neuen erzeugen
     if(err&&err.type==="peer-unavailable") return;
     hostMsg("Verbindungsproblem: Der Vermittlungsserver ist nicht erreichbar. Prüfe die Internetverbindung und schalte den Wettkampf neu ein."); hostOff(true);
   });
@@ -1749,7 +1753,7 @@ function hostBoard(){
   if(R){
     const left=Math.ceil((R.startAt+R.limit*1000-Date.now())/1000);
     $("hostState").textContent = R.ended? `Rennen beendet: „${R.title}“` : (Date.now()<R.startAt? `Start in ${Math.ceil((R.startAt-Date.now())/1000)} …` : `Rennen läuft: „${R.title}“ · noch ${mmss(Math.max(0,left))}`);
-  } else $("hostState").textContent = H.code&&H.peer&&H.peer.open? "Bereit. Wähle einen Text und starte das Rennen." : "";
+  } else $("hostState").textContent = H.code&&H.peer&&H.peer.open? "Bereit. Wähle einen Text und starte das Rennen." : (H.on?"Verbinde mit dem Vermittlungsserver …":"");
   const msg={t:"board",state:R?(R.ended?"end":"race"):"lobby",list:list.map(r=>({id:r.id,name:r.name,kl:r.kl,p:r.p,apm:r.apm,err:r.err,fin:r.fin,ms:r.ms,place:r.place,off:r.off}))};
   H.conns.forEach(c=>hostSend(c,msg));
 }
@@ -1783,6 +1787,7 @@ function hostEnd(){
 hostTexts();
 $("hostSw").addEventListener("change",()=>{ if($("hostSw").checked) hostOn(); else hostOff(); });
 $("hostStart").addEventListener("click",hostStart);
+$("hostNewCode").addEventListener("click",()=>{ if(!H.on) return; hostOff(); hostOn(); });
 $("hostStop").addEventListener("click",hostEnd);
 $("hostBack").addEventListener("click",()=>go(1));
 $("hostBoard").addEventListener("click",e=>{
