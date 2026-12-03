@@ -366,7 +366,7 @@ dialog::backdrop{background:rgba(20,16,50,.55)}
   <header class="top">
     <div class="logo"><div class="mark">⌨</div><div>Tipp-Profi<small>Tastschreiben · Mittelschule Bayern · Klassen 5 bis 10</small></div></div>
     <div class="spacer"></div>
-    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix, Titan, Drache">🌓 Design</button>
+    <button class="iconbtn" id="themeBtn" title="Design wechseln: Hell, Dunkel, Matrix, Titan, Dragonball">🌓 Design</button>
     <button class="iconbtn" id="teacherBtn" title="Erwartungshorizont und Notenschlüssel">📋 Lehrkraft</button>
   </header>
 
@@ -1520,7 +1520,7 @@ $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close();
 $("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set(HKEY,[]); renderHist(); } });
 
 /* ---------- Design: Hell → Dunkel → Matrix ---------- */
-const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"],["dragon","🐉 Drache"]];
+const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"],["dragon","🐉 Dragonball"]];
 function themeNow(){ return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
 function applyTheme(t){ document.documentElement.dataset.theme=t; const x=THEMES.find(z=>z[0]===t)||THEMES[0]; $("themeBtn").textContent=x[1]; rain(t==="matrix"); titan(t==="titan"); dragon(t==="dragon"); }
 $("themeBtn").addEventListener("click",()=>{
