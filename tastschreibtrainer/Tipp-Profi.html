@@ -1369,29 +1369,43 @@ function align(a,b){
       j=i+k-B; if(j<0||j>L) continue;
       if(i===0&&j===0){dp[0][k]=0;continue}
       let best=INF,o=0;
-      if(i>0&&j>0){c=dp[i-1][k];if(c<INF){const same=a[i-1]===b[j-1];best=c+(same?0:1);o=same?1:2}}
-      if(i>0&&k+1<W){c=dp[i-1][k+1];if(c<INF&&c+1<best){best=c+1;o=3}}
-      if(j>0&&k>0){c=dp[i][k-1];if(c<INF&&c+1<best){best=c+1;o=4}}
+      // Kosten 10 je Fehler; ein fortgesetztes Auslassen/Einfügen kostet 9, damit zusammenhängende Lücken (ganze Wörter) bevorzugt werden
+      if(i>0&&j>0){c=dp[i-1][k];if(c<INF){const same=a[i-1]===b[j-1];best=c+(same?0:10);o=same?1:2}}
+      if(i>0&&k+1<W){c=dp[i-1][k+1];if(c<INF){c+=op[i-1][k+1]===3?9:10;if(c<best){best=c;o=3}}}
+      if(j>0&&k>0){c=dp[i][k-1];if(c<INF){c+=op[i][k-1]===4?9:10;if(c<best){best=c;o=4}}}
       dp[i][k]=best;op[i][k]=o;
     }
   }
   let bk=B,bc=INF;
   for(k=0;k<W;k++){j=n+k-B;if(j<0||j>L)continue;c=dp[n][k];if(c<bc||(c===bc&&Math.abs(k-B)<Math.abs(bk-B))){bc=c;bk=k}}
-  const end=n+bk-B, mt=new Uint8Array(n), mr=new Uint8Array(L), at=[]; let err=0;
-  i=n;k=bk;j=end;
-  while(i>0||j>0){
-    const p=op[i][k];
-    if(p===1){i--;j--}
-    else if(p===2){mt[i-1]=1;mr[j-1]=1;err++;at.push(j-1);i--;j--}
-    else if(p===3){mt[i-1]=1;err++;at.push(Math.max(0,j-1));i--;k++}
-    else if(p===4){mr[j-1]=1;err++;at.push(j-1);j--;k--}
-    else break;
-  }
+  const end=n+bk-B, mt=new Uint8Array(n), mr=new Uint8Array(L); let err=0;
   // Fehler je Wort: mehrere falsche Zeichen in einem Wort zählen nur als 1 Fehler.
   // Ein Leerzeichen gehört zum Wort davor (fehlendes oder falsches Leerzeichen = Fehler dieses Wortes).
   const wid=new Int32Array(Math.max(1,L)); let w=0, inWord=false;
   for(let x=0;x<L;x++){ const sp=b[x]===" "; if(!sp&&!inWord&&x>0) w++; inWord=!sp; wid[x]=w; }
-  const words=new Set(at.map(x=>wid[Math.min(x,Math.max(0,L-1))]));
+  const W_=x=>wid[Math.max(0,Math.min(x,L-1))];
+  // Wort-Fehler je Eingabewort und je Vorlagewort sammeln, dann zusammenführen
+  const tw=new Int32Array(Math.max(1,n)); { let v=0,iw=false; for(let x=0;x<n;x++){ const sp=a[x]===" "; if(!sp&&!iw&&x>0) v++; iw=!sp; tw[x]=v; } }
+  const pairs=[]; // [Vorlagewort, Eingabewort] je falsch geschriebenem Zeichen
+  const map=new Map(); // Eingabewort -> Vorlagewort (über korrekte Zeichen)
+  i=n;k=bk;j=end;
+  while(i>0||j>0){
+    const p=op[i][k];
+    if(p===1){ if(a[i-1]!==" ") map.set(tw[i-1],W_(j-1)); i--;j--; }
+    else if(p===2){mt[i-1]=1;mr[j-1]=1;err++;pairs.push([W_(j-1),-1,W_(j-1)]);i--;j--}
+    else if(p===3){mt[i-1]=1;err++; const sp=a[i-1]===" "; pairs.push([sp?W_(j-1):-1, sp?-1:tw[i-1], j>0&&b[j-1]!==" "?W_(j-1):W_(j)]); i--;k++}
+    else if(p===4){mr[j-1]=1;err++;pairs.push(b[j-1]===" "&&j<L?[-2,j,W_(j-1)]:[W_(j-1),-1,W_(j-1)]);j--;k--}
+    else break;
+  }
+  // Zusätzlich getipptes Zeichen gehört zu dem Vorlagewort, an dem das getippte Wort steht (auch am Wortanfang)
+  const words=new Set();
+  for(const [rw,iw,fb] of pairs){
+    if(rw===-2){ // fehlendes Leerzeichen: Fehler des Wortes davor – außer das ganze folgende Wort fehlt (ausgelassenes Wort = 1 Fehler)
+      const nw=W_(iw); let all=true; for(let x=iw;x<L&&wid[x]===nw&&b[x]!==" ";x++) if(!mr[x]){all=false;break;}
+      words.add(all&&nw!==fb?nw:fb); continue; }
+    if(rw>=0){ words.add(rw); continue; }
+    words.add(map.has(iw)? map.get(iw) : fb);
+  }
   return {err:words.size,chars:err,end,mt,mr};
 }
 function markRuns(str,marks,el){
