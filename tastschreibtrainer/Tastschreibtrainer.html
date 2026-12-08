@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>Tastschreibtrainer</title>
 <meta name="description" content="Tastschreibtrainer für die Mittelschule in Bayern – Name und Klasse wählen, Text abschreiben, Auswertung mit Fehlerprozent, Mindestanschlägen, LRS-Ausgleich und Note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +24,7 @@
     --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
     --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
     --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --band:#26244a; --shadow:0 10px 30px rgba(0,0,0,.35);
-    --key:#2a2944; --key-ink:#f1f0ff;
+    --key:#2a2944; --key-ink:#f1f0ff; color-scheme:dark;
     --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
   }
 }
@@ -31,7 +32,7 @@
   --bg:#12111f; --bg2:#0f1d1f; --surface:#1c1b2e; --surface2:#242339; --line:#33314f;
   --text:#f1f0ff; --muted:#a3a0c2; --accent:#9b84ff; --accent2:#2fd6c1; --accent-ink:#14122a;
   --ok:#45d39a; --ok-bg:#163b2d; --bad:#ff6b8b; --bad-bg:#4a1a28; --cursor:#6b5a14; --band:#26244a; --shadow:0 10px 30px rgba(0,0,0,.35);
-  --key:#2a2944; --key-ink:#f1f0ff;
+  --key:#2a2944; --key-ink:#f1f0ff; color-scheme:dark;
   --f-lp:#a5445e; --f-lr:#a5652a; --f-lm:#9a8424; --f-li:#2f8a4a; --f-ri:#2a7ea6; --f-rm:#4b5cb0; --f-rr:#7a4bb0; --f-rp:#a0408a; --f-th:#4a4d58;
 }
 /* Matrix-Modus: grüner Code-Regen auf Schwarz, Neon-Grün mit Cyberpunk-Akzenten in Cyan und Magenta */
@@ -136,7 +137,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
@@ -1444,7 +1445,7 @@ function finish(){
   go(4);
   if(note<=2 && !S.cur.timed) confetti();
   // 10-Minuten-Modus: Auswertung automatisch ausdrucken
-  if(S.cur.timed) setTimeout(()=>{ try{ window.print(); }catch(e){} },700);
+  if(S.cur.timed && STANDALONE) setTimeout(()=>{ try{ window.print(); }catch(e){} },700);
 }
 function renderResult(R){
   $("gNum").textContent=R.note; $("gWord").textContent=NOTEN[R.note];
@@ -1492,6 +1493,9 @@ $("copyBtn").addEventListener("click",()=>{
   const ok=()=>$("copied").textContent="✔ Kopiert.", fail=()=>$("copied").textContent="Kopieren nicht möglich – bitte von Hand markieren.";
   try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
 });
+// Drucken nur, wenn die Seite direkt im Browser läuft (nicht eingebettet in einer Vorschau)
+const STANDALONE=(()=>{ try{ return window.top===window; }catch(e){ return false; } })();
+if(!STANDALONE) $("printBtn").hidden=true;
 $("printBtn").addEventListener("click",()=>window.print());
 $("againBtn").addEventListener("click",()=>go(3));
 
@@ -1517,7 +1521,8 @@ function renderGoalTable(){
 $("teacherBtn").addEventListener("click",()=>{ renderGoalTable(); $("dlg").showModal(); });
 $("closeDlg").addEventListener("click",()=>$("dlg").close());
 $("dlg").addEventListener("click",e=>{ if(e.target===$("dlg")) $("dlg").close(); });
-$("clearHist").addEventListener("click",()=>{ if(confirm("Alle gespeicherten Ergebnisse auf diesem Gerät löschen?")){ store.set(HKEY,[]); renderHist(); } });
+let armed=false;
+$("clearHist").addEventListener("click",()=>{ const b=$("clearHist"); if(!armed){armed=true;b.textContent="Wirklich löschen? Nochmal klicken";setTimeout(()=>{armed=false;b.textContent="Verlauf auf diesem Gerät löschen"},3000);return} armed=false; store.set(HKEY,[]); renderHist(); b.textContent="Verlauf gelöscht"; });
 
 /* ---------- Design: Hell → Dunkel → Matrix ---------- */
 const THEMES=[["light","☀️ Hell"],["dark","🌙 Dunkel"],["matrix","🟩 Matrix"],["titan","⚔️ Titan"],["dragon","🐉 Dragonball"]];
