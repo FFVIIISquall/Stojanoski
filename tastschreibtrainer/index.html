@@ -237,12 +237,13 @@ select.sel{padding:8px 12px;border-radius:10px;border:2px solid var(--line);back
 .crowns svg{width:24px;height:22px;opacity:.18;filter:grayscale(1);transition:.3s;transform:scale(.85)}
 .crowns svg.on{opacity:1;filter:none;transform:scale(1)}
 .typecard{padding:18px}
-.vorlage{position:relative;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(1.25rem,2.7vw,1.65rem);line-height:2;height:8.2em;overflow:hidden;padding:4px 6px 4px 22px;border-radius:12px;background:var(--surface2);user-select:none;overflow-wrap:break-word}
+.vorlage{position:relative;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:var(--tfs,1.5rem);line-height:2;height:8.2em;overflow:hidden;padding:4px 6px 4px 22px;box-sizing:content-box;margin:0 auto;white-space:pre-wrap;word-break:normal;font-variant-ligatures:none;font-kerning:none;border-radius:12px;background:var(--surface2);user-select:none;overflow-wrap:break-word}
 .vorlage span.t{color:var(--muted)}
 .vorlage .lm{position:absolute;left:6px;width:0;height:0;border-left:9px solid var(--accent);border-top:7px solid transparent;border-bottom:7px solid transparent;transition:top .15s}
 .vorlage .band{position:absolute;left:0;right:0;background:var(--band);z-index:0;transition:top .15s}
 .vorlage .txtl{position:relative;z-index:1}
-textarea.inp{width:100%;margin-top:12px;height:7.5em;resize:none;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:10px 12px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:clamp(1.2rem,2.5vw,1.55rem);line-height:1.8;outline:none}
+textarea.inp{display:block;box-sizing:content-box;width:calc(100% - 28px);margin:12px auto 0;height:7.5em;resize:none;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:10px 12px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:var(--tfs,1.5rem);line-height:1.8;outline:none;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;font-variant-ligatures:none;font-kerning:none;scrollbar-width:none}
+textarea.inp::-webkit-scrollbar{display:none}
 textarea.inp:focus{border-color:var(--accent)}
 .fingerhint{margin-top:10px;font-size:.95rem;color:var(--muted);text-align:center;min-height:1.6em}
 .fingerhint b{color:var(--text)}
@@ -1249,6 +1250,25 @@ function crownSvg(lv){
 function buildCrowns(){ const total=COLLECT_MAX/25; let h=""; for(let i=0;i<total;i++) h+=crownSvg(Math.max(1,Math.ceil((i+1)*10/total))); $("crowns").innerHTML=h; }
 
 /* ---------- Schritt 3: Schreiben ---------- */
+// Vorlage und Eingabefeld haben immer genau gleich viele Zeichen pro Zeile –
+// unabhängig von Fenstergröße und Bildschirm. Nur die Schriftgröße passt sich an.
+const COLS=60;
+function chRatio(){
+  const s=document.createElement("span");
+  s.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-size:100px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;font-kerning:none';
+  s.textContent="0".repeat(50); document.body.appendChild(s);
+  const w=s.getBoundingClientRect().width/5000; s.remove(); return w>0.3&&w<1.2?w:0.6;
+}
+function fitType(){
+  const v=$("vorlage"), card=v&&v.parentElement; if(!card||!card.clientWidth) return;
+  const cs=getComputedStyle(card), avail=card.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-28;
+  const r=chRatio(), fs=Math.max(9,Math.min(26,Math.floor(avail/((COLS+0.6)*r)*10)/10));
+  card.style.setProperty("--tfs",fs+"px");
+  const w=Math.ceil((COLS+0.5)*r*fs)+"px"; v.style.width=w; $("inp").style.width=w;
+  if(S.cur&&!S.done) requestAnimationFrame(followCaret);
+}
+addEventListener("resize",()=>{ if($("s-type").classList.contains("show")) fitType(); });
+try{ document.fonts.ready.then(fitType); document.fonts.addEventListener("loadingdone",fitType); }catch(e){}
 function grow(s,base,n){ let o=s; while(o.length<n) o+=" "+base; return o; }
 function prepare(){
   const race=S.race; S.race=null;
@@ -1265,6 +1285,7 @@ function prepare(){
   $("inp").value=""; $("inp").disabled=false;
   if(race) $("inp").maxLength=tx.s.length; else $("inp").removeAttribute("maxlength");
   $("raceTrack").hidden=!race; if(!race) $("raceTrack").innerHTML=""; else raceRender("race");
+  fitType();
   renderVorlage();
   const g=goalFor(S.klasse), collect=!g&&(baseK(S.klasse)==="5"||baseK(S.klasse)==="6");
   $("prog").hidden=race||!(g||collect); $("crowns").hidden=!collect; if(collect) buildCrowns();
