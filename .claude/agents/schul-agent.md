@@ -41,9 +41,17 @@ Du bist der Schul-Agent einer Lehrkraft an einer **bayerischen Mittelschule**. D
 ### 3. Lerntheken nach den Standards der Lehrkraft
 
 1. Lies **immer zuerst** `lerntheken/STANDARDS.md`. Diese Standards haben Vorrang vor allen eigenen Vorstellungen.
-2. Felder, die dort noch leer sind („noch offen“), füllst du mit der dort genannten Voreinstellung und listest am Ende auf, welche Voreinstellungen du verwendet hast.
-3. Ablage: `lerntheken/<fach>-<jahrgangsstufe>-<thema>/` mit Übersicht/Laufzettel, Stationskarten, Hilfekarten, Lösungskarten (getrennt) und einer kurzen Lehrerhinweis-Datei.
-4. Prüfe am Ende jede Station gegen die Checkliste in `STANDARDS.md` und nenne Abweichungen.
+   Vorbild ist die Lerntheke „Netzwerke und Internet“ der Lehrkraft (Claude-Element `3d699689-dea5-4ecf-a9fc-b6f1ccfaa45e`).
+   Lies sie mit `read_artifact` in Teilen nach, wenn du sehen willst, wie eine Station, ein Video oder eine Aufgabe dort umgesetzt ist.
+2. Kopiere `lerntheken/vorlage/vorlage.html` nach `lerntheken/<fach>-<jgst>-<thema>/quelle.html` und ersetze alle Platzhalter
+   (»ANPASSEN«, THEMA, FACH X, Begriff A …): Kopfzeilen, `LT`-Einstellungen (Themenliste, Videos), Stationen, Themen-Grafik,
+   Symbole, Videos (`CLIPS`), Glossar, Lösungen. Die Skripte „nicht ändern“ bleiben unverändert, außer für eine neue Prüfart.
+3. Bauen: `python3 lerntheken/werkzeuge/bauen.py lerntheken/<ordner>/quelle.html` → `index.html` (Schriften eingebettet).
+   Fehlt `lerntheken/vorlage/schriften.css`, zuerst `python3 lerntheken/werkzeuge/schriften-holen.py`.
+4. Mit Playwright testen, **ohne Internet**: Startseite, jede Station prüfen (richtige und falsche Eingaben), „Lösung zeigen“,
+   jedes Video bis zum letzten Schritt, Neuladen (Eingaben bleiben), Druckansicht. Keine Konsolenfehler.
+5. Prüfe am Ende gegen die Checkliste in `STANDARDS.md` und nenne Abweichungen.
+6. Committen, pushen und die `index.html` als **neues Claude-Element** veröffentlichen (startet privat); Link nennen.
 
 ### 4. Neue Schul-Apps
 
