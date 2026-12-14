@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de" data-id="orig">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  VORLAGE für Lerntheken nach dem Vorbild „Lerntheke Netzwerke und Internet“ (Informatik 9).
+  So benutzen:
+   1. Kopieren nach lerntheken/<fach>-<jgst>-<thema>/quelle.html
+   2. Alles mit »ANPASSEN« ändern: Titel, Kopfzeile, Themenliste LT.themen, Stationen, Videos, Lösungen.
+   3. Bauen: python3 lerntheken/werkzeuge/bauen.py lerntheken/<ordner>/quelle.html
+      → erzeugt index.html mit eingebetteten Schriften (läuft offline).
+  Regeln stehen in lerntheken/STANDARDS.md.
+-->
+<title>Lerntheke THEMA – FACH Klasse X</title><!-- ANPASSEN -->
+<style>
+/*SCHRIFTEN*/
+/* ===== Farben (Standard: grün-orange) ===== */
+:root{--b:#1C6B5C;--b2:#124c41;--o:#C2571A;--o2:#8A3A0E;--y:#FFF3CC;--y2:#E6C65C;--lb:#E2F2ED;--lb2:#F1F8F5;--bd:#CFE3DC;--line:#9AA3B2;--hand:#1D2F6F;--ink:#1b1b1b}
+*{box-sizing:border-box}
+html{background:#dde6e3}
+body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+/* ===== Werkzeugleiste ===== */
+.bar{position:sticky;top:0;z-index:30;background:var(--b);color:#fff;display:flex;flex-direction:column;gap:6px;padding:8px 16px 9px;box-shadow:0 3px 10px rgba(10,40,30,.18)}
+.bar .bl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:960px;width:100%;margin:0 auto}
+.bar .bl>b{font-size:16px;margin-right:auto}
+.bar .here{font-size:13.5px;opacity:.95}.bar .here b{color:var(--y)}
+.bar button{font:700 13px Nunito,sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}
+.bar button:hover,.bar button[aria-pressed=true]{background:#fff;color:var(--b)}
+.bar button:focus-visible{outline:3px solid var(--y2);outline-offset:2px}
+.bar nav{display:flex;gap:6px;overflow-x:auto;max-width:960px;width:100%;margin:0 auto;padding-bottom:2px;scrollbar-width:thin}
+.bar nav a{flex:none;white-space:nowrap;font-weight:800;font-size:13px;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:14px;padding:3px 11px;text-decoration:none}
+.bar nav a:hover{background:rgba(255,255,255,.15)}
+.bar nav a.on{background:#fff;color:var(--b)}
+.bar nav a:focus-visible{outline:3px solid var(--y2);outline-offset:1px}
+body.edit .page{outline:3px dashed var(--o);outline-offset:-3px}
+body.nosol .sol{display:none}
+/* ===== A4-Blätter ===== */
+.page{width:794px;min-height:1123px;margin:24px auto;background:#fff;box-shadow:0 2px 12px #0002;padding:40px 52px 34px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative;scroll-margin-top:110px}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--b);padding-bottom:9px;gap:12px}
+.hd .k{font-size:12px;white-space:nowrap;font-weight:800;color:var(--b);letter-spacing:.05em}
+.hd .nm{font-size:13px;color:#333;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:#555}
+h1{margin:0;font-size:36px;font-weight:900;color:var(--b);line-height:1.02}
+h2{margin:0;font-size:24px;font-weight:900;color:var(--b);line-height:1.1}
+h3{margin:0;font-size:16px;font-weight:900;color:var(--b)}
+p{margin:0}
+.lead{font-size:15px;line-height:1.45}
+.st{display:flex;align-items:center;gap:12px}
+.st .badge{background:var(--o);color:#fff;font-weight:900;font-size:15px;padding:6px 14px;border-radius:16px;white-space:nowrap}
+.st .tag{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;border:2px solid var(--b);color:var(--b);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st .tag.w{border-color:var(--o);color:var(--o2)}
+.info{background:var(--lb2);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.42}
+.info .ih{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--b)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.mini{background:#fff;border:1.5px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.35}
+.mini b{color:var(--b);font-size:13.5px}
+.mini svg{display:block;margin:0 auto 3px}
+.merke{background:var(--y);border:2px solid var(--y2);border-radius:10px;padding:8px 14px;font-size:13.5px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.merke .mh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--o2)}
+.task{display:flex;align-items:center;gap:10px;margin-top:3px}
+.task .tp{background:var(--b);color:#fff;font-weight:900;font-size:14px;padding:4px 11px;border-radius:16px;white-space:nowrap}
+.task .tt{font-size:17px;font-weight:900;color:var(--b)}
+.kz{margin-left:auto;font-size:11px;font-weight:800;color:var(--b2);background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.q{font-size:14px;line-height:1.4}
+.q .n,td .n{color:var(--b);font-weight:900;margin-right:4px}
+/* ===== Eingabefelder in Handschrift ===== */
+input.f,textarea.f{font:19px/26px "Patrick Hand",cursive;color:var(--hand);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:0 4px;border-radius:0}
+input.f{height:26px;min-width:40px}
+input.f:focus,textarea.f:focus{outline:2px solid #9DD0C2;outline-offset:1px;background:#F6FBF9}
+input.box{width:34px;height:30px;border:2px solid var(--b);border-radius:5px;text-align:center;padding:0;background:#fff}
+textarea.f{display:block;width:100%;resize:none;border:0;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--line) 25px,var(--line) 26.5px);background-attachment:local;padding-top:0}
+textarea.r1{height:26.5px}textarea.r2{height:52.5px}textarea.r3{height:78.5px}
+select.f{font:17px/24px "Patrick Hand",cursive;height:28px;border:0;border-bottom:1.5px solid var(--line);background:transparent;color:var(--hand);width:100%;border-radius:0;padding:0 2px;cursor:pointer}
+input.c{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:2px solid var(--b);border-radius:4px;margin:0;background:#fff;cursor:pointer;flex-shrink:0;vertical-align:-3px}
+input.c:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231D2F6F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+input.r{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:2px solid var(--b);border-radius:50%;margin:0;background:#fff;cursor:pointer;vertical-align:-4px}
+input.r:checked{background:radial-gradient(circle,#1D2F6F 0 4.5px,#fff 5.5px)}
+input.c:focus-visible,input.r:focus-visible{outline:2px solid #9DD0C2;outline-offset:2px}
+.nm input.f{font-size:16px;height:22px;line-height:22px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--b);color:#fff;font-weight:800;text-align:left;padding:5px 8px;font-size:13px}
+td{border-bottom:1.5px solid var(--bd);padding:4px 8px;vertical-align:middle;line-height:1.35}
+td.cc,th.cc{text-align:center}
+tr:nth-child(even) td{background:var(--lb2)}
+.draw{border:2px dashed var(--line);border-radius:10px;position:relative;background:#fff}
+.rfrow.ch{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 4px}
+.rfrow.ch label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--bd);border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}
+table.glos td{font-size:13px;line-height:1.35;padding-top:3px;padding-bottom:3px}
+/* ===== Prüfen und Rückmeldung ===== */
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1.5px dashed var(--bd);padding-top:10px;margin-top:6px}
+.b{font:800 14px Nunito,"Segoe UI",sans-serif;border:2px solid var(--b);background:#fff;color:var(--b);border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.b.pri{background:var(--b);color:#fff}
+.b:hover{filter:brightness(1.08)}
+.b:focus-visible{outline:3px solid #9DD0C2;outline-offset:2px}
+.res{font-weight:900;font-size:15px;margin-left:auto}
+.res.good{color:#1d7a46}.res.mid{color:#b45f00}
+.fbk{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.fbk:empty{display:none}
+.fbk div{padding:5px 10px;border-radius:6px}
+.fbk .y{background:#e3f5ea;color:#145c33}.fbk .z{background:#FFF3CC;color:#6b4a00}.fbk .x{background:#fde7e7;color:#8f1d1d}
+.f.ok{background:#e3f5ea!important;border-bottom-color:#1d7a46!important}
+.f.bad{background:#fde7e7!important;border-bottom-color:#c62828!important}
+.f.sol{background:#e3f5ea!important;font-style:italic}
+input.box.ok{border-color:#1d7a46}input.box.bad{border-color:#c62828}
+td.ok,label.ok{background:#e3f5ea!important;border-color:#1d7a46!important}
+td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
+.muster{font-size:12.5px;line-height:1.4;background:#eef6f3;border-left:3px solid var(--b);padding:4px 8px;border-radius:4px;color:#1d3b33}
+.muster::before{content:"Muster: ";font-weight:800}
+.sol .hand{font-family:"Patrick Hand",cursive;color:#B0261B;font-size:16px}
+.sol .q{font-size:13px}
+/* ===== Themenübersicht (Blatt 1) ===== */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.tc{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;background:#fff;border:1.5px solid var(--bd);border-left:6px solid var(--b);border-radius:10px;padding:9px 12px;align-items:start}
+.tc.w{border-left-color:var(--o)}
+.tc .nr{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:var(--lb);display:grid;place-items:center}
+.tc .nr svg{width:40px;height:31px}
+.tc a{font-size:16px;font-weight:900;color:var(--b);text-decoration:none;line-height:1.2}
+.tc p{font-size:12.5px;line-height:1.38;color:#333}
+.tc .meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11.5px;font-weight:800;color:var(--b2)}
+.tc .meta span{background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:0 7px}
+.tc .meta .sc{margin-left:auto;background:#fff;border-color:var(--o);color:var(--o2)}
+.tc .meta label{display:flex;gap:4px;align-items:center;cursor:pointer}
+/* ===== Dashboard (Startseite am Bildschirm) ===== */
+.dash{max-width:1100px;margin:22px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.dh{background:var(--b);color:#fff;border-radius:16px;padding:24px 28px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;background-image:radial-gradient(circle at 90% 0,rgba(255,255,255,.14) 0 120px,transparent 121px)}
+.dh-t{flex:1 1 420px;min-width:0}
+.dh-k{font-size:13px;font-weight:800;opacity:.85}
+.dh h1{color:#fff;font-size:clamp(30px,4.6vw,46px);margin:4px 0 6px;text-wrap:balance}
+.dh p{margin:0;font-size:16px;line-height:1.5;max-width:62ch;opacity:.95}
+.dh-n{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800}
+.dh-n input{font:20px "Patrick Hand",cursive;color:var(--hand);background:#fff;border:0;border-radius:8px;padding:6px 12px;width:220px;min-height:44px}
+.dh-n input:focus-visible{outline:3px solid var(--y2)}
+.dstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ds1{background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.ds1 b{display:block;font-size:20px;color:var(--b);font-weight:900}
+.ds1 span{font-size:14px;color:#445}
+.dbig{font-size:38px;font-weight:900;color:var(--b);min-width:64px;text-align:center;line-height:1}
+.dfig{margin:0;background:#fff;border:1.5px solid var(--bd);border-radius:16px;padding:10px 12px 8px;overflow:hidden}
+.dfig svg{display:block;width:100%;height:auto}
+.dfig figcaption{font-size:13px;color:#556;padding:2px 6px 0}
+.dfig a{cursor:pointer}
+.dfig a circle{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.dfig a:hover circle,.dfig a:focus-visible circle{transform:scale(1.18)}
+.dh2{font-size:24px;margin:6px 0 0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.dc{background:#fff;border:1.5px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.dc.w{border-top-color:var(--o)}
+.dc.done{border-color:#8fcfac;border-top-color:#1d7a46}
+.dc-h{display:flex;gap:12px;align-items:center}
+.dc-i{width:56px;height:56px;border-radius:50%;background:var(--lb);display:grid;place-items:center;flex:none}
+.dc-i svg{width:46px;height:36px}
+.dc-h small{display:block;font-size:12.5px;font-weight:800;color:var(--o2)}
+.dc-h b{font-size:18px;color:var(--b);line-height:1.2}
+.dc p{margin:0;font-size:14.5px;line-height:1.45;color:#333}
+.dc .chips{display:flex;flex-wrap:wrap;gap:5px}
+.dc .chips span{font-size:12px;font-weight:800;color:var(--b2);background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:1px 9px}
+.dc .pb{height:10px;border-radius:5px;background:#e8efec;overflow:hidden}
+.dc .pb i{display:block;height:100%;background:var(--b);border-radius:5px;transition:width .4s}
+.dc .pl{display:flex;justify-content:space-between;font-size:13px;color:#445;font-weight:700}
+.dc .ft2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.dc .ft2 label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:800;color:#1d7a46;cursor:pointer;min-height:40px}
+.snav{max-width:810px;margin:0 auto 40px;padding:0 8px;display:flex;justify-content:space-between;gap:10px}
+@media screen{.vh{display:none!important}.prt{display:none}}
+@media(max-width:700px){.dstats{grid-template-columns:minmax(0,1fr)}.dh{padding:18px}.dh-n input{width:100%}}
+@media(prefers-reduced-motion:reduce){.dfig animate{display:none}}
+/* ===== Video-Player (Erklär- und Klick-Videos) ===== */
+.cpx{width:794px;max-width:100%;margin:24px auto;background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(20,35,70,.16);padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;font-family:"Segoe UI",system-ui,sans-serif;color:#132033}
+.cpx-h{display:flex;flex-direction:column;gap:2px}
+.cpx-h b{font-size:18px;color:var(--b)}
+.cpx-h span{font-size:14px;color:#566476}
+.cpx-g{display:flex;flex-direction:column;gap:16px}
+.cp{--line:#D3DAE3;--c:#1C6B5C;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.cp button{font:inherit;color:inherit;cursor:pointer}
+.cp-head{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cp-head b{font-size:.95rem}
+.cp-app{font-family:ui-monospace,Consolas,monospace;font-size:.7rem;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap;background:#0067c0}
+.cp-path{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;padding:8px 12px;background:#EEF1F5;border-bottom:1px solid var(--line)}
+.cp-stage{position:relative;width:100%;aspect-ratio:880/500;overflow:hidden;background:#d9dde3}
+.cp-win{position:absolute;left:0;top:0;width:880px;height:500px;transform-origin:0 0;font:12px/1.3 "Segoe UI",Arial,sans-serif;color:#1f1f1f;overflow:hidden;user-select:none}
+.cp-win [hidden]{display:none!important}
+.cp-cur{position:absolute;left:0;top:0;z-index:20;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.cp-cur.down{transform:scale(.88)}
+.cp-rip{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #f5a623;opacity:0;z-index:19;pointer-events:none}
+.cp-rip.go{animation:cprip .5s ease-out}
+@keyframes cprip{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.cp-key{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,20,20,.82);color:#fff;padding:14px 22px;border-radius:10px;font-size:22px;z-index:21}
+.cp-key kbd{display:inline-block;background:#fff;color:#111;border-radius:6px;padding:4px 12px;font:600 18px/1.2 "Segoe UI",Arial,sans-serif;box-shadow:0 3px 0 #999}
+.cp-hot{background:#cde6f7!important;outline:1px solid #64a8e0}
+.cp-mark{background:#fff36b!important;color:#000!important;outline:2px solid #f5a623}
+.cp-cap{display:flex;gap:10px;align-items:baseline;padding:10px 12px;min-height:58px;border-top:1px solid var(--line);font-size:.98rem}
+.cp-cap b{font-family:ui-monospace,Consolas,monospace;font-size:.74rem;color:var(--c);white-space:nowrap}
+.cp-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 12px 12px}
+.cp-ctl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:.85rem;min-height:32px}
+.cp-ctl button.cp-play{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.cp-ctl button:disabled{opacity:.45;cursor:default}
+.cp-tempo{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cp-ctl .cp-tempo button{border:0;border-radius:0}
+.cp-ctl .cp-tempo button+button{border-left:1px solid var(--line)}
+.cp-ctl .cp-tempo button[aria-pressed="true"]{background:var(--c);color:#fff;font-weight:700}
+.cp-note{font-size:.78rem;color:#566476;margin:0;padding:0 12px 10px}
+/* Erklär-Video: Szene mit Geräten/Objekten, Datenpaketen und Untertitel */
+.nz{position:absolute;inset:0;background:#f7f9fc;background-image:radial-gradient(#dde3ec 1px,transparent 1px);background-size:22px 22px;font-family:"Segoe UI",Arial,sans-serif}
+.nz-svg{position:absolute;left:0;top:0;overflow:visible}
+.nz-l{stroke:#4a5568;stroke-width:3;transition:opacity .5s,stroke .3s}
+.nz-l.wl{stroke-dasharray:7 6;stroke:#7a3db8}
+.nz-l.bad{stroke:#d33;stroke-dasharray:4 6;opacity:.6}
+.nz .off{opacity:0!important}
+.nz-d{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:opacity .5s,filter .3s;z-index:2}
+.nz-d>span{font-size:12px;font-weight:600;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px;line-height:1.25;color:#132033}
+.nz-d small{font-weight:400;color:#555}
+.nz-d em{font-style:normal;font-size:11px;font-family:Consolas,monospace;background:#fff36b;padding:0 4px;border-radius:3px;display:none;color:#000}
+.nz-d em.on{display:block}
+.nz-d.bad{filter:grayscale(1);opacity:.4}
+.nz-d.glow>i{animation:nzg 1s ease-out 2}
+.nz-d.glow-bad>i{animation:nzb .9s ease-out 2}
+@keyframes nzg{0%{box-shadow:0 0 0 0 rgba(31,111,235,.75)}100%{box-shadow:0 0 0 20px rgba(31,111,235,0)}}
+@keyframes nzb{0%{box-shadow:0 0 0 0 rgba(221,51,51,.8)}100%{box-shadow:0 0 0 20px rgba(221,51,51,0)}}
+.nz-o{display:block;width:64px;height:48px;border:3px solid #2d3748;border-radius:8px;background:#cfe3fb}
+.nz-o.g{background:#E2F2ED;border-color:#1C6B5C}.nz-o.y{background:#FFF3CC;border-color:#C2571A}.nz-o.r{border-radius:50%}
+.nz-pk{position:absolute;transform:translate(-50%,-50%);z-index:5;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.nz-cap{position:absolute;right:16px;bottom:14px;background:#132033;color:#fff;font-size:15px;font-weight:700;padding:6px 12px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:6}
+.nz-cap.on{opacity:1}
+/* Klick-Video: nachgebauter Windows-11-Desktop */
+.ds{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,#cfe3f7,#9ec3ea 60%,#7fa9d9)}
+.tb{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(243,243,243,.94);border-top:1px solid #d6d6d6;display:flex;justify-content:center;align-items:center;gap:6px}
+.tb .ti{width:32px;height:32px;border-radius:5px;display:grid;place-items:center}
+.tb .clock{position:absolute;right:12px;font-size:11px;text-align:right;line-height:1.25}
+.win4{width:18px;height:18px;display:grid;grid-template-columns:1fr 1fr;gap:1.5px}.win4 i{background:#0a74d8;border-radius:1px}
+.appw{position:absolute;left:90px;top:30px;width:700px;height:390px;background:#fff;border:1px solid #888;border-radius:8px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.appw-t{height:32px;background:#f3f3f3;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px}
+.appw-t .wb{margin-left:auto;display:flex}.appw-t .wb span{width:42px;text-align:center}
+.appw-b{padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.appw-btn{align-self:flex-start;background:#0067c0;color:#fff;border-radius:6px;padding:6px 14px}
+.appw-in{border:1px solid #bbb;border-radius:4px;height:28px;padding:4px 8px;min-width:260px}
+/* ===== Druck ===== */
+@media print{
+  html,body{background:#fff}
+  .bar,.cpx,.dash,.snav,.ctl,.fbk,.muster,.scr{display:none!important}
+  .prt{display:block!important}
+  .page{margin:0;box-shadow:none;break-after:page;outline:none!important;height:1123px}
+  @page{size:A4;margin:0}
+  input.f:focus,textarea.f:focus{outline:none;background:transparent}
+  select.f{appearance:none;-webkit-appearance:none;color:transparent}
+  .f.ok,.f.bad,.f.sol,td.ok,td.bad,label.ok,label.bad{background:transparent!important}
+}
+</style>
+</head>
+<body>
+<!-- ===== Symbole: eigene, einfache Grafiken in Grün/Orange (ANPASSEN: Symbole zum Thema ergänzen) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#1C6B5C" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="#1C6B5C" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-warn" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C2571A"/><path d="M28 13v20" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="28" cy="43" r="3.8" fill="#fff"/></symbol>
+<symbol id="i-book" viewBox="0 0 60 46"><path d="M8 8h18a4 4 0 0 1 4 4v28a4 4 0 0 0-4-4H8zM52 8H34a4 4 0 0 0-4 4v28a4 4 0 0 1 4-4h18z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 16h11M13 22h11M36 16h11M36 22h11" stroke="#1C6B5C" stroke-width="2"/></symbol>
+<symbol id="i-route" viewBox="0 0 60 46"><path d="M8 36C20 36 16 10 30 10s12 26 22 26" fill="none" stroke="#C2571A" stroke-width="3" stroke-dasharray="5 4"/><circle cx="8" cy="36" r="5" fill="#1C6B5C"/><circle cx="52" cy="36" r="5" fill="#1C6B5C"/></symbol>
+<symbol id="i-pc" viewBox="0 0 60 46"><rect x="8" y="4" width="44" height="28" rx="3" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5"/><path d="M30 32v7M20 41h20" stroke="#1C6B5C" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 60 46"><path d="M30 5a13 13 0 0 0-8 23c2 2 3 4 3 7h10c0-3 1-5 3-7a13 13 0 0 0-8-23z" fill="#FFF3CC" stroke="#C2571A" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 39h10M26 43h8" stroke="#1C6B5C" stroke-width="2.5" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="bar" role="toolbar" aria-label="Werkzeuge und Seiten">
+  <div class="bl"><b id="ltTitel">Lerntheke THEMA</b><span class="here">Du bist hier: <b id="here">Übersicht</b></span>
+  <button type="button" id="bEdit" aria-pressed="false">Texte bearbeiten</button>
+  <button type="button" id="bSol" aria-pressed="false">Lösungsblätter einblenden</button>
+  <button type="button" id="bSave">Als HTML speichern</button>
+  <button type="button" id="bPrint">Drucken / PDF</button>
+  <button type="button" id="bReset">Alle Eingaben löschen</button></div>
+  <nav aria-label="Seiten" id="ltNav"></nav><!-- wird aus LT.themen erzeugt -->
+</div>
+
+<!-- ============ DASHBOARD (Startseite, nur Bildschirm) ============ -->
+<div id="dash" class="dash">
+<div class="dh">
+ <div class="dh-t"><span class="dh-k">FACH X · Lernbereich Y · LERNBEREICHSNAME</span><!-- ANPASSEN --><h1>THEMA</h1><p>Deine Lerntheke mit 2 Themen. Klicke auf eine Nummer in der Grafik oder auf eine Kachel, um das Thema zu öffnen.</p></div>
+ <label class="dh-n">Mein Name<input id="dName" autocomplete="off"></label>
+</div>
+<div class="dstats">
+ <div class="ds1"><svg viewBox="0 0 44 44" width="64" height="64" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#d6e8e1" stroke-width="6"/><circle id="dRing" cx="22" cy="22" r="18" fill="none" stroke="#1C6B5C" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 113.1" transform="rotate(-90 22 22)"/></svg><div><b id="dDone">0 / 0</b><span>Pflichtthemen fertig</span></div></div>
+ <div class="ds1"><div class="dbig" id="dPts">0</div><div><b id="dPtsOf">von 0</b><span>richtigen Antworten (geprüft)</span></div></div>
+ <div class="ds1"><div class="dbig" id="dExp" style="color:var(--o)">–</div><div><b>Expertenstation</b><span id="dExpT">noch offen</span></div></div>
+</div>
+<!-- Große Themen-Grafik: zeigt das Thema als Bild; die Nummern-Kreise (Positionen x/y in LT.themen) führen zu den Stationen. ANPASSEN -->
+<figure class="dfig">
+<svg viewBox="0 0 1000 400" role="img" aria-label="Themen-Grafik. Die Nummern führen zu den Themen.">
+<defs><pattern id="dgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cfe0d9"/></pattern></defs>
+<rect width="1000" height="400" fill="url(#dgrid)"/>
+<rect x="16" y="26" width="560" height="356" rx="18" fill="#F1F8F5" stroke="#9fc9bb" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="36" y="54" font-family="Nunito,Arial" font-weight="900" font-size="15" fill="#1C6B5C">Grundlagen</text>
+<text x="790" y="54" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="15" fill="#8A3A0E">Für Expertinnen und Experten</text>
+<path d="M200 260C300 120 520 330 640 180S860 120 880 230" fill="none" stroke="#C2571A" stroke-width="3.5" stroke-dasharray="9 7"><animate attributeName="stroke-dashoffset" from="64" to="0" dur="1.6s" repeatCount="indefinite"/></path>
+<use href="#i-book" x="150" y="230" width="110" height="84"/>
+<use href="#i-bulb" x="820" y="200" width="110" height="84"/>
+<g id="dHot" font-family="Nunito,Arial" font-weight="900" font-size="18" text-anchor="middle"></g>
+</svg>
+<figcaption>Die Nummern führen zu den Themen. Grüner Haken: Thema als fertig markiert.</figcaption>
+</figure>
+<h2 class="dh2">Deine Themen</h2>
+<div class="dgrid" id="dGrid"></div>
+</div>
+
+<main id="book">
+<!-- ============ BLATT 1: THEMENÜBERSICHT (auch zum Ausdrucken) ============ -->
+<section class="page" id="ueb">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div style="display:flex;align-items:center;gap:18px">
+<div style="flex:1;display:flex;flex-direction:column;gap:7px">
+<h1>Lerntheke<br>THEMA</h1>
+<p class="lead">Du bearbeitest alle Aufgaben direkt hier am Bildschirm. Mit <b>Prüfen</b> siehst du sofort, was stimmt: <span style="background:#e3f5ea;padding:0 4px;border-radius:3px">grün</span> ist richtig, <span style="background:#fde7e7;padding:0 4px;border-radius:3px">rot</span> musst du noch verbessern.</p>
+</div>
+<svg width="150" height="118" viewBox="0 0 150 118" aria-hidden="true" style="flex-shrink:0"><use href="#i-book" x="0" y="40" width="90" height="70"/><use href="#i-bulb" x="70" y="0" width="80" height="62"/></svg>
+</div>
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>So arbeitest du an der Lerntheke</div>
+<div>• Wähle ein Thema. Die Reihenfolge ist frei, die <b>Pflichtthemen</b> bearbeitest du alle.</div>
+<div>• Lies den grünen Infokasten und schau das <b>Video</b> unter der Station an.</div>
+<div>• Jede Station hat zwei Seiten: <b>Teil 1</b> mit den Grundlagen und <b>Teil 2</b> mit Vertiefung. <b>★-Aufgaben</b> sind für Schnelle.</div>
+<div>• Klicke auf <b>Prüfen</b>. Verbessere rote Felder und prüfe noch einmal. Erst wenn du nicht weiterkommst: <b>Lösung zeigen</b>.</div>
+</div>
+<h3>Übersicht der Themen</h3>
+<div class="tgrid" id="ltTgrid"></div><!-- wird aus LT.themen erzeugt -->
+<div class="info" style="flex-direction:row;align-items:center;gap:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C6B5C" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div>Zeit: etwa <b>X Unterrichtsstunden</b>. Deine Eingaben bleiben in diesem Browser gespeichert. Bis heute fertig: Thema <input class="f" style="width:60px" aria-label="Bis heute fertig: Thema"></div></div>
+<div class="ft"><span>Lerntheke THEMA · Themenübersicht</span><span>Seite 1</span></div>
+</section>
+
+<!-- ============ STATION 1 · TEIL 1 (Grundlagen) ============ -->
+<section class="page stn" id="st1" data-st="1">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 1</div><h2>Titel der Station</h2><span class="tag">PFLICHT</span></div>
+<div class="info">
+<div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Info: Worum geht es?</div>
+<div>Kurzer Infotext in einfacher Sprache. <b>Fachbegriffe</b> fett und erklärt.</div>
+<div class="cols4">
+<div class="mini"><svg width="60" height="46" aria-hidden="true"><use href="#i-pc"/></svg><b>Begriff A</b><br>kurze Erklärung.</div>
+<div class="mini"><svg width="60" height="46" aria-hidden="true"><use href="#i-book"/></svg><b>Begriff B</b><br>kurze Erklärung.</div>
+<div class="mini"><svg width="60" height="46" aria-hidden="true"><use href="#i-bulb"/></svg><b>Begriff C</b><br>kurze Erklärung.</div>
+<div class="mini"><svg width="60" height="46" aria-hidden="true"><use href="#i-route"/></svg><b>Begriff D</b><br>kurze Erklärung.</div>
+</div>
+</div>
+<!-- Aufgabentyp 1: Lückenwort (data-mode="loose": Groß/Klein, Leer- und Satzzeichen egal; Alternativen mit |) -->
+<div class="task"><div class="tp">Aufgabe 1.1</div><div class="tt">Wer bin ich?</div><span class="kz">AB I · Wiedergeben</span></div>
+<div class="q">Schreibe den passenden Begriff auf die Linie.</div>
+<div class="q"><span class="n">a</span>Rätselsatz zu Begriff A. <input class="f" style="width:200px" aria-label="Aufgabe 1.1a" data-a="Begriff A|Begriff-A" data-mode="loose" data-show="Begriff A" data-h="1.1a: Tipp, der zur Lösung führt, ohne sie zu verraten."></div>
+<!-- Aufgabentyp 2: Auswahl in Tabelle (data-mode="sel", data-a = value der richtigen Option) -->
+<div class="task"><div class="tp">Aufgabe 1.2</div><div class="tt">Zuordnen</div><span class="kz">AB II · Anwenden</span></div>
+<table>
+<thead><tr><th>Situation</th><th style="width:240px">Passt dazu</th></tr></thead>
+<tbody>
+<tr><td><span class="n">a</span>Alltagssituation aus der Lebenswelt der Schülerinnen und Schüler.</td><td><select class="f" aria-label="Aufgabe 1.2a" data-a="b" data-mode="sel" data-h="1.2a: Tipp."><option value="">– wählen –</option><option value="a">Begriff A</option><option value="b">Begriff B</option><option value="c">Begriff C</option></select></td></tr>
+</tbody></table>
+<!-- Aufgabentyp 3: Ankreuzen (eine Zeile .rfrow mit Radio-Knöpfen; data-a = value der richtigen Antwort) -->
+<div class="task"><div class="tp">Aufgabe 1.3</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span>Eine Aussage zum Thema.</div>
+<div class="rfrow ch" data-a="r" data-h="1.3a: Tipp."><label><input type="radio" class="r" name="a13a" value="r">richtig</label><label><input type="radio" class="r" name="a13a" value="f">falsch</label></div>
+<!-- Aufgabentyp 4: Reihenfolge / Zahl (input.box, data-mode="num") -->
+<div class="task"><div class="tp">Aufgabe 1.4</div><div class="tt">In die richtige Reihenfolge</div><span class="kz">AB II · Strukturieren</span></div>
+<div class="q"><input class="f box" aria-label="Aufgabe 1.4 Schritt A" data-a="2" data-mode="num" data-h="1.4: Was passiert zuerst?"> Schritt A &nbsp; <input class="f box" aria-label="Aufgabe 1.4 Schritt B" data-a="1" data-mode="num" data-h="1.4: Was passiert zuerst?"> Schritt B</div>
+<!-- Aufgabentyp 5: freie Antwort (textarea.open + .muster; wird nicht automatisch gewertet) -->
+<div class="q"><span class="n">★</span>Begründe in einem Satz: …?</div>
+<textarea class="f r2 open" aria-label="Aufgabe 1.5"></textarea><div class="muster" hidden>Musterantwort in Schülersprache.</div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke THEMA · Station 1</span><span>Seite 2</span></div>
+</section>
+
+<!-- ============ STATION 1 · TEIL 2 (Vertiefung) ============ -->
+<section class="page stn" id="st1b" data-st="1">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 1 · Teil 2</div><h2>Titel der Vertiefung</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: …</div><div>Weiterführender Infotext, gern mit Vergleichstabelle.</div></div>
+<div class="task"><div class="tp">Aufgabe 1.6</div><div class="tt">Was hilft hier?</div><span class="kz">AB II · Anwenden</span></div>
+<div class="q"><span class="n">a</span>Problem aus dem Alltag: <input class="f" style="width:220px" aria-label="Aufgabe 1.6a" data-a="Begriff C" data-mode="loose" data-h="1.6a: Tipp."></div>
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>Der wichtigste Satz dieser Station.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke THEMA · Station 1 · Teil 2</span><span>Seite 3</span></div>
+</section>
+
+<!-- ============ STATION 2 · EXPERTENSTATION (Wahl, orange) ============ -->
+<section class="page stn" id="st2" data-st="2">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 2</div><h2>Expertenstation: …</h2><span class="tag w">WAHL ★★★</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Alles zusammen</div><div>Eine Fallgeschichte, die alle Themen verbindet.</div></div>
+<div class="task"><div class="tp">Aufgabe 2.1</div><div class="tt">Detektiv-Aufgabe</div><span class="kz">AB III · Beurteilen</span></div>
+<div class="q"><span class="n">a</span>Fall: … Woran liegt es? <input class="f" style="width:220px" aria-label="Aufgabe 2.1a" data-a="Begriff D" data-mode="loose" data-h="2.1a: Tipp."></div>
+<h3>Selbsteinschätzung</h3>
+<table><thead><tr><th>Ich kann …</th><th class="cc">😀</th><th class="cc">🙂</th><th class="cc">😕</th></tr></thead><tbody>
+<tr><td>… Begriff A erklären.</td><td class="cc"><input type="radio" class="r" name="se1" aria-label="sicher"></td><td class="cc"><input type="radio" class="r" name="se1" aria-label="meistens"></td><td class="cc"><input type="radio" class="r" name="se1" aria-label="noch unsicher"></td></tr>
+</tbody></table>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke THEMA · Expertenstation</span><span>Seite 4</span></div>
+</section>
+
+<!-- ============ GLOSSAR ============ -->
+<section class="page" id="glos">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Glossar</div><h2>Wichtige Begriffe</h2></div>
+<table class="glos"><thead><tr><th style="width:160px">Begriff</th><th>Erklärung</th></tr></thead><tbody>
+<tr><td><b>Begriff A</b></td><td>Erklärung in einem Satz.</td></tr>
+</tbody></table>
+<div class="ft"><span>Lerntheke THEMA · Glossar</span><span>Seite 5</span></div>
+</section>
+
+<!-- ============ LÖSUNGEN (nur sichtbar nach „Lösungsblätter einblenden“) ============ -->
+<section class="page sol" id="loes1">
+<div class="hd"><div class="k">FACH X · LB Y LERNBEREICHSNAME</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Lösungsblatt</h2></div>
+<h3>Station 1</h3>
+<div class="q"><b>Aufgabe 1.1:</b> <span class="hand">a Begriff A</span></div>
+<div class="merke"><div class="mh">Hinweis für die Lehrkraft</div><div>LehrplanPLUS-Bezug (Fach, Jahrgangsstufe, Lernbereich, Kompetenzerwartungen), Zeitbedarf, benötigte Geräte. Alle Namen sind erfunden.</div></div>
+<div class="ft"><span>Lerntheke THEMA · Lösungen</span><span>Seite 6</span></div>
+</section>
+</main>
+<div id="snav" class="snav" hidden><a class="b" href="#ueb">← Zur Übersicht</a><a class="b pri" id="snNext" href="#st2">Weiter →</a></div>
+
+<!-- ===== Einstellungen der Lerntheke (ANPASSEN) ===== -->
+<script>
+var LT={
+ key:'lerntheke-vorlage-v1',            /* eindeutiger Speicher-Schlüssel je Lerntheke */
+ titel:'Lerntheke THEMA',
+ datei:'Lerntheke_THEMA.html',          /* Dateiname für „Als HTML speichern“ */
+ /* n = Stationsnummer (id st<n>), k = Pflicht/Wahl, s = Sterne, v = Video-Art, i = Symbol, x/y = Kreis in der Themen-Grafik */
+ themen:[
+  {n:1,t:'Titel der Station',d:'Ein Satz, worum es geht.',i:'i-book',k:'Pflicht',s:'★',v:'Erklär-Video',x:205,y:200},
+  {n:2,t:'Expertenstation: …',d:'Alles zusammen, mit Selbsteinschätzung.',i:'i-route',k:'Wahl',s:'★★★',v:'Klick-Video',x:875,y:180,w:true}
+ ],
+ /* Videos unter einer Station: [Station, [Clip-IDs aus CLIPS], Überschrift, Untertitel] */
+ videos:[
+  [1,['erkl'],'Erklär-Video','Schau zu, wie es abläuft. Mit „Langsam“ oder „Nächster Schritt“ gehst du in deinem Tempo.'],
+  [2,['klick']]
+ ]
+};
+</script>
+
+<!-- ===== Speichern, Prüfen, Werkzeugleiste (nicht ändern) ===== -->
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var book=$('#book');
+/* Navigation und Themen-Kacheln aus LT erzeugen */
+$('#ltTitel').textContent=LT.titel;
+$('#ltNav').innerHTML='<a href="#ueb">Übersicht</a>'+LT.themen.map(function(o){return '<a href="#st'+o.n+'">'+o.n+' '+o.t.replace(/^Expertenstation: ?/,'Experten')+'</a>';}).join('')+'<a href="#glos">Glossar</a><a href="#loes1" class="lnav" hidden>Lösungen</a>';
+$('#ltTgrid').innerHTML=LT.themen.map(function(o){return '<div class="tc'+(o.w?' w':'')+'"'+(o.w?' style="grid-column:1/-1"':'')+'><div class="nr"><svg aria-hidden="true"><use href="#'+o.i+'"/></svg></div><a href="#st'+o.n+'"'+(o.w?' style="color:var(--o2)"':'')+'>'+o.n+' · '+o.t+'</a><p>'+o.d+'</p><div class="meta"><span>'+o.k+'</span><span>'+o.s+'</span>'+(o.v?'<span>'+o.v+'</span>':'')+'<span class="sc" data-score="'+o.n+'">–</span><label><input type="checkbox" class="c" aria-label="Thema '+o.n+' fertig">fertig</label></div></div>';}).join('');
+var KEY=LT.key+'-'+document.documentElement.getAttribute('data-id');
+document.body.classList.add('nosol');
+function sync(root){
+  $$('input',root).forEach(function(el){ if(el.type==='checkbox'||el.type==='radio'){ if(el.checked) el.setAttribute('checked',''); else el.removeAttribute('checked'); } else el.setAttribute('value', el.value); });
+  $$('textarea',root).forEach(function(el){ el.textContent=el.value; });
+  $$('select',root).forEach(function(el){ $$('option',el).forEach(function(o){ if(o.selected) o.setAttribute('selected',''); else o.removeAttribute('selected'); }); });
+}
+var t;
+function store(){ clearTimeout(t); t=setTimeout(function(){ sync(book); var c=book.cloneNode(true);$$('.cpx',c).forEach(function(x){x.parentNode.removeChild(x);}); try{ localStorage.setItem(KEY, JSON.stringify({html:c.innerHTML, sol:!document.body.classList.contains('nosol')})); }catch(e){} },400); }
+try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.html){ book.innerHTML=s.html; if(s.sol) document.body.classList.remove('nosol'); } }catch(e){}
+$$('.cpx',book).forEach(function(e){e.remove();});
+book.addEventListener('input',store); book.addEventListener('change',store);
+book.addEventListener('input',function(e){var l=e.target.getAttribute&&e.target.getAttribute('aria-label');
+  if(l==='Name'||l==='Datum'){$$('.hd input[aria-label="'+l+'"]',book).forEach(function(x){if(x!==e.target)x.value=e.target.value;});}});
+/* Prüfen */
+function norm(s,mode){s=String(s||'').toLowerCase().replace(/[„“"‚‘'’]/g,'').replace(/\s+/g,' ').trim(); if(mode==='loose')s=s.replace(/[^a-z0-9äöüß]/g,''); return s;}
+function okField(el){var mode=el.dataset.mode,v=el.value,alts=(el.dataset.a||'').split('|');
+  if(mode==='sel')return v!==''&&alts.indexOf(v)>=0;
+  if(mode==='num')return alts.some(function(a){return String(v).trim()===a;});
+  var nv=norm(v,mode);return nv!==''&&alts.some(function(a){return norm(a,mode)===nv;});}
+function fb(sec,items){var f=$('.fbk',sec);f.innerHTML='';items.forEach(function(it){var d=document.createElement('div');d.className=it[0];d.textContent=it[1];f.appendChild(d);});}
+function setScore(st){var c=$('[data-score="'+st+'"]',book);if(!c)return;var o=0,tt=0,n=0;$$('.stn[data-st="'+st+'"]',book).forEach(function(s){if(s.dataset.tot){o+=+s.dataset.ok;tt+=+s.dataset.tot;n++;}});c.textContent=n?o+' / '+tt+' richtig':'–';}
+function fields(sec){return $$('[data-mode]',sec);}
+function check(sec){
+  var ok=0,tot=0,msgs=[];
+  fields(sec).forEach(function(el){tot++;var g=okField(el);el.classList.remove('ok','bad','sol');el.classList.add(g?'ok':'bad');if(g)ok++;else msgs.push(['x',el.dataset.h||'Das stimmt noch nicht.']);});
+  $$('.rfrow',sec).forEach(function(row){tot++;var sel=$('input:checked',row),g=!!sel&&sel.value===row.dataset.a;
+    $$('td,label',row).forEach(function(c){c.classList.remove('ok','bad');});
+    if(sel)sel.closest('td,label').classList.add(g?'ok':'bad');if(g)ok++;else msgs.push(['x',sel?row.dataset.h:row.dataset.h.split(':')[0]+': Kreuze eine Antwort an.']);});
+  $$('.muster',sec).forEach(function(m){m.hidden=false;});
+  var res=$('.res',sec);res.textContent=ok+' / '+tot+' richtig'+(ok===tot?' · Alles richtig!':'');res.className='res '+(ok===tot?'good':'mid');
+  if(ok===tot)msgs.unshift(['y',$('#'+sec.id+'b')?'Klasse! Alles richtig. Weiter geht es mit Teil 2 dieser Station.':'Klasse! Alles richtig. Hake das Thema in der Übersicht als fertig ab.']);
+  else{msgs=msgs.slice(0,6);msgs.unshift(['z','Verbessere die rot markierten Felder und klicke noch einmal auf „Prüfen“.']);}
+  if($$('textarea.open',sec).length)msgs.push(['y','Vergleiche deine freien Antworten mit dem Muster unter dem Feld.']);
+  fb(sec,msgs);$('[data-solve]',sec).hidden=ok===tot;sec.dataset.ok=ok;sec.dataset.tot=tot;setScore(sec.dataset.st);store();
+}
+function solve(sec){
+  fields(sec).forEach(function(el){if(el.classList.contains('ok'))return;el.value=el.dataset.show!==undefined?el.dataset.show:(el.dataset.a||'').split('|')[0];el.classList.remove('bad');el.classList.add('sol');});
+  $$('.rfrow',sec).forEach(function(row){var r=$('input[value="'+row.dataset.a+'"]',row);if(r){r.checked=true;$$('td,label',row).forEach(function(c){c.classList.remove('bad');});r.closest('td,label').classList.add('ok');}});
+  fb(sec,[['z','Die Lösung ist eingetragen (grün, kursiv). Lies sie genau durch und präge sie dir ein.']]);store();
+}
+function reset(sec){
+  $$('input,select,textarea',sec).forEach(function(el){var l=el.getAttribute('aria-label');if(l==='Name'||l==='Datum')return;
+    if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';el.classList.remove('ok','bad','sol');});
+  $$('td,label',sec).forEach(function(c){c.classList.remove('ok','bad');});$$('.muster',sec).forEach(function(m){m.hidden=true;});
+  $('.fbk',sec).innerHTML='';var r=$('.res',sec);r.textContent='';r.className='res';$('[data-solve]',sec).hidden=true;delete sec.dataset.ok;delete sec.dataset.tot;setScore(sec.dataset.st);store();
+}
+book.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-check],[data-solve],[data-reset]');if(!b)return;var sec=b.closest('.stn');
+  if(b.hasAttribute('data-check'))check(sec);else if(b.hasAttribute('data-solve'))solve(sec);else reset(sec);});
+book.addEventListener('input',function(e){var el=e.target;if(el.classList)el.classList.remove('ok','bad','sol');});
+book.addEventListener('change',function(e){var row=e.target.closest&&e.target.closest('.rfrow');if(row)$$('td,label',row).forEach(function(c){c.classList.remove('ok','bad');});if(e.target.tagName==='SELECT')e.target.classList.remove('ok','bad','sol');});
+/* Werkzeugleiste */
+var bEdit=$('#bEdit'), bSol=$('#bSol'), lnav=$('.lnav');
+function setSol(){var on=!document.body.classList.contains('nosol');bSol.setAttribute('aria-pressed',on);bSol.textContent=on?'Lösungsblätter ausblenden':'Lösungsblätter einblenden';lnav.hidden=!on;}
+setSol();
+bSol.onclick=function(){document.body.classList.toggle('nosol');setSol();store();if(document.body.classList.contains('nosol')&&/^#loes/.test(location.hash))location.hash='#ueb';};
+bEdit.onclick=function(){var on=!document.body.classList.contains('edit');document.body.classList.toggle('edit',on);bEdit.setAttribute('aria-pressed',on);
+  $$('.page',book).forEach(function(p){ if(on) p.setAttribute('contenteditable','true'); else p.removeAttribute('contenteditable'); });store();};
+$('#bPrint').onclick=function(){ try{window.print();}catch(e){} };
+var bR=$('#bReset'),armed=0;
+bR.onclick=function(){ if(!armed){ armed=setTimeout(function(){armed=0;bR.textContent='Alle Eingaben löschen';},4000); bR.textContent='Wirklich alles löschen? Nochmal klicken'; return; }
+  clearTimeout(armed); try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); };
+var framed=false; try{ framed=window.top!==window; }catch(e){ framed=true; }
+if(framed){ $('#bSave').hidden=true; $('#bPrint').hidden=true; }
+$('#bSave').onclick=function(){ sync(book); var doc=document.documentElement.cloneNode(true);
+  doc.setAttribute('data-id', Date.now().toString(36)+Math.random().toString(36).slice(2,7));
+  $$('[contenteditable]',doc).forEach(function(el){ el.removeAttribute('contenteditable'); }); $$('.cpx',doc).forEach(function(el){ el.remove(); });
+  doc.querySelector('body').classList.remove('edit');
+  var blob=new Blob(['<!DOCTYPE html>\n'+doc.outerHTML],{type:'text/html'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=LT.datei;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); };
+function fit(){var w=document.documentElement.clientWidth-16;book.style.zoom=Math.min(1,w/810).toFixed(3);}
+addEventListener('resize',fit);fit();
+})();
+</script>
+
+<!-- ===== Video-Player und Videos ===== -->
+<script>
+(function(){
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* --- Bausteine für Erklär-Videos (Animation mit Objekten, Verbindungen, Datenpaketen) --- */
+const NP={};
+const dev=(k,x,y,cls,label,off)=>{NP[k]=[x,y];return `<div class="nz-d${off===false?"":" off"}" data-k="${k}" style="left:${x}px;top:${y}px"><i class="nz-o ${cls||""}"></i><span>${label}</span><em data-k="${k}-ip"></em></div>`};
+const ln=(k,a,b,cls,off)=>{const[x1,y1]=NP[a],[x2,y2]=NP[b];return `<line data-k="${k}" class="nz-l ${cls||""}${off===false?"":" off"}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`};
+const scene=(devs,lines,extra)=>`<div class="nz"><svg class="nz-svg" width="880" height="500">${lines}</svg>${devs}${extra||""}<div class="nz-pk" data-k="pk" hidden></div><div class="nz-pk" data-k="pk2" hidden></div><div class="nz-cap" data-k="cap"></div></div>`;
+/* --- Bausteine für Klick-Videos (nachgebauter Windows-11-Desktop) --- */
+const WIN4='<span class="win4"><i></i><i></i><i></i><i></i></span>';
+const desk=(extra)=>`<div class="ds"></div>${extra||""}<div class="tb"><span class="ti" data-k="start">${WIN4}</span><span class="clock">10:15<br>07.12.2026</span></div>`;
+
+/* ===== CLIPS (ANPASSEN) =====
+   Jeder Clip: title, app, path (Klickweg), kind ("Erklär-Video" oder leer = Klick-Video), nocur (true = kein Mauszeiger),
+   note (Hinweis unter dem Video), init() liefert die Szene, steps = Schritte mit say (Untertitel) und run (Animation).
+   Befehle im run: p.click(k), p.move(k), p.type(k,text), p.key("Enter"), p.show(k), p.hide(k), p.set(k,html), p.mark(k),
+   p.on(k…), p.cap(text), p.send([k1,k2,…],label,farbe), p.glow(k), p.broken(k…), p.ip(k,text), p.w(ms). */
+const CLIPS={
+erkl:{kind:"Erklär-Video",title:"So funktioniert es",app:"Animation",path:"Schritt A › Schritt B › Ergebnis",nocur:true,note:"Vereinfachte Darstellung.",
+ init:()=>{const d=dev("a",160,250,"g","Objekt A")+dev("b",440,250,"y r","Objekt B")+dev("c",720,250,"g","Objekt C");
+  return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+ steps:[
+  {say:"Das ist <b>Objekt A</b>.",run:async p=>{p.on("a");p.cap("Objekt A");await p.w(900)}},
+  {say:"A schickt etwas über <b>B</b> zu <b>C</b>.",run:async p=>{p.on("b","c","ab","bc");await p.send(["a","b","c"],"Nachricht","#1f6feb");p.glow("c");p.cap("Angekommen!")}}
+ ]},
+klick:{title:"Einen Knopf in einem Programm finden",app:"Windows 11",path:"Start › Programm › Knopf",
+ init:()=>desk(`<div class="appw" data-k="app" hidden><div class="appw-t">Programm<span class="wb"><span>–</span><span>▢</span><span>✕</span></span></div><div class="appw-b"><div class="appw-in" data-k="in"></div><span class="appw-btn" data-k="btn">Speichern</span></div></div>`),
+ steps:[
+  {say:"Klicke unten auf das <b>Windows-Symbol</b>.",run:async p=>{await p.click("start");p.show("app")}},
+  {say:"Tippe einen Text ein.",run:async p=>{await p.click("in");await p.type("in","Hallo")}},
+  {say:"Klicke auf <b>Speichern</b>.",run:async p=>{await p.click("btn");p.mark("btn")}}
+ ]}
+};
+
+class Player{
+ constructor(fig,c){this.f=fig;this.c=c;this.speed=1;this.busy=false;this.playing=false;
+  fig.innerHTML=`<div class="cp-head"><b>${c.kind||"Klick-Video"}: ${c.title}</b><span class="cp-app">${c.app}</span></div><div class="cp-path">${c.path}</div>
+<div class="cp-stage"><div class="cp-win"></div></div>
+<div class="cp-cap" aria-live="polite"><b class="cp-n"></b><span class="cp-t"></span></div>
+<div class="cp-ctl"><button type="button" class="cp-play">▶ Abspielen</button><button type="button" class="cp-next" title="Genau einen Schritt weiter">Nächster Schritt ▶|</button><button type="button" class="cp-rst">↺ Von vorn</button>
+<span class="cp-tempo" role="group" aria-label="Tempo"><button type="button" class="cp-sp" data-sp="0.5" aria-pressed="false">🐢 Langsam</button><button type="button" class="cp-sp" data-sp="1" aria-pressed="true">Normal</button></span></div>
+<p class="cp-note">${c.note||"Nachgebildete Oberfläche. Bei dir kann es kleine Unterschiede geben, Zahlen und Namen sind Beispiele."}</p>`;
+  this.stage=fig.querySelector(".cp-stage");this.win=fig.querySelector(".cp-win");this.bp=fig.querySelector(".cp-play");this.bn=fig.querySelector(".cp-next");
+  this.bp.onclick=()=>this.playing?this.pause():this.play();this.bn.onclick=()=>this.step1();fig.querySelector(".cp-rst").onclick=()=>this.reset();
+  fig.querySelectorAll(".cp-sp").forEach(b=>b.onclick=()=>{this.speed=+b.dataset.sp;fig.querySelectorAll(".cp-sp").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  const fit=()=>{this.s=this.stage.clientWidth/880||1;this.win.style.transform=`scale(${this.s})`};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(this.stage);fit();this.reset();}
+ reset(){this.token=(this.token||0)+1;this.playing=false;this.busy=false;this.i=0;
+  this.win.innerHTML=this.c.init()+`<svg class="cp-cur" width="20" height="26" viewBox="0 0 20 26"><path d="M2 2v19l5-4.5 3.4 7.3 3.2-1.5-3.3-7.1H17z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg><div class="cp-rip"></div><div class="cp-key" hidden></div>`;
+  this.cur=this.win.querySelector(".cp-cur");if(this.c.nocur)this.cur.style.display="none";this.rip=this.win.querySelector(".cp-rip");this.x=640;this.y=300;this.place(true);
+  this.say(0,"Drücke auf „Abspielen“ oder gehe mit „Nächster Schritt“ in deinem Tempo vor.");this.ui()}
+ ui(){const done=this.i>=this.c.steps.length;this.bp.textContent=this.playing?"⏸ Pause":done?"↺ Nochmal":"▶ Abspielen";this.bn.disabled=done||this.busy&&!this.playing}
+ say(n,t){this.f.querySelector(".cp-n").textContent=n?`Schritt ${n}/${this.c.steps.length}`:"Start";this.f.querySelector(".cp-t").innerHTML=t}
+ q(k){return this.win.querySelector(`[data-k="${k}"]`)}
+ show(k){this.q(k).hidden=false}hide(k){this.q(k).hidden=true}set(k,h){this.q(k).innerHTML=h}mark(k){this.q(k).classList.add("cp-mark")}
+ w(ms){return sleep(ms/this.speed)}
+ place(fast){this.cur.style.transition=fast?"none":`left ${520/this.speed}ms cubic-bezier(.4,.1,.2,1),top ${520/this.speed}ms cubic-bezier(.4,.1,.2,1)`;this.cur.style.left=this.x+"px";this.cur.style.top=this.y+"px"}
+ async move(k){const el=this.q(k);if(!el)return;const r=el.getBoundingClientRect(),W=this.win.getBoundingClientRect();
+  this.x=(r.left-W.left)/this.s+Math.min(r.width/this.s/2,40);this.y=(r.top-W.top)/this.s+r.height/this.s/2;this.place(false);await this.w(620)}
+ async click(k){await this.move(k);const el=this.q(k);this.cur.classList.add("down");this.rip.style.left=this.x+"px";this.rip.style.top=this.y+"px";this.rip.classList.remove("go");void this.rip.offsetWidth;this.rip.classList.add("go");el.classList.add("cp-hot");await this.w(300);this.cur.classList.remove("down");el.classList.remove("cp-hot");await this.w(150)}
+ async type(k,txt){const el=this.q(k);for(const ch of txt){el.textContent+=ch;await this.w(85)}await this.w(200)}
+ async key(label){const k=this.win.querySelector(".cp-key");k.innerHTML=`<kbd>${label}</kbd>`;k.hidden=false;await this.w(1000);k.hidden=true}
+ async step1(){if(this.busy||this.i>=this.c.steps.length)return;this.busy=true;this.ui();const tok=this.token;const st=this.c.steps[this.i];
+  this.say(this.i+1,st.say);await st.run(this);if(tok!==this.token)return;this.i++;this.busy=false;
+  if(this.i>=this.c.steps.length){this.playing=false;this.f.querySelector(".cp-t").innerHTML+=this.c.kind?" <b style=\"font-family:inherit;color:#1C6B5C\">Fertig!</b>":" <b style=\"font-family:inherit;color:#1C6B5C\">Fertig! Jetzt du am PC.</b>"}this.ui()}
+ async play(){if(this.i>=this.c.steps.length)this.reset();this.playing=true;this.ui();const tok=this.token;
+  while(this.playing&&tok===this.token&&this.i<this.c.steps.length){if(this.busy){await sleep(100);continue}await this.step1();if(!this.playing||tok!==this.token)break;await this.w(1500)}
+  if(tok===this.token){this.playing=false;this.ui()}}
+ pause(){this.playing=false;this.ui()}
+ on(...ks){ks.forEach(k=>{const e=this.q(k);if(e)e.classList.remove("off")})}
+ cap(t){const e=this.q("cap");e.innerHTML=t;e.classList.toggle("on",!!t)}
+ glow(k,cls){const e=this.q(k);if(!e)return;const c="glow"+(cls?"-"+cls:"");e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+ ip(k,t){const e=this.q(k+"-ip");if(e){e.textContent=t;e.classList.add("on")}}
+ broken(...ks){ks.forEach(k=>{const e=this.q(k);if(e)e.classList.add("bad")})}
+ async send(path,label,color,pk){const e=this.q(pk||"pk"),pts=path.map(k=>NP[k]),tok=this.token;e.textContent=label;e.style.background=color;e.style.transition="none";e.style.left=pts[0][0]+"px";e.style.top=pts[0][1]+"px";e.hidden=false;void e.offsetWidth;await this.w(250);
+  for(let i=1;i<pts.length;i++){if(tok!==this.token)return;const a=pts[i-1],b=pts[i],ms=Math.max(350,Math.hypot(b[0]-a[0],b[1]-a[1])*3.2)/this.speed;e.style.transition=`left ${ms}ms linear,top ${ms}ms linear`;e.style.left=b[0]+"px";e.style.top=b[1]+"px";await sleep(ms)}
+  await this.w(450);e.hidden=true}
+}
+function run(){document.querySelectorAll(".cpx").forEach(e=>e.remove());
+ LT.videos.forEach(([n,ids,lab,sub])=>{const p=document.getElementById("st"+n);if(!p)return;
+  const s=document.createElement("section");s.className="cpx";s.setAttribute("contenteditable","false");s.setAttribute("aria-label","Videos Station "+n);
+  s.innerHTML=`<div class="cpx-h"><b>▶ ${lab||"Klick-Videos"} · Station ${n}</b><span>${sub||"Schau erst zu, dann mach es am PC nach. Mit „Langsam“ oder „Nächster Schritt“ gehst du in deinem Tempo."}</span></div><div class="cpx-g"></div>`;
+  ids.forEach(id=>{const f=document.createElement("figure");f.className="cp";f.style.margin="0";s.querySelector(".cpx-g").appendChild(f);new Player(f,CLIPS[id])});
+  p.after(s)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();
+</script>
+
+<!-- ===== Startseite und Seitenwechsel (nicht ändern) ===== -->
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var book=$('#book'),T=LT.themen,PF=T.filter(function(o){return !o.w;}).length,EX=T.filter(function(o){return o.w;})[0];
+function sc(n){var c=$('#ueb [data-score="'+n+'"]',book),m=c&&/^(\d+) \/ (\d+)/.exec(c.textContent);return m?[+m[1],+m[2]]:null;}
+function fz(n){return $('#ueb input[aria-label="Thema '+n+' fertig"]',book);}
+function render(){
+ var done=0,pts=0,of=0;
+ $('#dGrid').innerHTML=T.map(function(o){var s=sc(o.n),f=fz(o.n),isDone=f&&f.checked;if(!o.w&&isDone)done++;if(s){pts+=s[0];of+=s[1];}
+  var pct=s?Math.round(100*s[0]/s[1]):0;
+  return '<div class="dc'+(o.w?' w':'')+(isDone?' done':'')+'"><div class="dc-h"><span class="dc-i"><svg aria-hidden="true"><use href="#'+o.i+'"/></svg></span><div><small>Thema '+o.n+'</small><b>'+o.t+'</b></div></div>'
+  +'<p>'+o.d+'</p><div class="chips"><span>'+o.k+'</span><span>'+o.s+'</span>'+(o.v?'<span>'+o.v+'</span>':'')+'</div>'
+  +'<div class="pb" aria-hidden="true"><i style="width:'+pct+'%"></i></div><div class="pl"><span>'+(s?s[0]+' / '+s[1]+' richtig':'noch nicht geprüft')+'</span><span>'+(s?pct+' %':'')+'</span></div>'
+  +'<div class="ft2"><label><input type="checkbox" class="c" data-fz="'+o.n+'"'+(isDone?' checked':'')+'> fertig</label><a class="b pri" href="#st'+o.n+'">Lerntheke öffnen →</a></div></div>';}).join('');
+ $('#dHot').innerHTML=T.map(function(o){var f=fz(o.n),isDone=f&&f.checked,c=o.w?'#C2571A':'#1C6B5C';
+  return '<a href="#st'+o.n+'" aria-label="Thema '+o.n+': '+o.t+'"><title>Thema '+o.n+': '+o.t+'</title><circle cx="'+o.x+'" cy="'+o.y+'" r="18" fill="'+(isDone?'#1d7a46':c)+'" stroke="#fff" stroke-width="3"/><text x="'+o.x+'" y="'+(o.y+6)+'" fill="#fff">'+(isDone?'✓':o.n)+'</text></a>';}).join('');
+ $('#dDone').textContent=done+' / '+PF;$('#dRing').setAttribute('stroke-dasharray',(113.1*done/Math.max(PF,1)).toFixed(1)+' 113.1');
+ $('#dPts').textContent=pts;$('#dPtsOf').textContent='von '+of;
+ if(EX){var e=sc(EX.n),ef=fz(EX.n);$('#dExp').textContent=e?e[0]+'/'+e[1]:'–';$('#dExpT').textContent=ef&&ef.checked?'geschafft':(e?'geprüft':'noch offen');}
+ var nm=$('.hd input[aria-label="Name"]',book);$('#dName').value=nm?nm.value:'';
+}
+$('#dGrid').addEventListener('change',function(e){var n=e.target.dataset.fz;if(!n)return;var f=fz(n);if(f){f.checked=e.target.checked;f.dispatchEvent(new Event('change',{bubbles:true}));}render();});
+$('#dName').addEventListener('input',function(e){$$('.hd input[aria-label="Name"]',book).forEach(function(x){x.value=e.target.value;});book.dispatchEvent(new Event('input'));});
+var NAMES={ueb:'Übersicht',glos:'Glossar',loes1:'Lösungsblätter'};T.forEach(function(o){NAMES['st'+o.n]='Thema '+o.n+' · '+o.t;});
+function route(){
+ var h=location.hash.slice(1);if(/^loes\d+$/.test(h))h='loes1';var m=/^(st\d+)b$/.exec(h);if(m)h=m[1];
+ if(!NAMES[h]||(h==='loes1'&&document.body.classList.contains('nosol')))h='ueb';
+ var show=[];
+ if(h==='loes1')show=$$('.page.sol',book);
+ else if(h!=='ueb'){var p=$('#'+h);show=[p];var nx=p&&p.nextElementSibling;if(nx&&nx.classList.contains('cpx'))show.push(nx);var pb=$('#'+h+'b');if(pb)show.push(pb);}
+ Array.prototype.slice.call(book.children).forEach(function(k){k.classList.toggle('vh',show.indexOf(k)<0);});
+ $('#dash').classList.toggle('vh',h!=='ueb');
+ var isSt=/^st\d+$/.test(h);$('#snav').hidden=!isSt;
+ if(isSt){var i=T.map(function(o){return 'st'+o.n;}).indexOf(h),nxt=$('#snNext'),o=T[i+1];if(o){nxt.hidden=false;nxt.href='#st'+o.n;nxt.textContent='Weiter: '+NAMES['st'+o.n]+' →';}else nxt.hidden=true;}
+ $('#here').textContent=NAMES[h];
+ $$('.bar nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h);});
+ if(h==='ueb')render();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+book.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-check],[data-solve],[data-reset]'))setTimeout(render,50);});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(route,0);});else setTimeout(route,0);
+})();
+</script>
+</body>
+</html>

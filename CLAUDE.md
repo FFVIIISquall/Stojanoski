@@ -38,5 +38,7 @@ Diese Regeln gelten für jede Arbeit in diesem Repository, vor allem am Tastschr
 
 ## Arbeitsweise
 
+- Für Aufgaben im Projekt Schule gibt es den **Schul-Agenten** (`.claude/agents/schul-agent.md`). Lerntheken richten sich nach `lerntheken/STANDARDS.md`.
+
 - Änderungen vor der Übergabe im Browser testen (Playwright), auch ohne Internet.
 - Committen und auf den Arbeitsbranch pushen. Keine Pull Requests ohne ausdrücklichen Auftrag.
