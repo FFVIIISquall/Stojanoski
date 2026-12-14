@@ -7,3 +7,4 @@
 - `werkzeuge/schriften-holen.py` – lädt die Schriften neu, falls `schriften.css` fehlt
 
 Jede fertige Lerntheke liegt in `lerntheken/<fach>-<jgst>-<thema>/index.html`.
+- `informatik-7-tabellenkalkulation/` – Tabellenkalkulation mit MS Excel (Informatik 7, 8 Stationen)
