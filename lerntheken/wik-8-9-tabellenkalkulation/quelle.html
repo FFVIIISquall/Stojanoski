@@ -771,7 +771,8 @@ k6:{title:"Ein Säulendiagramm erstellen",app:"Excel",path:"Daten markieren › 
   {say:"Klicke auf die Registerkarte <b>Einfügen</b>.",run:async p=>{await p.click("tab-ein");tab(p,"tab-ein","ein")}},
   {say:"Wähle <b>Säulendiagramm</b>. Excel setzt das Diagramm neben die Tabelle.",run:async p=>{await p.click("b-saeule");p.show("ch")}},
   {say:"Klicke auf den Diagrammtitel und schreibe einen <b>passenden Titel</b>.",run:async p=>{await p.click("ct");p.set("ct","");await p.type("ct","Taschengeld pro Monat")}},
-  {say:"Ergänze die <b>Achsenbeschriftung</b> mit der Einheit: Euro.",run:async p=>{p.show("cy");await p.w(1200)}}
+  {say:"Ergänze die <b>Achsenbeschriftung</b> mit der Einheit: Euro.",run:async p=>{p.show("cy");await p.w(1200)}},
+  {say:"Wechsle wieder auf die Registerkarte <b>Start</b>. Dort geht es mit dem Formatieren weiter.",run:async p=>{await p.click("tab-start");tab(p,"tab-start","start")}}
  ]},
 k7a:{kind:"Erklär-Video",title:"So arbeitet die WENN-Funktion",app:"Animation",path:"Test › wahr (Dann-Wert) oder falsch (Sonst-Wert)",nocur:true,note:"Vereinfachte Darstellung. Die Zahlen sind Beispiele.",
  init:()=>{const d=dev("a",130,250,"","Zelle B2")+dev("t",390,250,"y r","Test")+dev("ja",650,125,"g","Dann-Wert: „bestanden“")+dev("nein",650,375,"y","Sonst-Wert: „nicht bestanden“");
@@ -791,7 +792,8 @@ k7b:{title:"Sortieren und Filtern",app:"Excel",path:"Tabelle anklicken › Daten
   {say:"Wechsle auf die Registerkarte <b>Daten</b>.",run:async p=>{await p.click("tab-daten");tab(p,"tab-daten","daten")}},
   {say:"Klicke auf <b>Absteigend</b>: Die größte Punktzahl steht oben. Die Zeilen wandern ganz mit.",run:async p=>{await p.click("b-desc");setc(p,"A2","Ben");setc(p,"B2","62");setc(p,"A3","Lena");setc(p,"B3","55");setc(p,"A4","Mia");setc(p,"B4","48");setc(p,"A5","Tom");setc(p,"B5","40")}},
   {say:"Klicke auf <b>Filter</b>: In den Überschriften erscheinen Pfeile.",run:async p=>{await p.click("b-filter");setc(p,"A1",'Name<span class="xl-ar">▼</span>');setc(p,"B1",'Punkte<span class="xl-ar">▼</span>')}},
-  {say:"Filtere „mindestens 50“: Die anderen Zeilen werden nur <b>ausgeblendet</b>, nicht gelöscht. Die Zeilennummern 4 und 5 fehlen.",run:async p=>{await p.click("c-B1");["r-4","r-5","c-A4","c-B4","c-A5","c-B5"].forEach(k=>p.hide(k));await p.w(1200)}}
+  {say:"Filtere „mindestens 50“: Die anderen Zeilen werden nur <b>ausgeblendet</b>, nicht gelöscht. Die Zeilennummern 4 und 5 fehlen.",run:async p=>{await p.click("c-B1");["r-4","r-5","c-A4","c-B4","c-A5","c-B5"].forEach(k=>p.hide(k));await p.w(1200)}},
+  {say:"Wechsle wieder auf die Registerkarte <b>Start</b>.",run:async p=>{await p.click("tab-start");tab(p,"tab-start","start")}}
  ]}
 };
 
