@@ -90,3 +90,7 @@ Umfang laut Vorbild: 6 Pflichtstationen + 1 Expertenstation, etwa 6 Unterrichtss
 - [ ] Farben, Schriften und Symbole wie im Vorbild
 - [ ] `bauen.py` läuft ohne Fehler; Playwright-Test ohne Internet: keine Konsolenfehler, Prüfen zählt richtig, Videos laufen bis zum Ende, Druckansicht sauber
 - [ ] Keine echten Schülernamen, keine geschützten Figuren oder Logos
+
+## Karten (Regel der Lehrkraft)
+
+Die erarbeiteten Inhalte jeder Station (Merksätze, Begriffe, Formeln) erscheinen als **Karten in der Übersicht**. Zu Proben und Leistungsnachweisen gibt es zusätzlich **Lernkarten** (siehe `CLAUDE.md`).
