@@ -258,6 +258,18 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 #karten .kgrid{grid-template-columns:1fr 1fr}#karten .kc{cursor:default;min-height:0;break-inside:avoid;padding:6px 10px}#karten .kc .ka{display:block;background:transparent;border:0;padding:0;font-family:"Patrick Hand",Nunito,sans-serif;color:var(--hand);font-size:15px}#karten .kc::after{display:none}
 #karten .kc b{font-size:13px}
 @media print{.kf{display:none}}
+.xl{position:absolute;inset:0;background:#fff;font:13px/1.3 "Segoe UI",Arial,sans-serif;color:#222}
+.xl-t{height:28px;background:#217346;color:#fff;display:flex;align-items:center;padding-left:12px;font-size:12px}.xl-t .wb{margin-left:auto;display:flex}.xl-t .wb span{width:42px;text-align:center}
+.xl-rb{height:28px;background:#f3f3f3;display:flex;gap:4px;padding:4px 10px;border-bottom:1px solid #d6d6d6}.xl-rb span{padding:2px 14px;border-radius:4px}.xl-rb span.on{background:#fff;font-weight:700;color:#217346;box-shadow:0 1px 2px #0003}
+.xl-rp{height:44px;background:#fafafa;border-bottom:1px solid #d6d6d6;display:flex;align-items:center;padding:0 14px;gap:10px;color:#666;font-size:12px}.xl-rp b{padding:6px 14px;border:1px solid #bbb;border-radius:5px;background:#fff;color:#222;margin-right:8px}
+.xl-fb{height:26px;border-bottom:1px solid #d6d6d6;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:12px}.xl-fb .nb{width:60px;border:1px solid #bbb;padding:1px 6px;background:#fff}.xl-fb .fx{color:#217346;font-style:italic;font-weight:700}.xl-fb .fxt{font-family:Consolas,monospace}
+.xlt{border-collapse:collapse;margin:0;width:auto!important}.xlt th,.xlt td{border:1px solid #d4d4d4;height:26px;min-width:112px;max-width:112px;padding:0 6px;white-space:nowrap;overflow:hidden;text-align:left;font-size:13px}
+.xlt th{background:#efefef;font-weight:600;text-align:center;color:#444}.xlt th.rh{min-width:30px;max-width:30px;padding:0}
+.xlt td.num{text-align:right}.xlt td.hd3{font-weight:700;background:#f7f7f7}
+.xlt td.sel{outline:2px solid #217346;outline-offset:-2px}.xlt td.rng{background:#dcefe3}.xlt td.hi{background:#ffd9b3;font-weight:700}
+.fh{position:absolute;width:9px;height:9px;background:#217346;border:1px solid #fff;z-index:4}
+.xl-ch{position:absolute;left:392px;top:150px;width:470px;height:320px;background:#fff;border:1px solid #bbb;box-shadow:0 4px 14px #0003;padding:8px}.xl-ch b{display:block;text-align:center;font-size:15px;height:20px}
+.xl-dlg{position:absolute;left:260px;top:170px;width:360px;background:#fff;border:1px solid #888;box-shadow:0 8px 26px #0005;padding:14px;display:flex;flex-direction:column;gap:10px;z-index:6}.xl-dlg .ok{align-self:flex-end;padding:4px 26px;border:1px solid #217346;background:#e6f2ea;border-radius:4px}
 </style>
 </head>
 <body>
@@ -274,7 +286,7 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 </defs></svg>
 
 <div class="bar" role="toolbar" aria-label="Werkzeuge und Seiten">
-  <div class="bl"><b id="ltTitel">Lerntheke Tabellenkalkulation</b><span class="here">Du bist hier: <b id="here">Übersicht</b></span>
+  <div class="bl"><b id="ltTitel">Lerntheke THEMA</b><span class="here">Du bist hier: <b id="here">Übersicht</b></span>
   <button type="button" id="bEdit" aria-pressed="false">Texte bearbeiten</button>
   <button type="button" id="bSol" aria-pressed="false">Lösungsblätter einblenden</button>
   <button type="button" id="bSave">Als HTML speichern</button>
@@ -369,6 +381,30 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <div class="fbk"></div>
 <div class="ft"><span>Lerntheke Tabellenkalkulation · Station 1</span><span>Seite 2</span></div>
 </section>
+<section class="page stn" id="st1b" data-st="1">
+<div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 1 · Teil 2</div><h2>Bezüge im Alltag</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: relativ oder absolut?</div><div>Welche Art von Bezug du brauchst, hängt davon ab, was beim Kopieren passieren soll.</div><table class="glos" style="margin-top:6px"><thead><tr><th>Bezug</th><th>Beispiel</th><th>Nach unten kopiert</th><th>Nach rechts kopiert</th></tr></thead><tbody><tr><td>relativ</td><td>B4</td><td>B5</td><td>C4</td></tr><tr><td>absolut</td><td>$B$4</td><td>$B$4</td><td>$B$4</td></tr></tbody></table></div>
+<div class="task"><div class="tp">Aufgabe 1.6</div><div class="tt">Taschengeld-Tabelle</div><span class="kz">AB II · Anwenden</span></div>
+<div class="q"><span class="n">a</span>Ben rechnet in D4 <code>Betrag × Zinssatz</code>. Der Zinssatz steht fest in B2, der Betrag in C4. Schreibe die Formel mit festem Bezug auf B2. <input class="f" style="width:220px" aria-label="Aufgabe 1.6a" data-a="=C4*$B$2|=$B$2*C4" data-mode="strict" data-h="1.6a: 1.6a: B2 braucht vier Dollarzeichen-Teile: $B$2."></div>
+<div class="task"><div class="tp">Aufgabe 1.7</div><div class="tt">Kopiert nach unten</div><span class="kz">AB II · Anwenden</span></div>
+<table><thead><tr><th>Situation</th><th style="width:250px">Passt dazu</th></tr></thead><tbody>
+<tr><td><span class="n">a</span>In D4 steht <code>=C4*$B$2</code>. Was steht nach dem Kopieren in D5?</td><td><select class="f" aria-label="Aufgabe 1.7a" data-a="a" data-mode="sel" data-h="1.7a: 1.7a: Nur der relative Teil rutscht mit."><option value="">– wählen –</option><option value="a">=C5*$B$2</option><option value="b">=C5*$B$3</option><option value="c">=C4*$B$2</option></select></td></tr>
+<tr><td><span class="n">b</span>In B4 steht <code>=A4*2</code>. Nach rechts kopiert nach C4: Was steht dort?</td><td><select class="f" aria-label="Aufgabe 1.7b" data-a="a" data-mode="sel" data-h="1.7b: 1.7b: Beim Kopieren nach rechts wandert der Buchstabe weiter."><option value="">– wählen –</option><option value="a">=B4*2</option><option value="b">=A4*2</option><option value="c">=A5*2</option></select></td></tr>
+</tbody></table>
+<div class="task"><div class="tp">Aufgabe 1.8</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span>Nach rechts kopiert wird aus <code>B4</code> die Zelle <code>C4</code>.</div>
+<div class="rfrow ch" data-a="r" data-h="1.8a: 1.8a: Rechts heißt der nächste Buchstabe."><label><input type="radio" class="r" name="a18a" value="r">richtig</label><label><input type="radio" class="r" name="a18a" value="f">falsch</label></div>
+<div class="q"><span class="n">b</span><code>$B$4</code> wird nach rechts kopiert zu <code>$C$4</code>.</div>
+<div class="rfrow ch" data-a="f" data-h="1.8b: 1.8b: $ hält den Bezug fest."><label><input type="radio" class="r" name="a18b" value="r">richtig</label><label><input type="radio" class="r" name="a18b" value="f">falsch</label></div>
+<div class="q"><span class="n">★</span>Warum wäre ein relativer Bezug auf den Steuersatz ein Fehler? Erkläre an einem Beispiel.</div>
+<textarea class="f r2 open" aria-label="Aufgabe 1.9"></textarea><div class="muster" hidden>Beim Ausfüllen rutscht der Bezug mit (B13 wird B14). Dann rechnet Excel ab Zeile 5 mit einer leeren Zelle und das Ergebnis ist falsch.</div>
+
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>Soll ein Wert (z. B. Steuersatz) für alle Zeilen gelten, setze <b>$</b> davor. Taste <b>F4</b> macht den Bezug absolut.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 1 · Teil 2</span><span>Seite 3</span></div>
+</section>
 <section class="page stn" id="st2" data-st="2">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
 <div class="st"><div class="badge">Station 2</div><h2>Funktionen: SUMME, MITTELWERT, MAX, ANZAHL</h2><span class="tag">PFLICHT</span></div>
@@ -396,7 +432,29 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <textarea class="f r2 open" aria-label="Aufgabe 2.5"></textarea><div class="muster" hidden><code>=SUMME(G4:G11)</code></div>
 <div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
 <div class="fbk"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 2</span><span>Seite 3</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 2</span><span>Seite 4</span></div>
+</section>
+<section class="page stn" id="st2b" data-st="2">
+<div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 2 · Teil 2</div><h2>Funktionen im Alltag</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Funktionen im Vergleich</div><div>Mit den Zahlen 4, 8 und 12 liefern die Funktionen:</div><table class="glos" style="margin-top:6px"><thead><tr><th>Funktion</th><th>Ergebnis</th><th>Bedeutung</th></tr></thead><tbody><tr><td>SUMME</td><td>24</td><td>alles zusammenzählen</td></tr><tr><td>MITTELWERT</td><td>8</td><td>Durchschnitt</td></tr><tr><td>MAX</td><td>12</td><td>größter Wert</td></tr><tr><td>MIN</td><td>4</td><td>kleinster Wert</td></tr><tr><td>ANZAHL</td><td>3</td><td>wie viele Zahlen</td></tr></tbody></table></div>
+<div class="task"><div class="tp">Aufgabe 2.6</div><div class="tt">Taschengeld sparen</div><span class="kz">AB II · Anwenden</span></div>
+<div class="q">Lena spart in vier Wochen 5, 7, 6 und 10 Euro.</div><div class="q"><input class="f box" aria-label="Aufgabe 2.6a" data-a="28" data-mode="num" data-h="2.6a: 2.6a: 5 + 7 + 6 + 10."> Gesamt in Euro (SUMME): &nbsp; <br><input class="f box" aria-label="Aufgabe 2.6b" data-a="7" data-mode="num" data-h="2.6b: 2.6b: 28 geteilt durch 4."> Durchschnitt pro Woche in Euro (MITTELWERT): &nbsp; <br><input class="f box" aria-label="Aufgabe 2.6c" data-a="10" data-mode="num" data-h="2.6c: 2.6c: Der größte Wert."> Höchster Betrag in Euro (MAX): &nbsp; </div>
+<div class="task"><div class="tp">Aufgabe 2.7</div><div class="tt">Welche Formel ist richtig?</div><span class="kz">AB II · Anwenden</span></div>
+<table><thead><tr><th>Situation</th><th style="width:250px">Passt dazu</th></tr></thead><tbody>
+<tr><td><span class="n">a</span>Durchschnitt der Werte in <code>B2</code> bis <code>B5</code></td><td><select class="f" aria-label="Aufgabe 2.7a" data-a="a" data-mode="sel" data-h="2.7a: 2.7a: Der Doppelpunkt nimmt den ganzen Bereich."><option value="">– wählen –</option><option value="a">=MITTELWERT(B2:B5)</option><option value="b">=MITTELWERT(B2;B5)</option><option value="c">=SUMME(B2:B5)/3</option></select></td></tr>
+<tr><td><span class="n">b</span>Kleinster Wert in <code>B2</code> bis <code>B5</code></td><td><select class="f" aria-label="Aufgabe 2.7b" data-a="b" data-mode="sel" data-h="2.7b: 2.7b: Der kleinste Wert heißt MIN."><option value="">– wählen –</option><option value="a">=MAX(B2:B5)</option><option value="b">=MIN(B2:B5)</option><option value="c">=ANZAHL(B2:B5)</option></select></td></tr>
+</tbody></table>
+<div class="task"><div class="tp">Aufgabe 2.8</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span><code>=MITTELWERT(B2:B5)</code> ergibt dasselbe wie <code>=SUMME(B2:B5)/ANZAHL(B2:B5)</code>.</div>
+<div class="rfrow ch" data-a="r" data-h="2.8a: 2.8a: Summe geteilt durch Anzahl ist der Durchschnitt."><label><input type="radio" class="r" name="a28a" value="r">richtig</label><label><input type="radio" class="r" name="a28a" value="f">falsch</label></div>
+<div class="q"><span class="n">★</span>Die Summe ist zu klein, obwohl alle Zahlen dastehen. Nenne eine mögliche Ursache.</div>
+<textarea class="f r2 open" aria-label="Aufgabe 2.9"></textarea><div class="muster" hidden>Der markierte Bereich ist zu klein, oder eine Zahl steht als Text in der Zelle.</div>
+
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>Funktion + <b>Bereich</b> in Klammern: <code>=SUMME(B2:B5)</code>. Der Doppelpunkt heißt „bis“.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 2 · Teil 2</span><span>Seite 5</span></div>
 </section>
 <section class="page stn" id="st3" data-st="3">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
@@ -424,7 +482,29 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <textarea class="f r2 open" aria-label="Aufgabe 3.5"></textarea><div class="muster" hidden><code>=WENN(F4&gt;=10;0,05;0)</code></div>
 <div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
 <div class="fbk"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 3</span><span>Seite 4</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 3</span><span>Seite 6</span></div>
+</section>
+<section class="page stn" id="st3b" data-st="3">
+<div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 3 · Teil 2</div><h2>WENN im Alltag</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Vergleichszeichen</div><div>Die Bedingung der WENN-Funktion nutzt Vergleichszeichen:</div><table class="glos" style="margin-top:6px"><thead><tr><th>Zeichen</th><th>Bedeutung</th><th>Beispiel</th></tr></thead><tbody><tr><td>&gt;</td><td>größer als</td><td>B4&gt;40</td></tr><tr><td>&lt;</td><td>kleiner als</td><td>B4&lt;18</td></tr><tr><td>&gt;=</td><td>mindestens</td><td>B4&gt;=40</td></tr><tr><td>&lt;=</td><td>höchstens</td><td>B4&lt;=10</td></tr><tr><td>=</td><td>gleich</td><td>B4="ja"</td></tr><tr><td>&lt;&gt;</td><td>ungleich</td><td>B4&lt;&gt;0</td></tr></tbody></table></div>
+<div class="task"><div class="tp">Aufgabe 3.6</div><div class="tt">Gratisversand im Onlineshop</div><span class="kz">AB II · Anwenden</span></div>
+<table><thead><tr><th>Situation</th><th style="width:250px">Passt dazu</th></tr></thead><tbody>
+<tr><td><span class="n">a</span>Ab 20 Euro Einkauf gibt es Gratisversand. Welche Bedingung passt (Wert in B4)?</td><td><select class="f" aria-label="Aufgabe 3.6a" data-a="a" data-mode="sel" data-h="3.6a: 3.6a: „Ab 20“ heißt: 20 gehört dazu."><option value="">– wählen –</option><option value="a">B4&gt;=20</option><option value="b">B4&gt;20</option><option value="c">B4&lt;20</option></select></td></tr>
+<tr><td><span class="n">b</span>Unter 18 Jahren gibt es einen Rabatt. Bedingung (Alter in B4)?</td><td><select class="f" aria-label="Aufgabe 3.6b" data-a="a" data-mode="sel" data-h="3.6b: 3.6b: Unter 18 heißt kleiner als 18."><option value="">– wählen –</option><option value="a">B4&lt;18</option><option value="b">B4&lt;=18</option><option value="c">B4&gt;18</option></select></td></tr>
+</tbody></table>
+<div class="task"><div class="tp">Aufgabe 3.7</div><div class="tt">Zeichen ergänzen</div><span class="kz">AB I · Wiedergeben</span></div>
+<div class="q"><span class="n">a</span>Dieses Zeichen heißt „ungleich“ (zwei Zeichen): <input class="f" style="width:70px" aria-label="Aufgabe 3.7a" data-a="&lt;&gt;" data-mode="strict" data-h="3.7a: 3.7a: Kleiner und größer nebeneinander."></div>
+<div class="task"><div class="tp">Aufgabe 3.8</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span><code>=WENN(B4&gt;=50;&quot;bestanden&quot;;&quot;nicht bestanden&quot;)</code> liefert bei 50 „bestanden“.</div>
+<div class="rfrow ch" data-a="r" data-h="3.8a: 3.8a: &amp;gt;= schließt 50 ein."><label><input type="radio" class="r" name="a38a" value="r">richtig</label><label><input type="radio" class="r" name="a38a" value="f">falsch</label></div>
+<div class="q"><span class="n">★</span>In B4 stehen die Punkte. Ab 25 Punkten soll „bestanden“ erscheinen, sonst „nicht bestanden“. Schreibe die Formel.</div>
+<textarea class="f r2 open" aria-label="Aufgabe 3.9"></textarea><div class="muster" hidden><code>=WENN(B4&gt;=25;&quot;bestanden&quot;;&quot;nicht bestanden&quot;)</code></div>
+
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div><code>=WENN(Bedingung; Dann; Sonst)</code>. „Ab“ und „mindestens“ heißen <b>&gt;=</b>.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 3 · Teil 2</span><span>Seite 7</span></div>
 </section>
 <section class="page stn" id="st4" data-st="4">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
@@ -452,7 +532,30 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <textarea class="f r2 open" aria-label="Aufgabe 4.5"></textarea><div class="muster" hidden>Säulen- oder Balkendiagramm, weil man die Umsätze der einzelnen Artikel direkt vergleichen kann.</div>
 <div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
 <div class="fbk"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 4</span><span>Seite 5</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 4</span><span>Seite 8</span></div>
+</section>
+<section class="page stn" id="st4b" data-st="4">
+<div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 4 · Teil 2</div><h2>Diagramme beurteilen</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Gute und schlechte Diagramme</div><div>Ein Diagramm soll in wenigen Sekunden verständlich sein.</div><table class="glos" style="margin-top:6px"><thead><tr><th>Gut</th><th>Schlecht</th></tr></thead><tbody><tr><td>passende Art, Titel</td><td>keine Überschrift</td></tr><tr><td>Achsen mit Einheit</td><td>Zahlen ohne Bedeutung</td></tr><tr><td>Achse beginnt bei 0</td><td>abgeschnittene Achse täuscht</td></tr><tr><td>wenige Farben</td><td>zu viele bunte Teile</td></tr></tbody></table></div>
+<div class="task"><div class="tp">Aufgabe 4.6</div><div class="tt">Welches Diagramm passt?</div><span class="kz">AB II · Anwenden</span></div>
+<table><thead><tr><th>Situation</th><th style="width:250px">Diagramm</th></tr></thead><tbody>
+<tr><td><span class="n">a</span>Fahrgäste des Schulbusses an fünf Wochentagen vergleichen</td><td><select class="f" aria-label="Aufgabe 4.6a" data-a="s" data-mode="sel" data-h="4.6a: 4.6a: Einzelne Werte vergleichen."><option value="">– wählen –</option><option value="s">Säulendiagramm</option><option value="l">Liniendiagramm</option><option value="k">Kreisdiagramm</option></select></td></tr>
+<tr><td><span class="n">b</span>Lenas Taschengeld über zwölf Wochen verfolgen</td><td><select class="f" aria-label="Aufgabe 4.6b" data-a="l" data-mode="sel" data-h="4.6b: 4.6b: Entwicklung über die Zeit."><option value="">– wählen –</option><option value="s">Säulendiagramm</option><option value="l">Liniendiagramm</option><option value="k">Kreisdiagramm</option></select></td></tr>
+<tr><td><span class="n">c</span>Wie verteilt sich deine Freizeit auf Sport, Handy und Freunde?</td><td><select class="f" aria-label="Aufgabe 4.6c" data-a="k" data-mode="sel" data-h="4.6c: 4.6c: Anteile am Ganzen."><option value="">– wählen –</option><option value="s">Säulendiagramm</option><option value="l">Liniendiagramm</option><option value="k">Kreisdiagramm</option></select></td></tr>
+</tbody></table>
+<div class="task"><div class="tp">Aufgabe 4.7</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span>Ohne Einheit an der Achse (z. B. Euro) weiß man nicht, was die Zahlen bedeuten.</div>
+<div class="rfrow ch" data-a="r" data-h="4.7a: 4.7a: Beschriftung ist wichtig."><label><input type="radio" class="r" name="a47a" value="r">richtig</label><label><input type="radio" class="r" name="a47a" value="f">falsch</label></div>
+<div class="task"><div class="tp">Aufgabe 4.8</div><div class="tt">Begriff</div><span class="kz">AB I · Wiedergeben</span></div>
+<div class="q"><span class="n">a</span>Die Erklärung der Farben in einem Diagramm heißt: <input class="f" style="width:150px" aria-label="Aufgabe 4.8a" data-a="Legende" data-mode="loose" data-h="4.8a: 4.8a: Sie steht oft rechts neben dem Diagramm."></div>
+<div class="q"><span class="n">★</span>Beurteile: Ein Diagramm hat keinen Titel und die senkrechte Achse beginnt bei 90 statt bei 0. Was ist problematisch?</div>
+<textarea class="f r2 open" aria-label="Aufgabe 4.9"></textarea><div class="muster" hidden>Ohne Titel weiß man nicht, worum es geht. Beginnt die Achse nicht bei 0, wirken kleine Unterschiede viel größer, als sie sind.</div>
+
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>Frage zuerst: <b>Was soll man erkennen?</b> Dann wählst du die Diagrammart.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 4 · Teil 2</span><span>Seite 9</span></div>
 </section>
 <section class="page stn" id="st5" data-st="5">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
@@ -478,7 +581,30 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <textarea class="f r2 open" aria-label="Aufgabe 5.4"></textarea><div class="muster" hidden>Querformat, auf eine Seite anpassen, Name und Datum in die Kopfzeile.</div>
 <div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
 <div class="fbk"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 5</span><span>Seite 6</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 5</span><span>Seite 10</span></div>
+</section>
+<section class="page stn" id="st5b" data-st="5">
+<div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 5 · Teil 2</div><h2>Sortieren und Filtern genauer</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Reihenfolgen</div><div>Sortieren kann in zwei Richtungen:</div><table class="glos" style="margin-top:6px"><thead><tr><th>Richtung</th><th>Texte</th><th>Zahlen</th></tr></thead><tbody><tr><td>aufsteigend</td><td>A bis Z</td><td>kleinste zuerst</td></tr><tr><td>absteigend</td><td>Z bis A</td><td>größte zuerst</td></tr></tbody></table></div>
+<div class="task"><div class="tp">Aufgabe 5.6</div><div class="tt">Was hilft hier?</div><span class="kz">AB II · Anwenden</span></div>
+<table><thead><tr><th>Situation</th><th style="width:250px">Passt dazu</th></tr></thead><tbody>
+<tr><td><span class="n">a</span>Die teuersten Artikel sollen oben stehen.</td><td><select class="f" aria-label="Aufgabe 5.6a" data-a="b" data-mode="sel" data-h="5.6a: 5.6a: Größte zuerst."><option value="">– wählen –</option><option value="a">Aufsteigend sortieren</option><option value="b">Absteigend sortieren</option><option value="c">Filtern</option></select></td></tr>
+<tr><td><span class="n">b</span>Nur Artikel mit „E-Bike“ im Namen sollen sichtbar sein.</td><td><select class="f" aria-label="Aufgabe 5.6b" data-a="c" data-mode="sel" data-h="5.6b: 5.6b: Nur Passendes anzeigen."><option value="">– wählen –</option><option value="a">Aufsteigend sortieren</option><option value="b">Absteigend sortieren</option><option value="c">Filtern</option></select></td></tr>
+<tr><td><span class="n">c</span>Die Namen sollen von A bis Z geordnet sein.</td><td><select class="f" aria-label="Aufgabe 5.6c" data-a="a" data-mode="sel" data-h="5.6c: 5.6c: A zuerst."><option value="">– wählen –</option><option value="a">Aufsteigend sortieren</option><option value="b">Absteigend sortieren</option><option value="c">Filtern</option></select></td></tr>
+</tbody></table>
+<div class="task"><div class="tp">Aufgabe 5.7</div><div class="tt">Rechne</div><span class="kz">AB II · Anwenden</span></div>
+<div class="q"><input class="f box" aria-label="Aufgabe 5.7a" data-a="7" data-mode="num" data-h="5.7a: 5.7a: 10 minus 3."> Eine Tabelle hat 10 Zeilen. Der Filter zeigt 3 Zeilen. Wie viele Zeilen sind ausgeblendet? &nbsp; </div>
+<div class="task"><div class="tp">Aufgabe 5.8</div><div class="tt">Richtig oder falsch?</div><span class="kz">AB I · Verstehen</span></div>
+<div class="q"><span class="n">a</span>Absteigend sortiert stehen die größten Werte oben.</div>
+<div class="rfrow ch" data-a="r" data-h="5.8a: 5.8a: Es geht von groß nach klein."><label><input type="radio" class="r" name="a58a" value="r">richtig</label><label><input type="radio" class="r" name="a58a" value="f">falsch</label></div>
+<div class="q"><span class="n">★</span>Warum muss man vor dem Sortieren die ganze Tabelle markieren und nicht nur eine Spalte?</div>
+<textarea class="f r2 open" aria-label="Aufgabe 5.9"></textarea><div class="muster" hidden>Sonst werden nur die Werte einer Spalte umsortiert und die Zeilen passen nicht mehr zusammen (falscher Preis beim Artikel).</div>
+
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div><b>Sortieren</b> ordnet alle Zeilen, <b>Filtern</b> blendet Zeilen aus. Beim Sortieren immer die ganze Tabelle markieren.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 5 · Teil 2</span><span>Seite 11</span></div>
 </section>
 <section class="page stn" id="st6" data-st="6">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
@@ -502,21 +628,21 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 </tbody></table>
 <div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
 <div class="fbk"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 6</span><span>Seite 7</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Station 6</span><span>Seite 12</span></div>
 </section>
 <section class="page" id="karten">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
 <div class="st"><div class="badge">Lernkarten</div><h2>Das musst du wissen</h2></div>
 <p class="lead">Alle erarbeiteten Inhalte auf einen Blick. Zum Lernen: Antwort zuhalten und erst dann nachlesen. Diese Karten sind auch der Stoff für den Leistungsnachweis.</p>
 <div id="ltKarten" class="kgrid"></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Lernkarten</span><span>Seite 8</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Lernkarten</span><span>Seite 13</span></div>
 </section>
 <section class="page" id="glos">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
 <div class="st"><div class="badge">Glossar</div><h2>Wichtige Begriffe</h2></div>
 <table class="glos"><thead><tr><th style="width:190px">Begriff</th><th>Erklärung</th></tr></thead><tbody>
 <tr><td><b>Zelle</b></td><td>Ein Kästchen in der Tabelle, bestimmt durch Spalte und Zeile (z. B. B4).</td></tr><tr><td><b>Bereich</b></td><td>Mehrere Zellen, z. B. C4:E4 (Doppelpunkt = „bis“).</td></tr><tr><td><b>Formel</b></td><td>Rechenvorschrift, die mit = beginnt.</td></tr><tr><td><b>Funktion</b></td><td>Fertige Rechenvorschrift, z. B. SUMME.</td></tr><tr><td><b>Relativer Bezug</b></td><td>Passt sich beim Kopieren an (B4 → B5).</td></tr><tr><td><b>Absoluter Bezug</b></td><td>Bleibt beim Kopieren fest, mit $ (z. B. $B$13).</td></tr><tr><td><b>Ausfüllkästchen</b></td><td>Kleines Quadrat unten rechts an der Zelle zum Kopieren von Formeln.</td></tr><tr><td><b>WENN</b></td><td>Funktion mit Bedingung, Dann-Wert und Sonst-Wert.</td></tr><tr><td><b>Bedingte Formatierung</b></td><td>Automatische Hervorhebung von Zellen, wenn eine Bedingung erfüllt ist.</td></tr><tr><td><b>Diagramm</b></td><td>Grafische Darstellung von Zahlen.</td></tr><tr><td><b>Sortieren</b></td><td>Zeilen in eine Reihenfolge bringen.</td></tr><tr><td><b>Filtern</b></td><td>Nur Zeilen anzeigen, die eine Bedingung erfüllen.</td></tr></tbody></table>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Glossar</span><span>Seite 9</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Glossar</span><span>Seite 14</span></div>
 </section>
 <section class="page sol" id="loes1">
 <div class="hd"><div class="k">WiK 9/10 · LB Tabellenkalkulation</div><div class="nm">Lösungen</div></div>
@@ -527,8 +653,9 @@ td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
 <div class="q"><b>Station 4:</b> <span class="hand">4.1 Säulendiagramm · Liniendiagramm · Kreisdiagramm · Titel; 4.2 Säule, Linie, Kreis; 4.3 r, f; 4.4 1, 2, 3, 4; 4.5 Säulen-/Balkendiagramm</span></div>
 <div class="q"><b>Station 5:</b> <span class="hand">5.1 Sortieren · Filtern · Querformat · Kopfzeile; 5.2 Filtern, Sortieren, Seite einrichten; 5.3 r, f; 5.4 z. B. Querformat, auf eine Seite</span></div>
 <div class="q"><b>Station 6:</b> <span class="hand">6.1 absoluter Bezug fehlt, Zahlen als Text, falsche Diagrammart; 6.2 18990 · 2 · =WENN(…)</span></div>
+<div class="q"><b>Teil 2:</b> <span class="hand">1.6 =C4*$B$2; 1.7 a, a; 1.8 r, f · 2.6 28, 7, 10; 2.7 a, b; 2.8 r · 3.6 a, a; 3.7 &lt;&gt;; 3.8 r · 4.6 Säule, Linie, Kreis; 4.7 r; 4.8 Legende · 5.6 b, c, a; 5.7 7; 5.8 r. ★-Aufgaben: siehe Muster unter dem Feld.</span></div>
 <div class="merke"><div class="mh">Hinweis für die Lehrkraft</div><div>Fach WiK, Jahrgangsstufe 9/10, Thema Tabellenkalkulation. Den genauen LehrplanPLUS-Bezug (Lernbereich, Kompetenzerwartungen) bitte vor dem Einsatz eintragen bzw. prüfen. Zeitbedarf etwa 6 Unterrichtsstunden, Gerät: PC mit Excel und die Datei <code>Verkaufszahlen_Zweirad_Brandl.xlsx</code>. Die Lernkarten decken den Stoff der Probe „Tabellenkalkulation“ ab. Alle Namen sind erfunden.</div></div>
-<div class="ft"><span>Lerntheke Tabellenkalkulation · Lösungen</span><span>Seite 10</span></div>
+<div class="ft"><span>Lerntheke Tabellenkalkulation · Lösungen</span><span>Seite 15</span></div>
 </section>
 </main>
 <div id="snav" class="snav" hidden><a class="b" href="#ueb">← Zur Übersicht</a><a class="b pri" id="snNext" href="#st2">Weiter →</a></div>
@@ -540,14 +667,14 @@ var LT={
  titel:'Lerntheke Tabellenkalkulation',
  datei:'Lerntheke_Tabellenkalkulation.html',
  themen:[
-  {n:1,t:'Zellen, Formeln und Bezüge',d:'Wie rechnet eine Tabelle? Relative und absolute Bezüge.',i:'i-table',k:'Pflicht',s:'★',x:120,y:230},
-  {n:2,t:'Funktionen: SUMME, MITTELWERT, MAX, ANZAHL',d:'Fertige Rechenvorschriften für Bereiche.',i:'i-book',k:'Pflicht',s:'★★',x:260,y:190},
-  {n:3,t:'WENN-Funktion und bedingte Formatierung',d:'Excel entscheidet selbst.',i:'i-bulb',k:'Pflicht',s:'★★',x:400,y:220},
-  {n:4,t:'Diagramme',d:'Zahlen als Bild: passende Art, Titel, Achsen.',i:'i-chart',k:'Pflicht',s:'★★',x:540,y:200},
-  {n:5,t:'Sortieren, Filtern und Drucken',d:'Ordnung in die Tabelle bringen und ausdrucken.',i:'i-pc',k:'Pflicht',s:'★',x:700,y:190},
+  {n:1,t:'Zellen, Formeln und Bezüge',d:'Wie rechnet eine Tabelle? Relative und absolute Bezüge.',i:'i-table',k:'Pflicht',s:'★',x:120,y:230,v:'Klick-Video'},
+  {n:2,t:'Funktionen: SUMME, MITTELWERT, MAX, ANZAHL',d:'Fertige Rechenvorschriften für Bereiche.',i:'i-book',k:'Pflicht',s:'★★',x:260,y:190,v:'Klick-Video'},
+  {n:3,t:'WENN-Funktion und bedingte Formatierung',d:'Excel entscheidet selbst.',i:'i-bulb',k:'Pflicht',s:'★★',x:400,y:220,v:'Klick-Video'},
+  {n:4,t:'Diagramme',d:'Zahlen als Bild: passende Art, Titel, Achsen.',i:'i-chart',k:'Pflicht',s:'★★',x:540,y:200,v:'Klick-Video'},
+  {n:5,t:'Sortieren, Filtern und Drucken',d:'Ordnung in die Tabelle bringen und ausdrucken.',i:'i-pc',k:'Pflicht',s:'★',x:700,y:190,v:'Klick-Video'},
   {n:6,t:'Expertenstation: Fehler suchen',d:'Alles zusammen, mit Selbsteinschätzung.',i:'i-route',k:'Wahl',s:'★★★',x:880,y:220,w:true}
  ],
- videos:[],
+ videos:[[1, ["f1", "f2"], "Klick-Video", "Schau erst zu, dann mach es selbst in Excel nach (Datei Verkaufszahlen_Zweirad_Brandl.xlsx). Mit „Langsam“ oder „Nächster Schritt“ gehst du in deinem Tempo."], [2, ["sum"]], [3, ["wenn"]], [4, ["dia"]], [5, ["sort"]]],
  karten:[{"n": 1, "f": "Wie ist eine Zelladresse aufgebaut?", "b": "Spalte + Zeile, z. B. C5."}, {"n": 1, "f": "Womit beginnt jede Formel?", "b": "Mit =, z. B. =F4*B4."}, {"n": 1, "f": "Was ist ein relativer Bezug?", "b": "Er passt sich beim Kopieren an: B4 wird B5."}, {"n": 1, "f": "Was ist ein absoluter Bezug?", "b": "Er bleibt beim Kopieren fest: $B$13 (Taste F4)."}, {"n": 1, "f": "Wie kopiert man eine Formel nach unten?", "b": "Zelle markieren, Ausfüllkästchen unten rechts nach unten ziehen."}, {"n": 1, "f": "Warum Formeln statt eingetippter Ergebnisse?", "b": "Die Tabelle rechnet bei geänderten Werten automatisch neu."}, {"n": 2, "f": "Was macht SUMME?", "b": "Addiert einen Bereich: =SUMME(C4:E4)."}, {"n": 2, "f": "Was macht MITTELWERT?", "b": "Berechnet den Durchschnitt: =MITTELWERT(G4:G11)."}, {"n": 2, "f": "Was machen MAX und MIN?", "b": "Größter bzw. kleinster Wert eines Bereichs."}, {"n": 2, "f": "Was macht ANZAHL?", "b": "Zählt Zellen mit Zahlen: =ANZAHL(G4:G11)."}, {"n": 2, "f": "Was bedeutet C4:E4?", "b": "Der Bereich von C4 bis E4 (Doppelpunkt = „bis“)."}, {"n": 3, "f": "Wie ist die WENN-Funktion aufgebaut?", "b": "=WENN(Bedingung; Dann; Sonst), z. B. =WENN(F4>=40;\"Bestseller\";\"-\")."}, {"n": 3, "f": "Wofür steht >=?", "b": "Für „größer oder gleich“, also „mindestens“."}, {"n": 3, "f": "Was ist eine bedingte Formatierung?", "b": "Zellen werden automatisch farbig, wenn eine Bedingung erfüllt ist."}, {"n": 4, "f": "Welches Diagramm vergleicht einzelne Werte?", "b": "Säulen- oder Balkendiagramm."}, {"n": 4, "f": "Welches Diagramm zeigt Entwicklung über die Zeit?", "b": "Das Liniendiagramm."}, {"n": 4, "f": "Wann nimmt man ein Kreisdiagramm?", "b": "Für Anteile am Ganzen, mit wenigen Werten."}, {"n": 4, "f": "Was gehört zu einem guten Diagramm?", "b": "Passende Art, Titel, beschriftete Achsen, nichts wird verdeckt."}, {"n": 5, "f": "Unterschied Sortieren und Filtern?", "b": "Sortieren ändert die Reihenfolge, alle Zeilen bleiben. Filtern zeigt nur passende Zeilen."}, {"n": 5, "f": "Wie sortiert man richtig?", "b": "Ganze Tabelle mit Kopfzeile markieren, dann nach einer Spalte sortieren."}, {"n": 5, "f": "Wie bereitet man den Druck vor?", "b": "Querformat, auf eine Seite anpassen, Name und Datum in die Kopfzeile."}, {"n": 6, "f": "Formel rechnet ab Zeile 5 falsch, obwohl sie ab Zeile 4 stimmt. Ursache?", "b": "Ein Bezug müsste absolut ($) sein."}, {"n": 6, "f": "SUMME ergibt 0, obwohl Zahlen dastehen. Ursache?", "b": "Die Zahlen sind als Text eingegeben (links ausgerichtet)."}]
 };
 </script>
@@ -655,20 +782,77 @@ const desk=(extra)=>`<div class="ds"></div>${extra||""}<div class="tb"><span cla
    note (Hinweis unter dem Video), init() liefert die Szene, steps = Schritte mit say (Untertitel) und run (Animation).
    Befehle im run: p.click(k), p.move(k), p.type(k,text), p.key("Enter"), p.show(k), p.hide(k), p.set(k,html), p.mark(k),
    p.on(k…), p.cap(text), p.send([k1,k2,…],label,farbe), p.glow(k), p.broken(k…), p.ip(k,text), p.w(ms). */
+const IT=[["Stadtrad",429,6,8,12],["E-Bike",1899,2,3,5],["Kinderrad",189,7,9,14],["Fahrradhelm",39.9,18,15,22],["Fahrradschloss",24.5,20,17,25]];
+const de=(x,d)=>x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=x=>de(x,2)+" €";
+const GES=IT.map(r=>r[2]+r[3]+r[4]),UMS=IT.map((r,i)=>r[1]*GES[i]);
+/* Excel-Oberfläche: defs = [[Überschrift, Funktion(i)→Inhalt oder null]], Spalten A, B, C … */
+function xl(defs,extra){const L="ABCDEFGH";let h='<tr><th class="rh"></th>'+defs.map((d,i)=>`<th>${L[i]}</th>`).join("")+"</tr><tr><th class=\"rh\">3</th>"+defs.map((d,i)=>`<td class="hd3" data-k="${L[i]}3">${d[0]}</td>`).join("")+"</tr>";
+ for(let r=0;r<5;r++){h+=`<tr><th class="rh">${r+4}</th>`+defs.map((d,i)=>{const v=d[1]?d[1](r):"";return `<td data-k="${L[i]}${r+4}" class="${typeof v==="string"&&/^[\d.,]+( €)?$/.test(v)?"num":""}">${v}</td>`}).join("")+"</tr>"}
+ return `<div class="xl"><div class="xl-t">Verkauf.xlsx – Excel<span class="wb"><span>–</span><span>▢</span><span>✕</span></span></div>
+<div class="xl-rb"><span data-k="tStart" class="on">Start</span><span data-k="tEinf">Einfügen</span><span data-k="tDaten">Daten</span></div>
+<div class="xl-rp"><span data-k="pStart">Zwischenablage · Schriftart · Ausrichtung · Zahl</span><span data-k="pEinf" hidden><b data-k="bBar">▮▮ Säulendiagramm</b><b>╱ Liniendiagramm</b><b>◔ Kreisdiagramm</b></span><span data-k="pDaten" hidden><b data-k="bSort">⇅ Sortieren</b><b>▽ Filtern</b></span></div>
+<div class="xl-fb"><span class="nb" data-k="nb">A1</span><span class="fx">fx</span><span class="fxt" data-k="fx"></span></div>
+<table class="xlt">${h}</table><span class="fh" data-k="fh" hidden></span>${extra||""}</div>`}
+async function sel(p,k){await p.click(k);p.win.querySelectorAll(".sel").forEach(e=>e.classList.remove("sel"));p.q(k).classList.add("sel");p.q("nb").textContent=k;p.q("fx").textContent=p.q(k).dataset.f||p.q(k).textContent}
+async function tx(p,k,t,keep){const c=p.q(k);if(!keep){c.textContent="";p.q("fx").textContent=""}for(const ch of t){c.textContent+=ch;p.q("fx").textContent+=ch;await p.w(70)}await p.w(250)}
+async function ent(p,k,res){await p.key("Enter");const c=p.q(k);c.dataset.f=c.textContent;c.textContent=res;c.classList.add("num")}
+async function fh(p,k){const r=p.q(k).getBoundingClientRect(),W=p.win.getBoundingClientRect(),e=p.q("fh");e.style.left=((r.right-W.left)/p.s-5)+"px";e.style.top=((r.bottom-W.top)/p.s-5)+"px";e.hidden=false;p.mark("fh")}
+function rng(p,ks){ks.forEach(k=>p.q(k).classList.add("rng"))}
+function fill(p,col,vals,from){vals.forEach((v,i)=>{const c=p.q(col+(i+from));c.textContent=v;c.classList.add("num")})}
+const tab=(p,t)=>{["Start","Einf","Daten"].forEach(n=>{p.q("t"+n).classList.toggle("on",n===t);p.q("p"+n).hidden=n!==t})};
+const NOTE="Nachgebildete Excel-Oberfläche. Bei dir sieht Excel etwas anders aus, Zahlen und Namen sind Beispiele.";
+const A_=r=>IT[r][0];
 const CLIPS={
-erkl:{kind:"Erklär-Video",title:"So funktioniert es",app:"Animation",path:"Schritt A › Schritt B › Ergebnis",nocur:true,note:"Vereinfachte Darstellung.",
- init:()=>{const d=dev("a",160,250,"g","Objekt A")+dev("b",440,250,"y r","Objekt B")+dev("c",720,250,"g","Objekt C");
-  return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+f1:{title:"Formel schreiben und nach unten ausfüllen",app:"Excel",path:"Zelle D4 › =C4*B4 › Enter › Ausfüllkästchen ziehen",note:NOTE,
+ init:()=>xl([["Artikel",A_],["Einzelpreis",r=>eur(IT[r][1])],["Menge",r=>String(GES[r])],["Umsatz",null]]),
  steps:[
-  {say:"Das ist <b>Objekt A</b>.",run:async p=>{p.on("a");p.cap("Objekt A");await p.w(900)}},
-  {say:"A schickt etwas über <b>B</b> zu <b>C</b>.",run:async p=>{p.on("b","c","ab","bc");await p.send(["a","b","c"],"Nachricht","#1f6feb");p.glow("c");p.cap("Angekommen!")}}
+  {say:"Klicke in die Zelle <b>D4</b>. Dort soll der Umsatz stehen.",run:async p=>{await sel(p,"D4")}},
+  {say:"Tippe <b>=C4*B4</b> (Menge mal Preis) und drücke <b>Enter</b>.",run:async p=>{await tx(p,"D4","=C4*B4");await ent(p,"D4",eur(UMS[0]))}},
+  {say:"Klicke wieder auf D4. Unten rechts erscheint das <b>Ausfüllkästchen</b>.",run:async p=>{await sel(p,"D4");await fh(p,"D4")}},
+  {say:"Ziehe das Kästchen nach unten bis <b>D8</b>.",run:async p=>{await p.click("fh");fill(p,"D",UMS.slice(1).map(eur),5);p.mark("D8")}},
+  {say:"Klicke auf <b>D6</b>: Excel hat die Formel angepasst, hier steht <b>=C6*B6</b>.",run:async p=>{p.q("D6").dataset.f="=C6*B6";await sel(p,"D6")}}
  ]},
-klick:{title:"Einen Knopf in einem Programm finden",app:"Windows 11",path:"Start › Programm › Knopf",
- init:()=>desk(`<div class="appw" data-k="app" hidden><div class="appw-t">Programm<span class="wb"><span>–</span><span>▢</span><span>✕</span></span></div><div class="appw-b"><div class="appw-in" data-k="in"></div><span class="appw-btn" data-k="btn">Speichern</span></div></div>`),
+f2:{title:"Absoluten Bezug mit $ setzen",app:"Excel",path:"=B4*(1+D4) › Taste F4 › $D$4",note:NOTE,
+ init:()=>xl([["Artikel",A_],["Einzelpreis",r=>eur(IT[r][1])],["Brutto",null],["MwSt-Satz",r=>r===0?"19 %":""]]),
  steps:[
-  {say:"Klicke unten auf das <b>Windows-Symbol</b>.",run:async p=>{await p.click("start");p.show("app")}},
-  {say:"Tippe einen Text ein.",run:async p=>{await p.click("in");await p.type("in","Hallo")}},
-  {say:"Klicke auf <b>Speichern</b>.",run:async p=>{await p.click("btn");p.mark("btn")}}
+  {say:"Klicke in <b>C4</b> und tippe <b>=B4*(1+D4</b>.",run:async p=>{await sel(p,"C4");await tx(p,"C4","=B4*(1+D4")}},
+  {say:"Drücke die Taste <b>F4</b>: aus D4 wird <b>$D$4</b>. Der Bezug ist jetzt fest.",run:async p=>{await p.key("F4");p.q("C4").textContent="=B4*(1+$D$4";p.q("fx").textContent="=B4*(1+$D$4";p.mark("D4")}},
+  {say:"Tippe die Klammer <b>)</b> und drücke <b>Enter</b>.",run:async p=>{await tx(p,"C4",")",true);await ent(p,"C4",eur(IT[0][1]*1.19))}},
+  {say:"Ziehe die Formel am <b>Ausfüllkästchen</b> nach unten.",run:async p=>{await sel(p,"C4");await fh(p,"C4");await p.click("fh");fill(p,"C",IT.slice(1).map(r=>eur(r[1]*1.19)),5)}},
+  {say:"Klicke auf <b>C6</b>: B6 hat sich angepasst, <b>$D$4</b> ist geblieben.",run:async p=>{p.q("C6").dataset.f="=B6*(1+$D$4)";await sel(p,"C6");p.mark("D4")}}
+ ]},
+sum:{title:"Mit SUMME die Gesamtmenge berechnen",app:"Excel",path:"=SUMME( › Bereich markieren › Enter",note:NOTE,
+ init:()=>xl([["Artikel",A_],["Januar",r=>String(IT[r][2])],["Februar",r=>String(IT[r][3])],["März",r=>String(IT[r][4])],["Gesamt",null]]),
+ steps:[
+  {say:"Klicke in <b>E4</b> und tippe <b>=SUMME(</b>.",run:async p=>{await sel(p,"E4");await tx(p,"E4","=SUMME(")}},
+  {say:"Markiere mit der Maus die Zellen <b>B4 bis D4</b>.",run:async p=>{await p.click("B4");rng(p,["B4","C4","D4"]);p.q("E4").textContent="=SUMME(B4:D4";p.q("fx").textContent="=SUMME(B4:D4"}},
+  {say:"Schließe die Klammer <b>)</b> und drücke <b>Enter</b>.",run:async p=>{await tx(p,"E4",")",true);await ent(p,"E4",String(GES[0]))}},
+  {say:"Ziehe die Formel nach unten. Jede Zeile rechnet mit ihren eigenen Zahlen.",run:async p=>{await sel(p,"E4");await fh(p,"E4");await p.click("fh");fill(p,"E",GES.slice(1).map(String),5);p.mark("E8")}}
+ ]},
+wenn:{title:"Mit WENN Bestseller erkennen",app:"Excel",path:'=WENN(B4>=40;"Bestseller";"-")',note:NOTE,
+ init:()=>xl([["Artikel",A_],["Gesamtmenge",r=>String(GES[r])],["Bestseller",null]]),
+ steps:[
+  {say:"Klicke in <b>C4</b>.",run:async p=>{await sel(p,"C4")}},
+  {say:'Tippe die Formel <b>=WENN(B4&gt;=40;"Bestseller";"-")</b> und drücke <b>Enter</b>.',run:async p=>{await tx(p,"C4",'=WENN(B4>=40;"Bestseller";"-")');await ent(p,"C4","-");p.q("C4").classList.remove("num")}},
+  {say:"Ziehe die Formel nach unten: Excel prüft jede Zeile selbst.",run:async p=>{await sel(p,"C4");await fh(p,"C4");await p.click("fh");GES.slice(1).forEach((g,i)=>{p.q("C"+(i+5)).textContent=g>=40?"Bestseller":"-"})}},
+  {say:"Mit der <b>bedingten Formatierung</b> färbst du die Bestseller automatisch ein.",run:async p=>{await p.w(500);GES.forEach((g,i)=>{if(g>=40)p.q("C"+(i+4)).classList.add("hi")});p.mark("C7")}}
+ ]},
+dia:{title:"Ein Säulendiagramm erstellen",app:"Excel",path:"Daten markieren › Einfügen › Säulendiagramm",note:NOTE,
+ init:()=>xl([["Artikel",A_],["Umsatz",r=>eur(UMS[r])]],`<div class="xl-ch" data-k="ch" hidden><b data-k="cht"></b><svg viewBox="0 0 440 250" width="100%" height="250"><path d="M44 18v190h380" fill="none" stroke="#555" stroke-width="1.5"/>${UMS.map((u,i)=>`<rect x="${64+i*74}" y="${208-u/UMS[1]*180}" width="48" height="${u/UMS[1]*180}" fill="${i===1?"#C2571A":"#1C6B5C"}"/><text x="${88+i*74}" y="224" font-size="9" text-anchor="middle" fill="#333">${IT[i][0].slice(0,9)}</text>`).join("")}<text data-k="chy" x="6" y="120" font-size="10" fill="#333" transform="rotate(-90 12 120)" text-anchor="middle"></text></svg></div>`),
+ steps:[
+  {say:"Markiere die Daten mit Überschriften: <b>A3 bis B8</b>.",run:async p=>{await p.click("A3");rng(p,["A3","B3","A4","B4","A5","B5","A6","B6","A7","B7","A8","B8"])}},
+  {say:"Klicke oben auf <b>Einfügen</b>.",run:async p=>{await p.click("tEinf");tab(p,"Einf")}},
+  {say:"Wähle <b>Säulendiagramm</b>.",run:async p=>{await p.click("bBar");p.show("ch")}},
+  {say:"Gib dem Diagramm einen <b>Titel</b> und beschrifte die <b>Achse</b>.",run:async p=>{p.q("cht").textContent="Umsatz je Artikel";p.q("chy").textContent="Umsatz in Euro";await p.w(900);p.mark("cht")}}
+ ]},
+sort:{title:"Eine Tabelle nach Umsatz sortieren",app:"Excel",path:"Tabelle markieren › Daten › Sortieren",note:NOTE,
+ init:()=>xl([["Artikel",A_],["Umsatz",r=>eur(UMS[r])]],`<div class="xl-dlg" data-k="dlg" hidden><b>Sortieren</b><div>Sortieren nach: <u>Umsatz</u></div><div>Reihenfolge: <u>Größte zuerst</u></div><span class="ok" data-k="ok">OK</span></div>`),
+ steps:[
+  {say:"Markiere die <b>ganze Tabelle mit Kopfzeile</b> (A3 bis B8).",run:async p=>{await p.click("A3");rng(p,["A3","B3","A4","B4","A5","B5","A6","B6","A7","B7","A8","B8"])}},
+  {say:"Klicke oben auf <b>Daten</b>.",run:async p=>{await p.click("tDaten");tab(p,"Daten")}},
+  {say:"Klicke auf <b>Sortieren</b> und wähle: nach Umsatz, größte zuerst.",run:async p=>{await p.click("bSort");p.show("dlg");await p.w(900)}},
+  {say:"Klicke auf <b>OK</b>. Die Reihenfolge ändert sich, alle Zeilen bleiben zusammen.",run:async p=>{await p.click("ok");p.hide("dlg");const o=IT.map((r,i)=>i).sort((a,b)=>UMS[b]-UMS[a]);o.forEach((j,i)=>{p.q("A"+(i+4)).textContent=IT[j][0];p.q("B"+(i+4)).textContent=eur(UMS[j])});p.mark("A4")}}
  ]}
 };
 
