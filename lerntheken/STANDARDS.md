@@ -93,4 +93,4 @@ Umfang laut Vorbild: 6 Pflichtstationen + 1 Expertenstation, etwa 6 Unterrichtss
 
 ## Karten (Regel der Lehrkraft)
 
-Die erarbeiteten Inhalte jeder Station (Merksätze, Begriffe, Formeln) erscheinen als **Karten in der Übersicht**. Zu Proben und Leistungsnachweisen gibt es zusätzlich **Lernkarten** (siehe `CLAUDE.md`).
+Die erarbeiteten Inhalte jeder Station (Merksätze, Begriffe, Formeln) erscheinen als **Lernkarten in der Übersicht**. Das gilt auch für den Stoff von Proben und Leistungsnachweisen (siehe `CLAUDE.md`).

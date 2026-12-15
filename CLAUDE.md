@@ -7,8 +7,7 @@ Diese Regeln gelten für jede Arbeit in diesem Repository, vor allem am Tastschr
 <!-- Hier eigene Regeln ergänzen, eine pro Zeile. Sie haben Vorrang vor allen anderen Regeln in dieser Datei. -->
 
 - **Proben und Leistungsnachweise (Standard):** Jede Probe bzw. jeder Leistungsnachweis orientiert sich am Leistungsnachweis „Serienbrief“ (Aufbau, Gestaltung, Aufgabenformat) und übernimmt von dort den **Kopf mit der Tabelle für Note und Punkte**. Dieser Kopf ist für alle Proben verbindlich. Beschreibung und Notenschlüssel: `unterrichtsmaterial/proben/KOPF-STANDARD.md`.
-- **Karten in der Übersicht:** Die erarbeiteten Inhalte (Merksätze, Begriffe, Formeln, Kernaussagen) kommen als **Karten** in die Übersicht der jeweiligen Lerntheke bzw. des Materials.
-- **Lernkarten zu Proben:** Zu jeder Probe bzw. jedem Leistungsnachweis gehören **Lernkarten** (Vorderseite Frage, Rückseite Antwort) mit dem prüfungsrelevanten Stoff. Ablage neben der Probe als `Lernkarten-<Thema>.html` und `.pdf`, am Bildschirm zum Umdrehen, gedruckt zum Ausschneiden.
+- **Lernkarten = Karten in der Übersicht:** Die erarbeiteten Inhalte (Merksätze, Begriffe, Formeln, Kernaussagen) kommen als **Karten (Lernkarten) in die Übersicht** der jeweiligen Lerntheke bzw. des Materials. Das gilt auch für Leistungsnachweise und Proben: Deren Stoff erscheint ebenfalls als Karten in der Übersicht. Keine eigenen Lernkarten-Dateien (HTML/PDF) anlegen.
 
 ## Allgemein
 
