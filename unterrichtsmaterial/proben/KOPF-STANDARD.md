@@ -21,3 +21,9 @@ Bei anderer Gesamtpunktzahl werden die Punktgrenzen aus den Prozenten neu berech
 ## Darunter
 
 Bearbeitungszeit · Hilfsmittel · Hinweise, dann Ausgangssituation, Teil A (Theorie) und Teil B (Praxis) mit Punkten je Aufgabe.
+
+## Bereits umgestellt
+
+- WiK – Serienbrief (Vorbild, 50 P)
+- WiK – Tabellenkalkulation (50 P)
+- Sport – Basketball, Fußball, Volleyball, Handball, Badminton (je 20 P, Punktgrenzen aus den Prozenten umgerechnet: Regelklasse 1 = 20–18, 2 = 17,5–15, 3 = 14,5–11, 4 = 10,5–8, 5 = 7,5–4, 6 = 3,5–0; M-Zug 1 = 20–18, 2 = 17,5–16, 3 = 15,5–13, 4 = 12,5–10, 5 = 9,5–5, 6 = 4,5–0)
