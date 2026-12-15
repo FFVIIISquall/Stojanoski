@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a3f">
+<title>Luft anhalten Challenge</title>
+<style>
+  :root {
+    --deep: #071a29;
+    --mid: #0d3550;
+    --top: #1d6a86;
+    --pro: #3be26b;
+    --pro-glow: rgba(59, 226, 107, .65);
+    --you: #ff3b4e;
+    --you-glow: rgba(255, 59, 78, .65);
+    --ink: #ffffff;
+    --ink-soft: rgba(255, 255, 255, .78);
+    --panel: rgba(6, 22, 36, .82);
+    --panel-line: rgba(255, 255, 255, .14);
+    --sand: #c9a46a;
+    --font: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--deep);
+    color: var(--ink);
+    font-family: var(--font);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    width: min(100vw, 480px);
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--top) 0%, var(--mid) 45%, var(--deep) 100%);
+    box-shadow: 0 0 60px rgba(0, 0, 0, .6);
+  }
+  .bg { position: absolute; inset: 0; pointer-events: none; }
+  .bg svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+  .rays {
+    position: absolute; inset: -10% -30% 30% -30%;
+    background:
+      repeating-linear-gradient(105deg, rgba(255,255,255,.07) 0 28px, transparent 28px 90px);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+            mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    animation: rays 14s ease-in-out infinite alternate;
+  }
+  @keyframes rays { from { transform: translateX(-20px) skewX(-3deg); } to { transform: translateX(20px) skewX(3deg); } }
+
+  .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite alternate; }
+  .sway.s2 { animation-duration: 6.5s; animation-delay: -2s; }
+  .sway.s3 { animation-duration: 4.2s; animation-delay: -1s; }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+  .fish { animation: swim 26s linear infinite; }
+  .fish.f2 { animation-duration: 34s; animation-delay: -15s; }
+  @keyframes swim { from { transform: translateX(-80px); } to { transform: translateX(560px); } }
+
+  .bubble {
+    position: absolute; bottom: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.9) 0 12%, rgba(255,255,255,.18) 13% 55%, rgba(255,255,255,.05) 56%);
+    border: 1px solid rgba(255,255,255,.45);
+    animation: rise linear forwards;
+    pointer-events: none;
+  }
+  @keyframes rise {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    8%   { opacity: .9; }
+    50%  { transform: translate(14px, -55vh); }
+    100% { transform: translate(-8px, -110vh); opacity: 0; }
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: max(14px, env(safe-area-inset-top)) 56px 10px;
+    text-align: center; z-index: 5; pointer-events: none;
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(20px, 6.4vw, 32px);
+    white-space: nowrap;
+    letter-spacing: .02em;
+    color: #e9f6ff;
+    text-shadow: 0 3px 0 #0a2234, 0 0 18px rgba(0,0,0,.5);
+    -webkit-text-stroke: 1px rgba(10, 34, 52, .6);
+  }
+  .versus {
+    display: inline-flex; gap: 8px; align-items: center;
+    margin-top: 6px; padding: 4px 14px;
+    border-radius: 10px;
+    background: rgba(6, 22, 36, .75);
+    font-size: clamp(16px, 5vw, 21px);
+    letter-spacing: .04em;
+  }
+  .versus .p { color: var(--pro); }
+  .versus .y { color: var(--you); }
+  .versus .v { color: #fff; font-size: .85em; }
+  .timer {
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+    font-size: 20px; color: var(--ink-soft);
+    min-height: 26px;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  }
+  .timer b { color: #fff; font-size: 26px; }
+
+  /* ---------- Track world ---------- */
+  .viewport { position: absolute; left: 0; right: 0; top: 150px; bottom: 0; overflow: hidden; }
+  .world { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .lane { position: absolute; top: 48px; width: 0; }
+  .lane.pro { left: 28%; --c: var(--pro); --g: var(--pro-glow); }
+  .lane.you { left: 72%; --c: var(--you); --g: var(--you-glow); }
+  .line {
+    position: absolute; left: -3px; top: 0; width: 6px;
+    border-radius: 3px;
+    background: var(--c);
+    opacity: .45;
+  }
+  .line-fill {
+    position: absolute; left: -3px; top: 0; width: 6px;
+    border-radius: 3px;
+    background: var(--c);
+    box-shadow: 0 0 10px var(--g), 0 0 22px var(--g);
+    height: 0;
+  }
+  .dot {
+    position: absolute; left: -11px; width: 22px; height: 22px; margin-top: -11px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 55%, #0b2233);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 0 var(--g);
+    transition: background .3s, box-shadow .3s, transform .3s;
+  }
+  .dot.lit { background: var(--c); box-shadow: 0 0 14px 4px var(--g); transform: scale(1.12); }
+  .label {
+    position: absolute; left: 22px; margin-top: -12px;
+    white-space: nowrap;
+    font-size: 15px; letter-spacing: .03em;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 10px rgba(0,0,0,.5);
+  }
+  .label small { color: var(--ink-soft); font-size: 12px; margin-left: 4px; }
+  .label.big { font-size: 17px; color: #fffbe0; }
+
+  .face {
+    position: absolute; left: -32px; width: 64px; height: 64px; margin-top: -32px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.45));
+    z-index: 3;
+    transition: transform .25s;
+  }
+  .face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .face .skin { fill: var(--skin, #ffd34a); transition: fill .6s; }
+  .face [data-s] { display: none; }
+  .face[data-state="o"] [data-s~="o"],
+  .face[data-state="puff"] [data-s~="puff"],
+  .face[data-state="strain"] [data-s~="strain"],
+  .face[data-state="gasp"] [data-s~="gasp"],
+  .face[data-state="win"] [data-s~="win"] { display: inline; }
+  .face[data-state="puff"] svg, .face[data-state="strain"] svg { animation: puff 1.6s ease-in-out infinite; }
+  .face[data-state="strain"] svg { animation-duration: .5s; }
+  @keyframes puff { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07, 1.04); } }
+  .face .tag {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    padding: 2px 8px; border-radius: 8px;
+    font-size: 12px; white-space: nowrap;
+    background: var(--panel); border: 1px solid var(--panel-line);
+    opacity: 0; transition: opacity .3s;
+  }
+  .face .tag.show { opacity: 1; }
+  .lane-name {
+    position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; letter-spacing: .08em; color: var(--c);
+    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+  }
+
+  /* ---------- Bottom bar ---------- */
+  .bar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+    display: flex; gap: 10px; justify-content: center;
+    background: linear-gradient(180deg, transparent, rgba(4, 14, 24, .85) 45%);
+  }
+  .bar[hidden] { display: none; }
+  #dlBtn1, #dlBtn2 { display: none; }
+  .btn {
+    font: inherit; font-size: 17px; letter-spacing: .03em;
+    color: #fff; border: 0; cursor: pointer;
+    padding: 14px 22px; border-radius: 16px;
+    background: var(--you);
+    box-shadow: 0 5px 0 #a51d2c, 0 8px 20px rgba(0,0,0,.4);
+    transition: transform .08s, box-shadow .08s, opacity .2s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #a51d2c, 0 3px 10px rgba(0,0,0,.4); }
+  .btn.green { background: #22b851; box-shadow: 0 5px 0 #13792f, 0 8px 20px rgba(0,0,0,.4); }
+  .btn.ghost { background: rgba(255,255,255,.12); box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .btn.wide { flex: 1; max-width: 360px; }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .icon-btn {
+    position: absolute; top: max(14px, env(safe-area-inset-top)); right: 12px; z-index: 7;
+    width: 40px; height: 40px; border-radius: 12px; border: 0; cursor: pointer;
+    background: rgba(6, 22, 36, .6); color: #fff; font-size: 18px;
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(4,14,24,0) 0%, rgba(4,14,24,.7) 50%);
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    width: 100%; max-width: 420px;
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    animation: up .35s ease-out;
+  }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card h2 { margin: 0 0 6px; font-size: 22px; }
+  .card p { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; line-height: 1.45; font-family: system-ui, sans-serif; }
+  .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 14px; }
+  .level {
+    font: inherit; cursor: pointer; text-align: left;
+    padding: 10px 12px; border-radius: 14px;
+    color: #fff; background: rgba(255,255,255,.07);
+    border: 2px solid transparent;
+  }
+  .level span { display: block; font-size: 12px; color: var(--ink-soft); font-family: system-ui, sans-serif; margin-top: 2px; }
+  .level[aria-pressed="true"] { border-color: var(--pro); background: rgba(59,226,107,.14); }
+  .row { display: flex; gap: 10px; }
+  .row .btn { flex: 1; padding: 13px 10px; font-size: 16px; }
+  .safety {
+    margin-top: 12px; font-size: 12px !important; color: rgba(255,255,255,.6) !important;
+  }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+  .stat { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); }
+  .stat .k { font-size: 12px; color: var(--ink-soft); font-family: system-ui, sans-serif; }
+  .stat .v { font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat.you .v { color: var(--you); }
+  .stat.pro .v { color: var(--pro); }
+  .verdict { font-size: 18px; margin: 4px 0 2px; }
+
+  .countdown {
+    position: absolute; left: 0; right: 0; top: 40%; z-index: 8;
+    text-align: center; pointer-events: none;
+    font-size: 64px; color: #fff;
+    text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 30px rgba(255,255,255,.35);
+  }
+  .countdown small { display: block; font-size: 20px; color: var(--ink-soft); margin-top: 4px; }
+  .pop { animation: pop .5s ease-out; }
+  @keyframes pop { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .toast {
+    position: absolute; left: 50%; top: 150px; transform: translateX(-50%);
+    z-index: 9; padding: 8px 16px; border-radius: 14px;
+    background: rgba(255, 255, 255, .95); color: #0b2233;
+    font-size: 16px; white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    opacity: 0; transition: opacity .3s, transform .3s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(6px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rays, .sway, .fish, .bubble, .face svg { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- Background -->
+  <div class="bg" aria-hidden="true">
+    <div class="rays"></div>
+    <svg viewBox="0 0 480 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d4b47a"/><stop offset="1" stop-color="#8d6a3c"/>
+        </linearGradient>
+        <linearGradient id="rockG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4f6f86"/><stop offset="1" stop-color="#253c50"/>
+        </linearGradient>
+        <linearGradient id="wreckG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5b4a3d"/><stop offset="1" stop-color="#2d241e"/>
+        </linearGradient>
+      </defs>
+
+      <!-- distant silhouettes -->
+      <path d="M0 640 Q80 600 150 630 T300 610 T480 620 V900 H0Z" fill="#0c2c41" opacity=".7"/>
+
+      <!-- sunken boat (right) -->
+      <g opacity=".95">
+        <path d="M300 760 L340 560 Q360 540 400 548 L470 575 L470 780 Z" fill="url(#wreckG)" stroke="#1a140f" stroke-width="3"/>
+        <path d="M340 560 L335 470" stroke="#3b3028" stroke-width="7" stroke-linecap="round"/>
+        <path d="M335 470 L300 500 M335 490 L370 515" stroke="#3b3028" stroke-width="4"/>
+        <circle cx="375" cy="610" r="15" fill="#e8c86a" stroke="#1a140f" stroke-width="4"/>
+        <circle cx="420" cy="625" r="15" fill="#e8c86a" stroke="#1a140f" stroke-width="4"/>
+        <circle cx="455" cy="640" r="12" fill="#e8c86a" stroke="#1a140f" stroke-width="4"/>
+        <path d="M345 650 L465 690 M340 700 L465 735" stroke="#1a140f" stroke-width="2" opacity=".6"/>
+        <path d="M335 470 L360 482 L335 494Z" fill="#c94b5d" opacity=".9"/>
+      </g>
+
+      <!-- rocks left -->
+      <path d="M-10 800 Q10 700 70 690 Q120 700 130 760 L130 820 H-10Z" fill="url(#rockG)" stroke="#16283a" stroke-width="3"/>
+
+      <!-- seaweed -->
+      <g fill="none" stroke-linecap="round">
+        <path class="sway" d="M40 820 C20 760 60 720 35 660 C15 610 50 570 30 520" stroke="#2f8f57" stroke-width="10"/>
+        <path class="sway s2" d="M60 830 C80 780 45 740 70 690 C90 650 60 610 80 570" stroke="#3aa866" stroke-width="8"/>
+        <path class="sway s3" d="M450 830 C430 780 470 740 445 680 C425 630 460 590 440 540 C425 500 450 470 440 430" stroke="#2f8f57" stroke-width="10"/>
+        <path class="sway" d="M190 840 C180 810 200 790 188 760" stroke="#3aa866" stroke-width="7"/>
+      </g>
+
+      <!-- corals -->
+      <g stroke-linecap="round" fill="none">
+        <path class="sway s2" d="M110 830 V780 M110 800 L90 770 M110 790 L130 760 M90 770 L82 750 M130 760 L140 742" stroke="#e46a7d" stroke-width="9"/>
+        <path class="sway s3" d="M300 840 V800 M300 815 L285 790 M300 808 L318 782" stroke="#f2955b" stroke-width="8"/>
+        <path class="sway" d="M400 845 V805 M400 820 L382 795 M400 815 L420 788 M420 788 L428 770" stroke="#b26ad8" stroke-width="8"/>
+      </g>
+
+      <!-- sand -->
+      <path d="M0 820 Q90 790 170 815 T330 810 T480 805 V900 H0Z" fill="url(#sandG)" stroke="#6f532d" stroke-width="3"/>
+      <g fill="#a98552" opacity=".7">
+        <ellipse cx="80" cy="860" rx="14" ry="5"/><ellipse cx="250" cy="850" rx="10" ry="4"/>
+        <ellipse cx="360" cy="870" rx="16" ry="5"/><ellipse cx="190" cy="880" rx="8" ry="3"/>
+      </g>
+      <!-- shells & treasure chest -->
+      <g>
+        <path d="M150 842 q12 -20 24 0z" fill="#f0c7d6" stroke="#8e5a6c" stroke-width="2"/>
+        <path d="M420 850 q10 -16 20 0z" fill="#ffe3b8" stroke="#8e6a3c" stroke-width="2"/>
+        <g transform="translate(222 818)">
+          <rect x="0" y="10" width="44" height="26" rx="3" fill="#8a5a2b" stroke="#3a2410" stroke-width="3"/>
+          <path d="M0 12 Q22 -6 44 12" fill="#a46c33" stroke="#3a2410" stroke-width="3"/>
+          <rect x="18" y="14" width="8" height="10" rx="2" fill="#f2c94c" stroke="#3a2410" stroke-width="2"/>
+          <circle cx="36" cy="4" r="3" fill="#ffe680"/>
+        </g>
+      </g>
+
+      <!-- fish -->
+      <g class="fish">
+        <g transform="translate(0 300)">
+          <path d="M0 0 q20 -14 40 0 q-20 14 -40 0z" fill="#ffb347" stroke="#7a4a10" stroke-width="2"/>
+          <path d="M0 0 l-12 -9 v18z" fill="#ff8c3a" stroke="#7a4a10" stroke-width="2"/>
+          <circle cx="30" cy="-2" r="2.5" fill="#1a1a1a"/>
+        </g>
+      </g>
+      <g class="fish f2">
+        <g transform="translate(0 420) scale(.7)">
+          <path d="M0 0 q20 -14 40 0 q-20 14 -40 0z" fill="#7fd6ff" stroke="#1c5675" stroke-width="2"/>
+          <path d="M0 0 l-12 -9 v18z" fill="#4fb3e0" stroke="#1c5675" stroke-width="2"/>
+          <circle cx="30" cy="-2" r="2.5" fill="#1a1a1a"/>
+        </g>
+      </g>
+    </svg>
+    <div id="bubbles"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <h1 class="title">TESTE DEINE LUNGE</h1>
+    <div class="versus"><span class="p">TAUCH-PROFI</span><span class="v">VS</span><span class="y">DU</span></div>
+    <div class="timer" id="timer" aria-live="polite">&nbsp;</div>
+  </header>
+  <button class="icon-btn" id="muteBtn" aria-label="Ton an/aus" title="Ton an/aus">🔊</button>
+
+  <!-- Track -->
+  <div class="viewport" id="viewport">
+    <div class="world" id="world">
+      <div class="lane pro" id="lanePro">
+        <div class="line"></div><div class="line-fill"></div>
+      </div>
+      <div class="lane you" id="laneYou">
+        <div class="line"></div><div class="line-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="countdown" id="countdown" hidden></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Hold bar -->
+  <div class="bar" id="holdBar" hidden>
+    <button class="btn wide" id="stopBtn">Ausatmen – ich bin raus!</button>
+  </div>
+
+  <!-- Start -->
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <h2>Wie lange hältst du die Luft an?</h2>
+      <p>Atme mit dem Profi tief ein, halte die Luft an und tippe auf den Bildschirm (oder drück die Leertaste), sobald du ausatmen musst.</p>
+      <div class="levels" id="levels" role="group" aria-label="Gegner wählen">
+        <button class="level" data-t="30">🤿 Schnorchler<span>Profi hält 0:30</span></button>
+        <button class="level" data-t="60" aria-pressed="true">🐠 Sporttaucher<span>Profi hält 1:00</span></button>
+        <button class="level" data-t="120">🦈 Freitaucher<span>Profi hält 2:00</span></button>
+        <button class="level" data-t="240">🐋 Apnoe-Meister<span>Profi hält 4:00</span></button>
+      </div>
+      <div class="row">
+        <button class="btn green" id="startBtn">Los geht’s!</button>
+        <button class="btn ghost" id="dlBtn1" title="Diese Seite als HTML-Datei speichern">⬇ HTML</button>
+      </div>
+      <p class="safety">⚠️ Nur an Land, sitzend oder liegend – niemals im Wasser oder allein in der Badewanne. Bei Schwindel sofort normal weiteratmen.</p>
+      <p class="safety" id="bestLine" hidden></p>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="overlay" id="resultOverlay" hidden>
+    <div class="card">
+      <div class="verdict" id="verdict"></div>
+      <p id="verdictSub"></p>
+      <div class="stats">
+        <div class="stat you"><div class="k">Deine Zeit</div><div class="v" id="resYou">0:00</div></div>
+        <div class="stat pro"><div class="k">Tauch-Profi</div><div class="v" id="resPro">0:00</div></div>
+        <div class="stat"><div class="k">Persönlicher Rekord</div><div class="v" id="resBest">–</div></div>
+        <div class="stat"><div class="k">Unterschied</div><div class="v" id="resDiff">–</div></div>
+      </div>
+      <div class="row">
+        <button class="btn green" id="againBtn">Nochmal</button>
+        <button class="btn ghost" id="menuBtn">Gegner</button>
+        <button class="btn ghost" id="dlBtn2" title="Diese Seite als HTML-Datei speichern">⬇ HTML</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<template id="faceTpl">
+  <div class="face" data-state="o">
+    <div class="tag"></div>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="skin" cx="50" cy="50" r="46" stroke="#5a3a08" stroke-width="3"/>
+      <ellipse cx="36" cy="26" rx="14" ry="7" fill="#fff" opacity=".35"/>
+      <!-- eyes: open -->
+      <g data-s="o gasp">
+        <ellipse cx="34" cy="42" rx="6" ry="8" fill="#3b2306"/><ellipse cx="66" cy="42" rx="6" ry="8" fill="#3b2306"/>
+        <circle cx="36" cy="39" r="2" fill="#fff"/><circle cx="68" cy="39" r="2" fill="#fff"/>
+      </g>
+      <g data-s="o">
+        <path d="M24 28 q10 -8 20 -2 M56 26 q10 -6 20 2" stroke="#3b2306" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="70" rx="9" ry="12" fill="#3b2306"/><ellipse cx="50" cy="75" rx="5" ry="4" fill="#d9475a"/>
+      </g>
+      <!-- eyes: squeezed -->
+      <g data-s="puff strain">
+        <path d="M24 42 l12 5 l-12 5 M76 42 l-12 5 l12 5" stroke="#3b2306" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="22" cy="64" rx="10" ry="7" fill="#ff7a7a" opacity=".55"/><ellipse cx="78" cy="64" rx="10" ry="7" fill="#ff7a7a" opacity=".55"/>
+        <path d="M38 70 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" stroke="#3b2306" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <g data-s="strain">
+        <path d="M80 18 q6 10 0 14 q-6 -4 0 -14z" fill="#8fd8ff" stroke="#2a6f96" stroke-width="2"/>
+        <path d="M20 26 l14 6 M80 26 l-14 6" stroke="#3b2306" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <!-- gasp -->
+      <g data-s="gasp">
+        <path d="M24 30 q10 -6 20 -1 M56 29 q10 -5 20 1" stroke="#3b2306" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M32 64 q18 -6 36 0 q-2 22 -18 22 q-16 0 -18 -22z" fill="#3b2306"/>
+        <path d="M38 78 q12 -6 24 0 q-6 7 -12 7 q-6 0 -12 -7z" fill="#d9475a"/>
+        <path d="M86 60 q6 4 10 2 M84 70 q7 2 11 -1" stroke="#cfe9ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- win -->
+      <g data-s="win">
+        <path d="M26 44 q8 -10 16 0 M58 44 q8 -10 16 0" stroke="#3b2306" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M28 60 q22 26 44 0z" fill="#3b2306"/><path d="M38 70 q12 8 24 0 q-6 7 -12 7 q-6 0 -12 -7z" fill="#d9475a"/>
+        <ellipse cx="22" cy="60" rx="8" ry="5" fill="#ff7a7a" opacity=".5"/><ellipse cx="78" cy="60" rx="8" ry="5" fill="#ff7a7a" opacity=".5"/>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<script>
+(() => {
+  "use strict";
+  // Snapshot of the untouched page, used by the download buttons.
+  const PAGE_SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+  // ---------- Config ----------
+  const INHALE_SEC = 4;          // guided inhale before the hold starts
+  const INHALE_PX = 150;         // distance EINATMEN -> HALTEN
+  const PX_PER_SEC = 16;         // speed while holding
+  const MAX_SEC = 600;           // length of the track
+  const MARKS = [
+    [15, "15 s"], [30, "30 s", "Guter Start"], [45, "45 s"],
+    [60, "1 MINUTE!", "", true], [75, "DU SCHAFFST DAS!", "", true], [90, "1:30", "Stark"],
+    [105, "1:45"], [120, "2:00", "Taucher-Niveau", true], [150, "2:30"],
+    [180, "3:00", "Legende", true], [210, "3:30"], [240, "4:00", "Unglaublich", true],
+    [300, "5:00", "Weltklasse", true], [360, "6:00"], [420, "7:00", "Wal-Modus", true],
+  ];
+
+  // ---------- Elements ----------
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage"), world = $("world"), viewport = $("viewport");
+  const lanePro = $("lanePro"), laneYou = $("laneYou");
+  const timerEl = $("timer"), countdownEl = $("countdown"), toastEl = $("toast");
+  const startOv = $("startOverlay"), resultOv = $("resultOverlay"), holdBar = $("holdBar");
+
+  // ---------- Storage (best effort) ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+  };
+
+  // ---------- Helpers ----------
+  const fmt = (s) => {
+    s = Math.max(0, s);
+    const m = Math.floor(s / 60), r = s - m * 60;
+    return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1);
+  };
+  const fmtShort = (s) => {
+    const m = Math.floor(s / 60), r = Math.floor(s - m * 60);
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  };
+  const yForHold = (t) => INHALE_PX + t * PX_PER_SEC;
+  function skinFor(t) {
+    // yellow -> orange -> red -> purple as the hold goes on
+    const k = Math.min(1, t / 150);
+    const hue = 48 - 48 * Math.min(1, k * 1.4) + (k > .72 ? -40 * (k - .72) / .28 : 0);
+    const sat = 95, light = 62 - 8 * k;
+    return `hsl(${(hue + 360) % 360} ${sat}% ${light}%)`;
+  }
+
+  // ---------- Build track ----------
+  const trackLen = yForHold(MAX_SEC) + 400;
+  function buildLane(lane, withLabels, name) {
+    lane.querySelector(".line").style.height = trackLen + "px";
+    const n = document.createElement("div");
+    n.className = "lane-name"; n.textContent = name; lane.appendChild(n);
+    const dots = [];
+    const addDot = (y, text, sub, big) => {
+      const d = document.createElement("div");
+      d.className = "dot"; d.style.top = y + "px"; lane.appendChild(d);
+      dots.push({ y, el: d });
+      if (withLabels) {
+        const l = document.createElement("div");
+        l.className = "label" + (big ? " big" : "");
+        l.style.top = y + "px";
+        l.textContent = text;
+        if (sub) { const s = document.createElement("small"); s.textContent = sub; l.appendChild(s); }
+        lane.appendChild(l);
+      }
+    };
+    addDot(0, "EINATMEN", "", true);
+    addDot(INHALE_PX, "HALTEN", "", true);
+    MARKS.forEach(([t, text, sub, big]) => addDot(yForHold(t), text, sub, big));
+    const face = document.getElementById("faceTpl").content.firstElementChild.cloneNode(true);
+    lane.appendChild(face);
+    return { lane, dots, face, fill: lane.querySelector(".line-fill"), tag: face.querySelector(".tag") };
+  }
+  const P = buildLane(lanePro, true, "PROFI");
+  const Y = buildLane(laneYou, false, "DU");
+
+  function placeRunner(r, y, t, state) {
+    r.face.style.top = y + "px";
+    r.fill.style.height = y + "px";
+    r.dots.forEach((d) => d.el.classList.toggle("lit", d.y <= y + 1));
+    if (state && r.face.dataset.state !== state) r.face.dataset.state = state;
+    r.face.style.setProperty("--skin", skinFor(t));
+  }
+  function setTag(r, text) {
+    r.tag.textContent = text || "";
+    r.tag.classList.toggle("show", !!text);
+  }
+
+  // ---------- Camera ----------
+  let camY = 0;
+  function updateCamera(targetY, instant) {
+    const h = viewport.clientHeight;
+    const want = Math.max(0, targetY - h * 0.38);
+    camY = instant ? want : camY + (want - camY) * 0.12;
+    world.style.transform = `translateY(${-camY}px)`;
+  }
+
+  // ---------- Bubbles ----------
+  const bubbleBox = $("bubbles");
+  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function spawnBubble(xPct, size, dur, bottom) {
+    if (reduceMotion) return;
+    const b = document.createElement("div");
+    b.className = "bubble";
+    b.style.left = xPct + "%";
+    b.style.width = b.style.height = size + "px";
+    b.style.animationDuration = dur + "s";
+    if (bottom != null) b.style.bottom = bottom + "px";
+    b.addEventListener("animationend", () => b.remove());
+    bubbleBox.appendChild(b);
+  }
+  setInterval(() => spawnBubble(Math.random() * 100, 6 + Math.random() * 22, 7 + Math.random() * 8), 700);
+  for (let i = 0; i < 10; i++) setTimeout(() => spawnBubble(Math.random() * 100, 6 + Math.random() * 20, 8 + Math.random() * 6), i * 250);
+
+  function faceBubbles(r, count) {
+    const rect = r.face.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const x = ((rect.left + rect.width / 2 - s.left) / s.width) * 100;
+    const bottom = s.bottom - rect.top;
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => spawnBubble(x + (Math.random() * 6 - 3), 5 + Math.random() * 14, 2.5 + Math.random() * 2, bottom), i * 60);
+    }
+  }
+
+  // ---------- Sound ----------
+  let audio = null, muted = store.get("lh_muted") === "1";
+  const muteBtn = $("muteBtn");
+  const syncMute = () => { muteBtn.textContent = muted ? "🔇" : "🔊"; };
+  syncMute();
+  muteBtn.addEventListener("click", (e) => {
+    e.stopPropagation(); muted = !muted; store.set("lh_muted", muted ? "1" : "0"); syncMute();
+  });
+  function tone(freq, dur, type = "sine", vol = 0.15, slideTo) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime;
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const sfx = {
+    blip: () => tone(660, .12, "sine", .12),
+    go: () => { tone(520, .15, "triangle", .18); setTimeout(() => tone(780, .25, "triangle", .18), 140); },
+    mark: () => tone(900, .18, "sine", .1, 1200),
+    pop: () => tone(300, .35, "sine", .2, 90),
+    win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .22, "triangle", .16), i * 110)),
+  };
+
+  // ---------- Toast ----------
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  // ---------- Game state ----------
+  let proTarget = Number(store.get("lh_level")) || 60;
+  let phase = "menu";              // menu | inhale | hold | done
+  let t0 = 0, raf = 0;
+  let youStop = null, proDone = false, beatAnnounced = false, nextMark = 0;
+
+  const levelBtns = [...document.querySelectorAll(".level")];
+  function syncLevels() {
+    levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.t) === proTarget)));
+  }
+  levelBtns.forEach((b) => b.addEventListener("click", () => {
+    proTarget = Number(b.dataset.t); store.set("lh_level", proTarget); syncLevels(); sfx.blip();
+  }));
+  syncLevels();
+
+  function showBest() {
+    const best = Number(store.get("lh_best"));
+    const line = $("bestLine");
+    if (best > 0) { line.hidden = false; line.textContent = "🏆 Dein Rekord: " + fmtShort(best); }
+  }
+  showBest();
+
+  function reset() {
+    cancelAnimationFrame(raf);
+    youStop = null; proDone = false; beatAnnounced = false; nextMark = 0;
+    [P, Y].forEach((r) => { placeRunner(r, 0, 0, "o"); setTag(r, ""); });
+    updateCamera(0, true);
+    timerEl.innerHTML = "&nbsp;";
+  }
+
+  function start() {
+    reset();
+    startOv.hidden = true; resultOv.hidden = true;
+    phase = "inhale";
+    t0 = performance.now();
+    let lastCount = -1;
+    countdownEl.hidden = false;
+    const step = (now) => {
+      const e = (now - t0) / 1000;
+      if (phase !== "inhale") return;
+      const k = Math.min(1, e / INHALE_SEC);
+      const ease = 1 - Math.pow(1 - k, 2);
+      const y = INHALE_PX * ease;
+      [P, Y].forEach((r) => placeRunner(r, y, 0, "o"));
+      updateCamera(y);
+      const left = Math.ceil(INHALE_SEC - e);
+      if (left !== lastCount && left > 0) {
+        lastCount = left;
+        countdownEl.innerHTML = `<span class="pop">${left}</span><small>Tief einatmen …</small>`;
+        sfx.blip();
+      }
+      timerEl.innerHTML = "Einatmen …";
+      if (k >= 1) return beginHold();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function beginHold() {
+    phase = "hold";
+    t0 = performance.now();
+    countdownEl.innerHTML = `<span class="pop">HALTEN!</span><small>Tippe, wenn du ausatmen musst</small>`;
+    setTimeout(() => { if (phase === "hold") countdownEl.hidden = true; }, 1600);
+    holdBar.hidden = false;
+    sfx.go();
+    let lastBubble = 0;
+    const step = (now) => {
+      const t = (now - t0) / 1000;
+      // Pro
+      const proT = Math.min(t, proTarget);
+      if (!proDone) {
+        placeRunner(P, yForHold(proT), proT, proT > proTarget * 0.75 ? "strain" : "puff");
+        if (t >= proTarget) {
+          proDone = true;
+          placeRunner(P, yForHold(proTarget), proTarget, "gasp");
+          setTag(P, "raus bei " + fmtShort(proTarget));
+          faceBubbles(P, 14); sfx.pop();
+          if (youStop === null) { beatAnnounced = true; toast("Du hast den Profi geschlagen! 🔥"); sfx.win(); setTimeout(() => P.face.dataset.state = "win", 900); }
+        }
+      }
+      // You
+      if (youStop === null) {
+        placeRunner(Y, yForHold(t), t, t > 90 ? "strain" : "puff");
+        timerEl.innerHTML = `<b>${fmt(t)}</b>`;
+        while (nextMark < MARKS.length && t >= MARKS[nextMark][0]) {
+          if (MARKS[nextMark][3]) toast(MARKS[nextMark][1] + (MARKS[nextMark][2] ? " · " + MARKS[nextMark][2] : ""));
+          sfx.mark(); nextMark++;
+        }
+        if (now - lastBubble > 1400) { lastBubble = now; faceBubbles(Y, 1); if (!proDone) faceBubbles(P, 1); }
+        updateCamera(yForHold(t));
+      } else {
+        updateCamera(yForHold(youStop));
+      }
+      if (youStop !== null && proDone) return;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function stopYou() {
+    if (phase !== "hold" || youStop !== null) return;
+    const t = (performance.now() - t0) / 1000;
+    youStop = t;
+    phase = "done";
+    holdBar.hidden = true;
+    countdownEl.hidden = true;
+    placeRunner(Y, yForHold(t), t, "gasp");
+    setTag(Y, fmtShort(t));
+    faceBubbles(Y, 18); sfx.pop();
+    timerEl.innerHTML = `<b>${fmt(t)}</b>`;
+    const won = t >= proTarget;
+    if (won) setTimeout(() => { Y.face.dataset.state = "win"; }, 900);
+    setTimeout(() => showResult(t, won), 1100);
+  }
+
+  function showResult(t, won) {
+    const prev = Number(store.get("lh_best")) || 0;
+    const isBest = t > prev;
+    if (isBest) store.set("lh_best", String(t));
+    const diff = t - proTarget;
+    $("resYou").textContent = fmtShort(t);
+    $("resPro").textContent = fmtShort(proTarget);
+    $("resBest").textContent = fmtShort(Math.max(prev, t));
+    $("resDiff").textContent = (diff >= 0 ? "+" : "−") + fmtShort(Math.abs(diff));
+    let v, sub;
+    if (won) { v = "🏆 Sieg gegen den Profi!"; sub = "Starke Lunge! Probier doch mal einen härteren Gegner."; sfx.win(); }
+    else if (t >= proTarget * 0.75) { v = "😮 Ganz knapp!"; sub = "Nur noch " + Math.ceil(-diff) + " Sekunden bis zum Profi."; }
+    else if (t >= 30) { v = "💪 Solide Leistung"; sub = "Ruhig einatmen, Schultern locker lassen – dann geht mehr."; }
+    else { v = "🫧 Aufwärmrunde"; sub = "Tipp: Vorher 1–2 Minuten ruhig und langsam atmen."; }
+    if (isBest && prev > 0) sub = "Neuer persönlicher Rekord! " + sub;
+    $("verdict").textContent = v;
+    $("verdictSub").textContent = sub;
+    resultOv.hidden = false;
+    showBest();
+  }
+
+  function toMenu() {
+    cancelAnimationFrame(raf);
+    phase = "menu";
+    holdBar.hidden = true; countdownEl.hidden = true; resultOv.hidden = true;
+    reset();
+    startOv.hidden = false;
+  }
+
+  // ---------- Download ----------
+  function download() {
+    const blob = new Blob([PAGE_SOURCE], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "luft-anhalten-challenge.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ---------- Input ----------
+  $("startBtn").addEventListener("click", (e) => { e.stopPropagation(); start(); });
+  $("againBtn").addEventListener("click", (e) => { e.stopPropagation(); start(); });
+  $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); toMenu(); });
+  $("dlBtn1").addEventListener("click", (e) => { e.stopPropagation(); download(); });
+  $("dlBtn2").addEventListener("click", (e) => { e.stopPropagation(); download(); });
+  $("stopBtn").addEventListener("click", (e) => { e.stopPropagation(); stopYou(); });
+  viewport.addEventListener("pointerdown", () => { if (phase === "hold") stopYou(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" && e.code !== "Enter") return;
+    if (phase === "hold") { e.preventDefault(); stopYou(); }
+    else if ((phase === "menu" || phase === "done") && document.activeElement === document.body) { e.preventDefault(); start(); }
+  });
+  window.addEventListener("resize", () => updateCamera(phase === "hold" && youStop === null ? yForHold((performance.now() - t0) / 1000) : (youStop != null ? yForHold(youStop) : 0), true));
+
+  reset();
+})();
+</script>
+</body>
+</html>
