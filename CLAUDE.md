@@ -6,7 +6,7 @@ Diese Regeln gelten für jede Arbeit in diesem Repository, vor allem am Tastschr
 
 <!-- Hier eigene Regeln ergänzen, eine pro Zeile. Sie haben Vorrang vor allen anderen Regeln in dieser Datei. -->
 
-- **Proben und Leistungsnachweise (Standard):** Jede Probe bzw. jeder Leistungsnachweis orientiert sich am Leistungsnachweis „Serienbrief“ (Aufbau, Gestaltung, Aufgabenformat) und übernimmt von dort den **Kopf mit der Tabelle für Note und Punkte**. Dieser Kopf ist für alle Proben verbindlich.
+- **Proben und Leistungsnachweise (Standard):** Jede Probe bzw. jeder Leistungsnachweis orientiert sich am Leistungsnachweis „Serienbrief“ (Aufbau, Gestaltung, Aufgabenformat) und übernimmt von dort den **Kopf mit der Tabelle für Note und Punkte**. Dieser Kopf ist für alle Proben verbindlich. Beschreibung und Notenschlüssel: `unterrichtsmaterial/proben/KOPF-STANDARD.md`.
 
 ## Allgemein
 
