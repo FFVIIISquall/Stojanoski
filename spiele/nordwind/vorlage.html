@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einheit Nordwind – Drohnenalarm</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b0d10;color:#e8e6df;font-family:Consolas,"Courier New",monospace}
+  #wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:12px}
+  .screen{width:min(960px,100%);background:#1e1c17;border:2px solid #3a3528;border-radius:14px;padding:22px}
+  .hidden{display:none!important}
+  h1{margin:0 0 4px;font-size:34px;letter-spacing:2px;color:#d9a441;text-transform:uppercase}
+  h2{margin:0 0 12px;color:#d9a441}
+  .sub{color:#9aa4ad;margin:0 0 18px}
+  .pix{image-rendering:pixelated;image-rendering:crisp-edges}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:#d9a441;color:#1e1c17;font-weight:700}
+  button.sec{background:#3a3528;color:#e8e6df}
+  button:disabled{opacity:.4;cursor:default}
+  #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:16px}
+  .slot{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:4px;cursor:pointer;text-align:center;font-size:12px;color:#9aa4ad}
+  .slot img{width:100%;aspect-ratio:1;display:block;background:radial-gradient(#3a3528,#141310)}
+  .slot.active{border-color:#d9a441;color:#d9a441}
+  .slot:hover{border-color:#6b7680}
+  #detail{display:grid;grid-template-columns:200px 1fr 170px;gap:18px;align-items:center}
+  #detail .portrait{width:200px;height:200px;background:radial-gradient(#33302a,#141310);border-radius:12px}
+  #detail .full{height:250px;justify-self:center}
+  .stat{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+  .bar{height:8px;background:#3a3528;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#d9a441}
+  .ability{margin-top:10px;font-size:14px;color:#c9d1d8}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  #game{position:relative;width:min(960px,100%)}
+  canvas{width:100%;display:block;border-radius:12px;border:2px solid #3a3528;background:#000}
+  .help{color:#9aa4ad;font-size:13px;margin-top:8px;text-align:center}
+  .story{line-height:1.5;color:#c9d1d8}
+  kbd{background:#3a3528;border-radius:4px;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<!-- Titel -->
+<div class="screen" id="sTitle">
+  <h1>Einheit Nordwind</h1>
+  <p class="sub">Drohnenalarm – ein Pixel-Actionspiel</p>
+  <p class="story">Im Grenzland hat eine verlassene Fabrik plötzlich wieder angefangen zu arbeiten. Niemand steuert sie, doch jede Nacht schwärmen neue Drohnen und Laufroboter aus. Die Einheit Nordwind soll den Funkturm sichern, den Staudamm schützen und am Ende die Fabrik abschalten.</p>
+  <p class="story"><b>So spielst du:</b> Lauf nach rechts durch drei Gebiete, schalte alle Gegner aus und besiege am Ende jedes Gebiets den Boss. Du hast 3 Leben.</p>
+  <p class="story"><b>Steuerung:</b> <kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen (<kbd>S</kbd> + <kbd>Leertaste</kbd>: von der Plattform fallen) · <b>Maus</b> zielen und klicken zum Schießen · oder <kbd>J</kbd> schießen und mit <kbd>W</kbd>/<kbd>S</kbd> schräg oder nach oben zielen · <kbd>Q</kbd> Spezialfähigkeit · <kbd>P</kbd> Pause</p>
+  <div class="row"><button id="btnToSelect">Zur Charakterauswahl</button></div>
+</div>
+
+<!-- Charakterauswahl -->
+<div class="screen hidden" id="sSelect">
+  <h2>Wähle deine Figur</h2>
+  <div id="grid"></div>
+  <div id="detail">
+    <img class="portrait pix" id="dPortrait" alt="">
+    <div>
+      <h2 id="dName" style="margin-bottom:2px"></h2>
+      <div class="sub" id="dRole" style="margin-bottom:10px"></div>
+      <div id="dStats"></div>
+      <div class="ability" id="dAbility"></div>
+    </div>
+    <img class="full pix" id="dFull" alt="">
+  </div>
+  <div class="row">
+    <button class="sec" id="btnBack">Zurück</button>
+    <button id="btnStart" disabled>Einsatz starten</button>
+  </div>
+</div>
+
+<!-- Spiel -->
+<div id="game" class="hidden">
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl</div>
+</div>
+
+</div>
+<script>
+/* Grafiken: aus der Vorlage der Lehrkraft ausgeschnitten (assets/characters/taskforce141) */
+const ASSETS = /*ASSETS*/{};
+
+/* ---------- Figuren (eigene Rufnamen, Grafik-ID = Dateiname) ---------- */
+const CHARACTERS = [
+  {id:'ghost',       name:'Rabe',     role:'Späher',        hp:100, speed:4.2, jump:12.5, rate:9,  dmg:12, ability:'Schatten',   abilityText:'Schatten: 3 Sekunden unverwundbar.', cd:600},
+  {id:'price',       name:'Eiche',    role:'Truppführer',   hp:130, speed:3.6, jump:11.5, rate:11, dmg:15, ability:'Sprengsatz', abilityText:'Sprengsatz: großer Treffer um dich herum.', cd:540},
+  {id:'soap',        name:'Funke',    role:'Sprengmeister', hp:110, speed:4.0, jump:12.0, rate:8,  dmg:12, ability:'Dauerfeuer', abilityText:'Dauerfeuer: 4 Sekunden doppelt so schnell schießen.', cd:600},
+  {id:'gaz',         name:'Kompass',  role:'Funker',        hp:110, speed:4.0, jump:12.0, rate:9,  dmg:13, ability:'Störsender', abilityText:'Störsender: alle Gegner 4 Sekunden verlangsamt.', cd:600},
+  {id:'alejandro',   name:'Kondor',   role:'Sturmführer',   hp:120, speed:3.8, jump:11.8, rate:12, dmg:11, ability:'Fächerschuss', abilityText:'Fächerschuss: 7 Kugeln auf einmal.', cd:300},
+  {id:'alex_keller', name:'Bison',    role:'Verteidiger',   hp:150, speed:3.4, jump:11.0, rate:12, dmg:14, ability:'Feldflasche', abilityText:'Feldflasche: heilt 40 Lebenspunkte.', cd:720},
+  {id:'farah',       name:'Falkin',   role:'Kommandantin',  hp:110, speed:4.1, jump:12.3, rate:9,  dmg:13, ability:'Luftschlag', abilityText:'Luftschlag: trifft alle Gegner auf dem Bildschirm.', cd:840},
+];
+
+
+/* ---------- Bilder laden ---------- */
+const IMG = {};
+function img(src){const i=new Image(); i.src=src; return i;}
+for (const c of CHARACTERS){
+  const a = ASSETS[c.id] || {};
+  IMG[c.id] = {full: img(a.full||''), portrait: img(a.portrait||''), icon: img(a.icon||'')};
+}
+
+/* ---------- Charakterauswahl ---------- */
+let selectedId = null;
+const $ = id => document.getElementById(id);
+function show(id){ for(const s of ['sTitle','sSelect','game']) $(s).classList.toggle('hidden', s!==id); }
+
+function buildGrid(){
+  const g = $('grid'); g.innerHTML='';
+  for (const c of CHARACTERS){
+    const d = document.createElement('div');
+    d.className='slot'; d.dataset.id=c.id; d.title=c.name;
+    d.innerHTML = `<img class="pix" src="${IMG[c.id].icon.src}" alt="${c.name}"><div>${c.name}</div>`;
+    d.addEventListener('click', ()=>selectCharacter(c.id));
+    g.appendChild(d);
+  }
+}
+/* Eigene Auswahlfunktion je Figur */
+const select = {};
+for (const c of CHARACTERS) select[c.id] = () => selectCharacter(c.id);
+
+function selectCharacter(id){
+  const c = CHARACTERS.find(x=>x.id===id); if(!c) return;
+  selectedId = id;
+  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('active', s.dataset.id===id));
+  $('dPortrait').src = IMG[id].portrait.src; $('dPortrait').alt=c.name;
+  $('dFull').src = IMG[id].full.src; $('dFull').alt=c.name;
+  $('dName').textContent = c.name; $('dRole').textContent = c.role;
+  const st = [['Lebenspunkte',c.hp/150],['Tempo',c.speed/4.2],['Sprungkraft',c.jump/12.5],['Feuerrate',8/c.rate],['Schaden',c.dmg/15]];
+  $('dStats').innerHTML = st.map(([n,v])=>`<div class="stat"><span>${n}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div></div>`).join('');
+  $('dAbility').innerHTML = '<b>Spezial (Q):</b> '+c.abilityText;
+  $('btnStart').disabled = false;
+}
+$('btnToSelect').onclick = ()=>{ show('sSelect'); };
+$('btnBack').onclick = ()=>show('sTitle');
+$('btnStart').onclick = ()=>{ if(selectedId) startGame(selectedId); };
+buildGrid();
+
+/* ---------- Spiel: seitlich scrollender Run-and-Gun ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const W = 960, H = 540, FLOOR = 470;
+const SPR_H = 156, SPR_W = 348*SPR_H/521;      // Figuren 1:1 aus der Vorlage, nur proportional verkleinert
+const PW = SPR_W*0.5, PH = SPR_H*0.92;          // Trefferbox
+let G = null, keys = {}, mouse = {x:W, y:FLOOR-80, down:false, used:false}, raf = null;
+
+/* Level: Plattformen [x, y, breite], Gegner [art, x, y?], Boss am Ende */
+const LEVELS = [
+  { name:'Einsatz 1: Funkturm', text:'Kämpf dich bis zum Funkturm durch und schalte den Wachroboter ab.',
+    sky:['#14171a','#3e4038'], hill:'#1d1f1a', ground:'#3a3326', len:5200,
+    plats:[[600,370,160],[900,300,140],[1500,360,200],[2100,330,160],[2400,260,140],[3100,350,220],[3700,300,160],[4100,360,180]],
+    foes:[['walker',700],['walker',950],['drone',1150,200],['turret',1500,360],['walker',1700],['drone',1900,170],['walker',2150],['turret',2400,260],
+          ['walker',2600],['drone',2800,220],['walker',3000],['turret',3200,350],['drone',3400,150],['walker',3600],['walker',3800],['drone',4000,190],['turret',4150,360],['walker',4400]],
+    boss:{kind:'tower', hp:700} },
+  { name:'Einsatz 2: Staudamm', text:'Überquere den Staudamm. Von oben greifen Drohnenschwärme an.',
+    sky:['#1a1512','#5a4632'], hill:'#231c16', ground:'#3b3830', len:5800,
+    plats:[[500,350,180],[800,280,160],[1300,330,240],[1800,250,160],[2100,350,200],[2700,300,180],[3000,230,140],[3500,340,220],[4100,280,180],[4600,350,200],[5000,280,160]],
+    foes:[['drone',600,180],['drone',700,230],['walker',900],['turret',1300,330],['walker',1450],['drone',1600,150],['drone',1700,210],['walker',1900],['turret',1800,250],
+          ['walker',2200],['drone',2500,180],['walker',2700],['turret',3000,230],['drone',3200,140],['walker',3300],['walker',3550],['drone',3800,200],['turret',4100,280],
+          ['walker',4300],['drone',4500,160],['drone',4600,240],['walker',4800],['turret',5000,280]],
+    boss:{kind:'crab', hp:1000} },
+  { name:'Einsatz 3: Die Fabrik', text:'Dringe in die Fabrik ein und zerstöre den Kern.',
+    sky:['#0e0b0a','#4a2a1c'], hill:'#1a1310', ground:'#2e241c', len:6400,
+    plats:[[450,360,200],[750,290,160],[1100,360,180],[1400,270,160],[1900,330,220],[2300,250,160],[2700,350,200],[3100,280,180],[3600,340,240],[4000,260,160],[4500,330,200],[4900,250,180],[5400,340,200]],
+    foes:[['walker',600],['turret',750,290],['drone',900,180],['walker',1150],['walker',1250],['turret',1400,270],['drone',1600,150],['drone',1700,220],['walker',1950],['turret',2300,250],
+          ['walker',2500],['drone',2650,170],['walker',2800],['turret',3100,280],['walker',3300],['drone',3450,150],['walker',3700],['turret',4000,260],['drone',4200,200],['walker',4400],
+          ['walker',4600],['turret',4900,250],['drone',5100,160],['walker',5300],['turret',5400,340],['walker',5600]],
+    boss:{kind:'core', hp:1400} },
+];
+
+function startGame(id){
+  const c = CHARACTERS.find(x=>x.id===id);
+  G = {c, level:0, score:0, lives:3, fx:[], paused:false};
+  loadLevel(0);
+  show('game'); if(!raf) loop();
+}
+function loadLevel(n){
+  const L = LEVELS[n];
+  G.level=n; G.state='intro'; G.t=0; G.cam=0; G.slow=0;
+  G.p = newPlayer();
+  G.bullets=[]; G.eBullets=[]; G.fx=[];
+  G.plats = L.plats.map(([x,y,w])=>({x,y,w}));
+  G.enemies = L.foes.map(f=>makeFoe(f[0], f[1], f[2]));
+  G.boss = null; G.arena = false;
+}
+function newPlayer(){ return {x:Math.max(60,(G&&G.cam)||0)+60, y:FLOOR, vx:0, vy:0, hp:G.c.hp, onGround:true, face:1, fireCd:0, abCd:0, invul:120, rapid:0, hurt:0}; }
+function makeFoe(kind, x, y){
+  const lv = G.level;
+  if(kind==='walker') return {kind, x, y:FLOOR, w:40, h:56, vx:-(1.1+lv*0.3), hp:30+lv*10, max:30+lv*10, fire:90+Math.random()*90, points:100, awake:false};
+  if(kind==='drone')  return {kind, x, y, baseY:y, ph:Math.random()*6, w:48, h:24, hp:22+lv*8, max:22+lv*8, fire:80+Math.random()*80, points:120, awake:false};
+  if(kind==='turret') return {kind, x, y, w:40, h:30, hp:50+lv*15, max:50+lv*15, fire:70+Math.random()*60, points:200, awake:false};
+}
+function makeBoss(){
+  const L=LEVELS[G.level], bx=L.len-260;
+  const b={boss:true, kind:L.boss.kind, x:bx, y:0, hp:L.boss.hp, max:L.boss.hp, fire:60, t:0, points:3000, flash:0};
+  if(b.kind==='tower'){ b.y=FLOOR-150; b.w=120; b.h=300; }
+  if(b.kind==='crab'){ b.y=FLOOR-60; b.w=200; b.h=120; b.vx=-1.4; }
+  if(b.kind==='core'){ b.y=220; b.w=150; b.h=150; }
+  return b;
+}
+
+/* ---------- Eingabe ---------- */
+addEventListener('keydown', e=>{
+  keys[e.code]=true;
+  if(!G || $('game').classList.contains('hidden')) return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if(e.code==='KeyP' && G.state==='play') G.paused=!G.paused;
+  if(e.code==='KeyQ' || e.code==='KeyK') useAbility();
+  if(e.code==='Escape'){ G=null; show('sSelect'); return; }
+  if(e.code==='Enter' && (G.state==='over'||G.state==='win')) startGame(G.c.id);
+});
+addEventListener('keyup', e=>{ keys[e.code]=false; });
+function toCanvas(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
+cv.addEventListener('mousemove', e=>{ Object.assign(mouse,toCanvas(e)); mouse.used=true; });
+cv.addEventListener('mousedown', e=>{ Object.assign(mouse,toCanvas(e)); mouse.down=true; mouse.used=true;
+  if(G && (G.state==='over'||G.state==='win')) startGame(G.c.id); });
+addEventListener('mouseup', ()=>mouse.down=false);
+
+/* ---------- Spielerwaffe ---------- */
+function muzzle(){ const p=G.p; return {x:p.x + p.face*SPR_W*0.42, y:p.y-SPR_H*0.48}; }
+function aimAngle(){
+  const p=G.p, up=keys.KeyW||keys.ArrowUp, down=keys.KeyS||keys.ArrowDown, side=keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight;
+  if(keys.KeyJ || !mouse.used){                    // 8-Richtungen mit der Tastatur
+    if(up && side) return p.face>0?-Math.PI/4:-3*Math.PI/4;
+    if(up) return -Math.PI/2;
+    if(down && !p.onGround) return Math.PI/2;
+    if(down && side) return p.face>0?Math.PI/4:3*Math.PI/4;
+    return p.face>0?0:Math.PI;
+  }
+  const m=muzzle(); return Math.atan2(mouse.y-m.y, mouse.x+G.cam-m.x);
+}
+function shoot(a, spread=0){
+  const m=muzzle(); a+=spread;
+  G.bullets.push({x:m.x,y:m.y,vx:Math.cos(a)*15,vy:Math.sin(a)*15,dmg:G.c.dmg,life:70});
+}
+function useAbility(){
+  if(!G || G.state!=='play' || G.paused || G.p.abCd>0) return;
+  const c=G.c, p=G.p; p.abCd=c.cd;
+  const onScreen = e => e.x>G.cam-40 && e.x<G.cam+W+40;
+  const targets = ()=>[...G.enemies.filter(onScreen), ...(G.boss?[G.boss]:[])];
+  switch(c.id){
+    case 'ghost': p.invul=180; break;
+    case 'price': for(const e of targets()) if(Math.hypot(e.x-p.x,e.y-(p.y-70))<280) hit(e,70); boom(p.x,p.y-60,'#d9a441',70); break;
+    case 'soap': p.rapid=240; break;
+    case 'gaz': G.slow=240; break;
+    case 'alejandro': { const a=aimAngle(); for(let i=-3;i<=3;i++) shoot(a,i*0.1); break; }
+    case 'alex_keller': p.hp=Math.min(c.hp,p.hp+40); G.fx.push({type:'text',x:p.x,y:p.y-SPR_H-10,t:60,txt:'+40'}); break;
+    case 'farah': for(const e of targets()){ hit(e,50); boom(e.x,e.y,'#ff8a3d',25);} break;
+  }
+}
+function boom(x,y,col,n){ for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*5+1; G.fx.push({type:'p',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:30+Math.random()*20,col});} }
+function hit(e,d){
+  if(e.dead) return; e.hp-=d; e.flash=6;
+  if(e.hp<=0){ e.dead=true; G.score+=e.points; boom(e.x,e.y,e.boss?'#ff5a3d':'#9fd3ff',e.boss?120:22);
+    if(e.boss){ G.state='levelDone'; G.t=0; } }
+}
+function rectHit(x1,y1,w1,h1,x2,y2,w2,h2){ return x1<x2+w2 && x2<x1+w1 && y1<y2+h2 && y2<y1+h1; }
+function damage(d){
+  const p=G.p; if(p.invul>0) return;
+  p.hp-=d; p.hurt=12; p.invul=30;
+  if(p.hp<=0){ p.hp=0; G.lives--; boom(p.x,p.y-60,'#ff5a3d',40);
+    if(G.lives<=0){ G.state='over'; G.t=0; }
+    else { const keep=G.cam; G.p=newPlayer(); G.p.x=keep+80; G.p.y=FLOOR-200; G.p.onGround=false; } }
+}
+
+/* ---------- Physik ---------- */
+function landOn(o, prevY, h){          // landet o auf Boden oder Plattform?
+  if(o.y>=FLOOR){ o.y=FLOOR; o.vy=0; return true; }
+  if(o.vy>=0 && !o.dropping) for(const pl of G.plats){
+    if(o.x>pl.x-10 && o.x<pl.x+pl.w+10 && prevY<=pl.y && o.y>=pl.y){ o.y=pl.y; o.vy=0; return true; }
+  }
+  return false;
+}
+
+function update(){
+  G.t++;
+  if(G.state==='intro'){ if(G.t>130){ G.state='play'; G.t=0; } return; }
+  if(G.state==='levelDone'){ updateFx(); if(G.t>170){ if(G.level<LEVELS.length-1){ G.score+=500; loadLevel(G.level+1);} else G.state='win'; } return; }
+  if(G.state!=='play' || G.paused) return;
+  const p=G.p, c=G.c, L=LEVELS[G.level];
+
+  // Spieler laufen / springen
+  let dx=0; if(keys.KeyA||keys.ArrowLeft) dx-=1; if(keys.KeyD||keys.ArrowRight) dx+=1;
+  if(dx) p.face=dx;
+  else if(mouse.used && !keys.KeyJ) p.face = (mouse.x+G.cam >= p.x) ? 1 : -1;
+  p.x += dx*c.speed;
+  const minX = G.cam+20, maxX = G.arena ? L.len-40 : Math.min(L.len-40, G.cam+W-40);
+  p.x = Math.max(minX, Math.min(maxX, p.x));
+  if(keys.Space && !(keys.KeyS||keys.ArrowDown) && p.onGround){ p.vy=-c.jump; p.onGround=false; }
+  p.dropping = (keys.KeyS||keys.ArrowDown) && keys.Space && p.y<FLOOR; if(p.dropping && p.onGround){ p.y+=2; p.onGround=false; }
+  const prevY=p.y; p.vy=Math.min(p.vy+0.55,14); p.y+=p.vy;
+  p.onGround = landOn(p, prevY);
+
+  // Kamera folgt nach rechts (nie zurück), am Ende fester Boss-Bereich
+  const target = Math.min(L.len-W, p.x - W*0.38);
+  if(target>G.cam) G.cam = target;
+  if(!G.arena && G.cam >= L.len-W-1){ G.arena=true; G.boss=makeBoss(); }
+
+  // Timer
+  for(const k of ['fireCd','abCd','invul','rapid','hurt']) if(p[k]>0) p[k]--;
+  if(G.slow>0) G.slow--;
+
+  // Schießen
+  if((mouse.down||keys.KeyJ) && p.fireCd<=0){ shoot(aimAngle()); p.fireCd = p.rapid>0 ? Math.ceil(c.rate/2) : c.rate; }
+
+  // Gegner
+  const sl = G.slow>0?0.4:1;
+  for(const e of G.enemies){
+    if(e.dead) continue;
+    if(!e.awake){ if(e.x < G.cam+W+60) e.awake=true; else continue; }
+    if(e.flash>0) e.flash--;
+    if(e.kind==='walker'){ e.x+=e.vx*sl; }
+    if(e.kind==='drone'){ e.ph+=0.05*sl; e.y=e.baseY+Math.sin(e.ph)*30; e.x += (p.x<e.x?-1:1)*0.9*sl; }
+    if(e.x < G.cam-120) { e.dead=true; continue; }
+    e.fire-=sl;
+    if(e.fire<=0 && e.x<G.cam+W){
+      const tx=p.x, ty=p.y-PH/2, ex=e.x, ey=e.kind==='walker'?e.y-36:e.y, a=Math.atan2(ty-ey,tx-ex), s=3.6+G.level*0.3;
+      G.eBullets.push({x:ex,y:ey,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:e.kind==='turret'?12:9});
+      e.fire = (e.kind==='turret'?90:120)+Math.random()*80;
+    }
+    const ey = e.kind==='walker'? e.y-e.h : e.y-e.h/2;
+    if(rectHit(e.x-e.w/2,ey,e.w,e.h, p.x-PW/2,p.y-PH,PW,PH)) damage(15);
+  }
+  G.enemies=G.enemies.filter(e=>!e.dead);
+  if(G.boss && !G.boss.dead) updateBoss(G.boss, sl);
+
+  // Kugeln
+  const all = [...G.enemies.filter(e=>e.awake), ...(G.boss&&!G.boss.dead?[G.boss]:[])];
+  for(const b of G.bullets){ b.x+=b.vx; b.y+=b.vy; b.life--;
+    if(b.y>FLOOR) b.life=0;
+    for(const e of all){ const ey = e.kind==='walker'? e.y-e.h : e.y-e.h/2;
+      if(!e.dead && rectHit(e.x-e.w/2,ey,e.w,e.h,b.x-3,b.y-3,6,6)){ hit(e,b.dmg); b.life=0; break; } } }
+  G.bullets=G.bullets.filter(b=>b.life>0);
+  for(const b of G.eBullets){ b.x+=b.vx*sl; b.y+=b.vy*sl; if(b.g){ b.vy+=0.15*sl; }
+    if(rectHit(p.x-PW/2,p.y-PH,PW,PH,b.x-5,b.y-5,10,10)){ b.gone=true; damage(b.dmg); }
+    if(b.y>FLOOR) b.gone=true; }
+  G.eBullets=G.eBullets.filter(b=>!b.gone && b.x>G.cam-30 && b.x<G.cam+W+30 && b.y>-40);
+  updateFx();
+}
+function updateBoss(b, sl){
+  const p=G.p; b.t+=sl; if(b.flash>0) b.flash--;
+  const fire=(x,y,a,s,g)=>G.eBullets.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:12,g});
+  const aimP=(x,y)=>Math.atan2(p.y-PH/2-y, p.x-x);
+  b.fire-=sl;
+  if(b.kind==='tower'){                    // Wachroboter: Fächer aus dem Kopf, Bomben im Bogen
+    if(b.fire<=0){ const a=aimP(b.x-40,b.y-110); for(let k=-2;k<=2;k++) fire(b.x-40,b.y-110,a+k*0.18,4.2);
+      if(b.t%3<1) for(let k=0;k<3;k++) fire(b.x-50,b.y-60,-Math.PI*0.75-k*0.08,6+k,true); b.fire=70; }
+  }
+  if(b.kind==='crab'){                     // Dammkrebs: läuft hin und her, stampft und schießt
+    b.x += b.vx*sl; const L=LEVELS[G.level];
+    if(b.x<G.cam+260||b.x>L.len-140) b.vx*=-1;
+    if(b.fire<=0){ for(let k=0;k<8;k++) fire(b.x,b.y-50,-Math.PI+k*Math.PI/7,3.5); b.fire=80; }
+  }
+  if(b.kind==='core'){                     // Fabrikkern: schwebt, Spiralfeuer
+    b.y = 220+Math.sin(b.t/50)*90;
+    if(b.fire<=0){ for(let k=0;k<4;k++) fire(b.x,b.y,b.t/12+k*Math.PI/2,3.6); b.fire=12;
+      if(b.t%180<12) fire(b.x,b.y,aimP(b.x,b.y),6); }
+  }
+  if(rectHit(b.x-b.w/2,b.y-b.h/2,b.w,b.h,p.x-PW/2,p.y-PH,PW,PH)) damage(20);
+}
+function updateFx(){ for(const f of G.fx){ f.t--; if(f.type==='p'){f.x+=f.vx;f.y+=f.vy;f.vy+=0.15;} else f.y-=0.6; } G.fx=G.fx.filter(f=>f.t>0); }
+
+/* ---------- Zeichnen (Pixel-Look passend zu den Figuren) ---------- */
+// Welt wird in halber Auflösung gezeichnet und ohne Glättung hochskaliert: grobe Pixel,
+// dunkle Konturen, gedeckte Militärfarben wie in der Figuren-Vorlage.
+const lo = document.createElement('canvas'); lo.width=W/2; lo.height=H/2;
+const g = lo.getContext('2d');
+const PAL = {ink:'#0d0c0a', olive:'#4b5136', oliveL:'#666b48', oliveD:'#33371f', khaki:'#7a6f52', khakiL:'#988b66', khakiD:'#544b36',
+             steel:'#3c4046', steelL:'#5a5f66', steelD:'#25282c', rust:'#6b4a35', rustD:'#45301f', dirt:'#3a3326', dirtD:'#262117',
+             red:'#c8402e', amber:'#d9a441', lamp:'#e8d27a', sand:'#8a7c5c', sandD:'#5e5440'};
+const R = v => Math.round(v/2)*2;
+function hash(n){ n=Math.imul((n|0)^0x9e3779b9,0x85ebca6b); n^=n>>>13; n=Math.imul(n,0xc2b2ae35); n^=n>>>16; return (n>>>0)/4294967296; }
+// Kasten mit Kontur, Licht oben, Schatten unten und Stoff-/Metallkörnung
+function box(x,y,w,h,base,light,dark,seed=1){
+  x=R(x); y=R(y); w=R(w); h=R(h);
+  g.fillStyle=PAL.ink; g.fillRect(x-2,y-2,w+4,h+4);
+  g.fillStyle=base; g.fillRect(x,y,w,h);
+  if(light){ g.fillStyle=light; g.fillRect(x,y,w,Math.min(4,h)); g.fillRect(x,y,2,h); }
+  if(dark){ g.fillStyle=dark; g.fillRect(x,y+h-4,w,4); g.fillRect(x+w-2,y,2,h); }
+  g.fillStyle='rgba(0,0,0,.18)';
+  for(let i=0;i<w*h/90;i++){ const px=x+R(hash(seed*97+i*13)*w), py=y+R(hash(seed*31+i*7)*h); if(px<x+w-2&&py<y+h-2) g.fillRect(px,py,2,2); }
+}
+const noiseCv=document.createElement('canvas'); noiseCv.width=noiseCv.height=64;
+{ const n=noiseCv.getContext('2d'); for(let i=0;i<64*64;i++){ const v=hash(i+7); if(v<0.12){ n.fillStyle='rgba(0,0,0,.35)'; n.fillRect(i%64,i>>6,1,1);} else if(v>0.95){ n.fillStyle='rgba(255,240,200,.08)'; n.fillRect(i%64,i>>6,1,1);} } }
+let noisePat=null;
+
+function drawBg(){
+  const L=LEVELS[G.level], cam=G.cam;
+  const gr=g.createLinearGradient(0,0,0,FLOOR); gr.addColorStop(0,L.sky[0]); gr.addColorStop(1,L.sky[1]);
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  // Dunst und Sterne
+  g.fillStyle='rgba(232,210,160,.35)'; for(let i=0;i<40;i++){ g.fillRect(R(((i*173 - cam*0.05)%W+W)%W),R((i*71)%200),2,2); }
+  // ferne Bergkette
+  g.fillStyle=L.hill; g.beginPath(); g.moveTo(0,FLOOR);
+  for(let x=0;x<=W;x+=8){ const wx=x+cam*0.25; g.lineTo(x, R(FLOOR-120-Math.sin(wx/170+G.level)*46-Math.sin(wx/61)*16)); }
+  g.lineTo(W,FLOOR); g.fill();
+  // mittlere Ebene: Ruinen, Masten, Hallen (dunkle Silhouetten mit Fensterlichtern)
+  for(let i=0;i<40;i++){ const wx=i*230 - cam*0.55; if(wx<-200||wx>W+200) continue; const s=hash(i+G.level*50);
+    g.fillStyle='rgba(10,9,8,.55)';
+    if(G.level===0){ g.fillRect(R(wx),FLOOR-170,6,170); g.fillRect(R(wx-28),FLOOR-170,62,4); g.fillRect(R(wx+80),R(FLOOR-60-s*40),R(70+s*40),120); }
+    if(G.level===1){ g.fillRect(R(wx),FLOOR-120,R(140+s*40),120); g.fillRect(R(wx+24),FLOOR-170,14,50); }
+    if(G.level===2){ g.fillRect(R(wx),R(FLOOR-150-s*60),100,240); g.fillRect(R(wx+34),R(FLOOR-220-s*60),20,80); }
+    if(s>0.5){ g.fillStyle='rgba(217,164,65,.55)'; g.fillRect(R(wx+40),FLOOR-90,4,4); g.fillRect(R(wx+56),FLOOR-90,4,4); }
+  }
+  g.save(); g.translate(-R(cam),0);
+  // Ziel am Levelende
+  if(G.level===0){ const x=L.len-130; box(x,90,16,FLOOR-90,PAL.steel,PAL.steelL,PAL.steelD,3); box(x-40,90,96,8,PAL.steel,PAL.steelL,PAL.steelD,4);
+    for(let y=110;y<FLOOR-20;y+=40){ g.fillStyle=PAL.steelD; g.fillRect(x-8,y,32,4);} g.fillStyle=G.t%60<30?PAL.red:PAL.rustD; g.fillRect(x+4,76,8,8); }
+  if(G.level===1){ box(L.len-W,FLOOR-56,W,56,PAL.steel,PAL.steelL,PAL.steelD,5); g.fillStyle='#2b4250'; for(let i=0;i<8;i++) g.fillRect(L.len-W+20+i*120,FLOOR-44,48,36); }
+  if(G.level===2){ box(L.len-W,0,W,56,PAL.rust,null,PAL.rustD,6); for(let i=0;i<6;i++) box(L.len-W+60+i*160,56,20,90,PAL.steel,PAL.steelL,PAL.steelD,7+i); }
+  // Boden: Erde mit Steinen, Grasbüscheln, Schutt
+  g.fillStyle=PAL.ink; g.fillRect(R(cam)-10,FLOOR-2,W+24,2);
+  g.fillStyle=L.ground; g.fillRect(R(cam)-10,FLOOR,W+24,H-FLOOR);
+  for(let x=Math.floor(cam/16)*16;x<cam+W+16;x+=16){ const s=hash(x);
+    g.fillStyle=PAL.dirtD; g.fillRect(x,R(FLOOR+8+s*50),R(4+s*8),4);
+    if(s>0.7){ g.fillStyle=PAL.oliveD; g.fillRect(x,FLOOR-6,2,6); g.fillRect(x+4,FLOOR-4,2,4); }
+    if(s<0.08){ box(x,FLOOR-8,14,8,PAL.khakiD,PAL.khaki,null,x); } }
+  // Deko: Sandsäcke, Kisten, Stacheldraht
+  for(let x=Math.floor(cam/300)*300; x<cam+W+300; x+=300){ const s=hash(x*3+G.level); const dx=x+R(s*160);
+    if(s<0.33){ for(let k=0;k<3;k++) box(dx+k*22,FLOOR-14,24,14,PAL.sand,PAL.khakiL,PAL.sandD,dx+k); box(dx+11,FLOOR-26,24,12,PAL.sand,PAL.khakiL,PAL.sandD,dx+9); }
+    else if(s<0.66){ box(dx,FLOOR-30,30,30,PAL.khakiD,PAL.khaki,PAL.dirtD,dx); g.fillStyle=PAL.ink; g.fillRect(R(dx),FLOOR-16,30,2); }
+    else { g.fillStyle=PAL.ink; for(let k=0;k<5;k++){ g.fillRect(R(dx+k*14),FLOOR-20,2,20); g.fillRect(R(dx+k*14-4),FLOOR-16+(k%2)*6,12,2);} } }
+  // Plattformen: Laufstege aus Stahl mit Sandsäcken
+  for(const pl of G.plats){ if(pl.x+pl.w<cam-20||pl.x>cam+W+20) continue;
+    box(pl.x+10,pl.y+14,8,FLOOR-pl.y-14,PAL.steelD,PAL.steel,null,pl.x); box(pl.x+pl.w-18,pl.y+14,8,FLOOR-pl.y-14,PAL.steelD,PAL.steel,null,pl.x+1);
+    box(pl.x,pl.y,pl.w,14,PAL.steel,PAL.steelL,PAL.steelD,pl.x+2);
+    g.fillStyle=PAL.steelD; for(let x=pl.x+12;x<pl.x+pl.w-6;x+=20) g.fillRect(R(x),pl.y+6,4,4); }
+  g.restore();
+}
+function drawFoe(e){
+  g.save(); g.translate(R(e.x-G.cam),R(e.y)); const fl=e.flash>0, C=a=>fl?'#e8e2d0':a;
+  if(e.kind==='drone'){ // Aufklärungsdrohne
+    const r=(G.t%6<3)?18:10;
+    g.fillStyle=PAL.ink; g.fillRect(-36,-18,r+4,6); g.fillRect(36-r-4,-18,r+4,6);
+    g.fillStyle=C(PAL.steelL); g.fillRect(-34,-16,r,2); g.fillRect(34-r,-16,r,2);
+    box(-24,-10,48,18,C(PAL.olive),C(PAL.oliveL),C(PAL.oliveD),3);
+    box(-30,-14,6,10,C(PAL.steelD),null,null,1); box(24,-14,6,10,C(PAL.steelD),null,null,2);
+    g.fillStyle=PAL.ink; g.fillRect(-8,6,16,8); g.fillStyle=PAL.red; g.fillRect(-4,8,8,4);
+  }
+  if(e.kind==='walker'){ // zweibeiniger Laufroboter
+    const s=R(Math.sin(G.t/6)*6);
+    box(-16,-24,8,24+Math.min(0,s),C(PAL.steelD),C(PAL.steel),null,1); box(8,-24,8,24-Math.max(0,s),C(PAL.steelD),C(PAL.steel),null,2);
+    box(-20,-4,14,4,C(PAL.ink)); box(6,-4,14,4,C(PAL.ink));
+    box(-22,-58,44,36,C(PAL.khakiD),C(PAL.khaki),C(PAL.dirtD),4);
+    box(-38,-46,20,8,C(PAL.steel),C(PAL.steelL),C(PAL.steelD),5);
+    g.fillStyle=PAL.ink; g.fillRect(-16,-52,16,8); g.fillStyle=PAL.amber; g.fillRect(-14,-50,10,4);
+    g.fillStyle=PAL.oliveD; g.fillRect(4,-40,14,10);
+  }
+  if(e.kind==='turret'){ // Geschützstellung
+    const a=Math.atan2(G.p.y-70-(e.y-20),G.p.x-e.x);
+    g.save(); g.translate(0,-22); g.rotate(a); g.fillStyle=PAL.ink; g.fillRect(-2,-6,36,12); g.fillStyle=C(PAL.steel); g.fillRect(0,-4,32,8); g.restore();
+    box(-22,-30,44,30,C(PAL.olive),C(PAL.oliveL),C(PAL.oliveD),6);
+    for(let k=0;k<3;k++) box(-26+k*18,-10,18,10,C(PAL.sand),C(PAL.khakiL),C(PAL.sandD),k+9);
+    g.fillStyle=PAL.amber; g.fillRect(-6,-26,10,4);
+  }
+  g.restore();
+  if(e.hp<e.max){ const y = R(e.kind==='walker'? e.y-e.h-12 : e.y-e.h/2-14), x=R(e.x-G.cam-20);
+    g.fillStyle=PAL.ink; g.fillRect(x-2,y-2,44,8); g.fillStyle=PAL.red; g.fillRect(x,y,R(40*e.hp/e.max),4); }
+}
+function drawBoss(b){
+  g.save(); g.translate(R(b.x-G.cam),R(b.y)); const fl=b.flash>0, C=a=>fl?'#e8e2d0':a;
+  if(b.kind==='tower'){ // Wachroboter am Funkturm
+    box(-60,-150,120,300,C(PAL.steel),C(PAL.steelL),C(PAL.steelD),1);
+    box(-84,-156,50,46,C(PAL.olive),C(PAL.oliveL),C(PAL.oliveD),2);
+    box(-90,-84,40,30,C(PAL.steelD),C(PAL.steel),null,3);
+    g.fillStyle=PAL.ink; g.fillRect(-120,-76,34,10); g.fillRect(-116,-138,34,10);
+    g.fillStyle=PAL.red; g.fillRect(-74,-140,22,10);
+    for(let y=-120;y<140;y+=30){ g.fillStyle=PAL.steelD; g.fillRect(-56,y,112,4); }
+    g.fillStyle=PAL.amber; g.fillRect(-10,-40,20,20);
+  }
+  if(b.kind==='crab'){ // Dammkrebs: schwerer Läufer
+    const s=R(Math.sin(b.t/8)*8);
+    for(let k=0;k<4;k++) box(-92+k*56,-44,12,44+((k%2)?s:-s),C(PAL.steelD),C(PAL.steel),null,k);
+    box(-104,-116,208,74,C(PAL.rust),C('#86603f'),C(PAL.rustD),5);
+    box(-140,-104,44,16,C(PAL.steel),C(PAL.steelL),C(PAL.steelD),6); box(96,-104,44,16,C(PAL.steel),C(PAL.steelL),C(PAL.steelD),7);
+    g.fillStyle=PAL.ink; g.fillRect(-46,-98,30,18); g.fillRect(16,-98,30,18);
+    g.fillStyle=PAL.red; g.fillRect(-42,-94,22,10); g.fillRect(20,-94,22,10);
+    for(let k=0;k<5;k++){ g.fillStyle=PAL.rustD; g.fillRect(-90+k*40,-60,24,6); }
+  }
+  if(b.kind==='core'){ // Fabrikkern
+    box(-76,-76,152,152,C(PAL.steelD),C(PAL.steel),C(PAL.ink),8);
+    box(-56,-56,112,112,C(PAL.rust),C('#86603f'),C(PAL.rustD),9);
+    const pulse=R(40+Math.sin(b.t/6)*10); g.fillStyle=PAL.ink; g.fillRect(-pulse/2-2,-pulse/2-2,pulse+4,pulse+4);
+    g.fillStyle=PAL.red; g.fillRect(-pulse/2,-pulse/2,pulse,pulse); g.fillStyle=PAL.lamp; g.fillRect(-8,-8,16,16);
+    for(let k=0;k<4;k++){ g.save(); g.rotate(k*Math.PI/2+b.t/80); box(70,-8,40,16,C(PAL.steel),C(PAL.steelL),C(PAL.steelD),k); g.restore(); }
+  }
+  g.restore();
+}
+function drawPlayer(){
+  const p=G.p, im=IMG[G.c.id].full;
+  ctx.save(); ctx.imageSmoothingEnabled=false;
+  if(G.c.id==='ghost' && p.invul>30) ctx.globalAlpha=0.45;
+  else if(p.invul>0 && p.invul%6<3) ctx.globalAlpha=0.55;
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(Math.round(p.x-G.cam-SPR_W*0.3), Math.round(p.y-4), Math.round(SPR_W*0.6), 6);
+  ctx.translate(Math.round(p.x-G.cam), Math.round(p.y-SPR_H)); if(p.face<0){ ctx.scale(-1,1); }
+  ctx.drawImage(im, -SPR_W/2, 0, SPR_W, SPR_H);
+  ctx.restore();
+}
+function panel(x,y,w,h){ ctx.fillStyle=PAL.ink; ctx.fillRect(x-2,y-2,w+4,h+4); ctx.fillStyle='rgba(30,28,22,.92)'; ctx.fillRect(x,y,w,h); ctx.fillStyle=PAL.khakiD; ctx.fillRect(x,y,w,2); }
+function drawHud(){
+  const p=G.p,c=G.c,L=LEVELS[G.level]; ctx.imageSmoothingEnabled=false;
+  panel(10,10,310,78);
+  ctx.fillStyle=PAL.ink; ctx.fillRect(14,14,70,70); ctx.drawImage(IMG[c.id].icon,14,14,70,70);
+  ctx.fillStyle=PAL.amber; ctx.font='bold 16px Consolas, monospace'; ctx.fillText(c.name.toUpperCase(),92,30);
+  ctx.fillStyle=PAL.red; for(let i=0;i<G.lives;i++) ctx.fillRect(240+i*18,18,12,12);
+  ctx.fillStyle=PAL.ink; ctx.fillRect(92,38,220,10); ctx.fillStyle='#7f9a4a'; ctx.fillRect(92,38,220*p.hp/c.hp,10);
+  ctx.fillStyle=PAL.ink; ctx.fillRect(92,54,220,6); ctx.fillStyle='#8aa6b8'; ctx.fillRect(92,54,220*(1-p.abCd/c.cd),6);
+  ctx.fillStyle='#d8d0bc'; ctx.font='12px Consolas, monospace'; ctx.fillText(p.abCd>0?'Spezial lädt …':'Spezial bereit (Q): '+c.ability,92,78);
+  panel(W-230,10,220,66);
+  ctx.textAlign='right'; ctx.font='bold 18px Consolas, monospace'; ctx.fillStyle='#e8e2d0'; ctx.fillText('PUNKTE '+G.score, W-18, 32);
+  ctx.font='13px Consolas, monospace'; ctx.fillStyle='#bfb59c'; ctx.fillText(L.name, W-18, 52); ctx.textAlign='left';
+  const prog=Math.min(1,G.cam/(L.len-W)); ctx.fillStyle=PAL.ink; ctx.fillRect(W-222,60,204,8); ctx.fillStyle=PAL.amber; ctx.fillRect(W-220,62,200*prog,4);
+  if(G.boss && !G.boss.dead){ const b=G.boss; panel(W/2-200,96,400,30);
+    ctx.fillStyle=PAL.ink; ctx.fillRect(W/2-192,114,384,8); ctx.fillStyle=PAL.red; ctx.fillRect(W/2-192,114,384*Math.max(0,b.hp)/b.max,8);
+    ctx.fillStyle='#e8e2d0'; ctx.font='bold 12px Consolas, monospace'; ctx.textAlign='center'; ctx.fillText({tower:'WACHROBOTER',crab:'DAMMKREBS',core:'FABRIKKERN'}[b.kind],W/2,110); ctx.textAlign='left'; }
+  if(mouse.used){ ctx.fillStyle=PAL.amber; const mx=Math.round(mouse.x),my=Math.round(mouse.y);
+    ctx.fillRect(mx-12,my-1,8,2); ctx.fillRect(mx+4,my-1,8,2); ctx.fillRect(mx-1,my-12,2,8); ctx.fillRect(mx-1,my+4,2,8); }
+}
+function banner(t1,t2){
+  ctx.fillStyle='rgba(13,12,10,.85)'; ctx.fillRect(0,H/2-70,W,140); ctx.fillStyle=PAL.khakiD; ctx.fillRect(0,H/2-70,W,3); ctx.fillRect(0,H/2+67,W,3);
+  ctx.textAlign='center'; ctx.fillStyle=PAL.amber; ctx.font='bold 38px Consolas, monospace'; ctx.fillText(t1.toUpperCase(),W/2,H/2-8);
+  ctx.fillStyle='#d8d0bc'; ctx.font='17px Consolas, monospace'; ctx.fillText(t2,W/2,H/2+30); ctx.textAlign='left';
+}
+function draw(){
+  g.imageSmoothingEnabled=false; g.setTransform(0.5,0,0,0.5,0,0);
+  drawBg();
+  for(const e of G.enemies) if(e.awake || e.x<G.cam+W+60) drawFoe(e);
+  if(G.boss && !G.boss.dead) drawBoss(G.boss);
+  // Körnung wie in der Vorlage
+  g.setTransform(1,0,0,1,0,0); if(!noisePat) noisePat=g.createPattern(noiseCv,'repeat');
+  g.save(); g.translate(-Math.round(G.cam/2)%64,0); g.fillStyle=noisePat; g.fillRect(0,0,lo.width+64,lo.height); g.restore();
+  ctx.imageSmoothingEnabled=false; ctx.drawImage(lo,0,0,W,H);
+  if(G.state!=='over') drawPlayer();
+  ctx.save(); ctx.translate(-Math.round(G.cam),0);
+  for(const b of G.bullets){ ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-5,Math.round(b.y)-3,10,6); ctx.fillStyle=PAL.lamp; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-1,6,2); }
+  for(const b of G.eBullets){ ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-5,Math.round(b.y)-5,10,10); ctx.fillStyle=PAL.red; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,6,6); ctx.fillStyle='#f0a080'; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,2,2); }
+  for(const f of G.fx){ if(f.type==='p'){ctx.fillStyle=f.col; ctx.fillRect(Math.round(f.x/2)*2,Math.round(f.y/2)*2,4,4);} else {ctx.fillStyle='#7f9a4a'; ctx.font='bold 18px Consolas, monospace'; ctx.fillText(f.txt,f.x,f.y);} }
+  ctx.restore();
+  // Vignette wie im Hintergrund der Vorlage
+  const vg=ctx.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  if(G.slow>0){ ctx.fillStyle='rgba(111,150,180,.10)'; ctx.fillRect(0,0,W,H); }
+  drawHud();
+  const L=LEVELS[G.level];
+  if(G.state==='intro') banner(L.name, L.text);
+  if(G.state==='levelDone') banner('Gebiet gesichert!', G.level<LEVELS.length-1?'Weiter zum nächsten Einsatz …':'');
+  if(G.paused) banner('Pause','Drücke P zum Weiterspielen');
+  if(G.state==='over') banner('Einsatz gescheitert', `Punkte: ${G.score} · Klick oder Enter: neuer Versuch · Esc: Figur wechseln`);
+  if(G.state==='win') banner('Mission erfüllt!', `Die Fabrik ist abgeschaltet. Punkte: ${G.score} · Klick oder Enter: nochmal`);
+}
+function loop(){ raf=requestAnimationFrame(loop); if(!G || $('game').classList.contains('hidden')) return; update(); draw(); }
+</script>
+</body>
+</html>
