@@ -3,7 +3,7 @@
 Alle Grafiken sind direkt aus der hochgeladenen Originalgrafik (1536 × 1024 px) ausgeschnitten.
 Nichts wurde neu gezeichnet, verändert oder skaliert (Maßstab 1:1, keine Weichzeichnung, PNG mit Alpha-Kanal).
 
-| ID | Figur | Ganzkörper | Porträt (200 × 200) | Icon (116 × 116) |
+| ID | Figur | Ganzkörper | Porträt (200 × 200) | Icon (170 × 170) |
 |---|---|---|---|---|
 | `ghost` | Ghost | `ghost.png` | `portraits/ghost.png` | `icons/ghost.png` |
 | `price` | Captain Price | `price.png` | `portraits/price.png` | `icons/price.png` |
