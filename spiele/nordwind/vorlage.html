@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Einheit Nordwind – Drohnenalarm</title>
 <style>
   *{box-sizing:border-box}
@@ -34,9 +35,22 @@
   .bar{height:8px;background:#3a3528;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#d9a441}
   .ability{margin-top:10px;font-size:14px;color:#c9d1d8}
   .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-  #game{position:relative;width:min(960px,100%)}
+  #game{position:relative;width:min(960px,100%,calc((100vh - 40px)*16/9));width:min(960px,100%,calc((100dvh - 40px)*16/9))}
+  body.touch #wrap{padding:4px}
+  body.touch #game{width:min(100%,calc((100vh - 8px)*16/9));width:min(100%,calc((100dvh - 8px)*16/9))}
   canvas{width:100%;display:block;border-radius:12px;border:2px solid #3a3528;background:#000}
   .help{color:#9aa4ad;font-size:13px;margin-top:8px;text-align:center}
+  #touch{position:absolute;left:0;right:0;bottom:8px;display:none;justify-content:space-between;padding:0 10px;pointer-events:none}
+  #touch .grp{display:flex;gap:10px;pointer-events:auto}
+  #touch button{width:64px;height:64px;border-radius:50%;background:rgba(30,28,22,.75);color:#d9a441;border:2px solid #d9a441;font-size:13px;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
+  #touch button.on{background:#d9a441;color:#1e1c17}
+  #touchTop{position:absolute;top:17%;right:10px;display:none;gap:8px}
+  #touchTop button{padding:6px 12px;font-size:13px;background:rgba(30,28,22,.75);color:#d9a441;border:1px solid #d9a441}
+  body.touch #touch, body.touch #touchTop{display:flex}
+  body.touch .help{display:none}
+  body.touch canvas{touch-action:none}
+  #drehen{display:none;text-align:center;color:#d9a441;padding:8px}
+  @media (orientation:portrait){ body.touch #drehen{display:block} }
   .story{line-height:1.5;color:#c9d1d8}
   kbd{background:#3a3528;border-radius:4px;padding:1px 6px;font-size:13px}
 </style>
@@ -79,7 +93,13 @@
 
 <!-- Spiel -->
 <div id="game" class="hidden">
+  <div id="drehen">Tipp: Dreh dein Gerät quer, dann ist das Spielfeld größer.</div>
   <canvas id="cv" width="960" height="540"></canvas>
+  <div id="touchTop"><button data-k="KeyP">Pause</button><button id="tBack">Auswahl</button></div>
+  <div id="touch">
+    <div class="grp"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button><button data-k="KeyW">▲ Ziel</button></div>
+    <div class="grp"><button data-k="KeyQ">Spezial</button><button data-k="Space">Sprung</button><button data-k="KeyJ">Feuer</button></div>
+  </div>
   <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl</div>
 </div>
 
@@ -589,6 +609,26 @@ function draw(){
   if(G.state==='over') banner('Einsatz gescheitert', `Punkte: ${G.score} · Klick oder Enter: neuer Versuch · Esc: Figur wechseln`);
   if(G.state==='win') banner('Mission erfüllt!', `Die Fabrik ist abgeschaltet. Punkte: ${G.score} · Klick oder Enter: nochmal`);
 }
+/* ---------- Touch-Steuerung (Tablet/Handy) ---------- */
+if (('ontouchstart' in window) || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
+document.querySelectorAll('#touch button, #touchTop button[data-k]').forEach(btn=>{
+  const k=btn.dataset.k;
+  const down=e=>{ e.preventDefault(); btn.classList.add('on'); keys[k]=true;
+    if(k==='KeyQ') useAbility();
+    if(k==='KeyP' && G && G.state==='play') G.paused=!G.paused;
+    if(G && (G.state==='over'||G.state==='win') && k==='KeyJ') startGame(G.c.id); };
+  const up=e=>{ e.preventDefault(); btn.classList.remove('on'); keys[k]=false; };
+  btn.addEventListener('pointerdown',down); btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointercancel',up); btn.addEventListener('pointerleave',up);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+});
+$('tBack').addEventListener('click',()=>{ G=null; show('sSelect'); });
+// Auf dem Spielfeld tippen: dorthin zielen und schießen, solange der Finger liegt
+cv.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.touches[0]; Object.assign(mouse,toCanvas(t)); mouse.down=true; mouse.used=true;
+  if(G && (G.state==='over'||G.state==='win')) startGame(G.c.id); },{passive:false});
+cv.addEventListener('touchmove',e=>{ e.preventDefault(); Object.assign(mouse,toCanvas(e.touches[0])); },{passive:false});
+cv.addEventListener('touchend',e=>{ e.preventDefault(); if(!e.touches.length) mouse.down=false; },{passive:false});
+
 function loop(){ raf=requestAnimationFrame(loop); if(!G || $('game').classList.contains('hidden')) return; update(); draw(); }
 </script>
 </body>
