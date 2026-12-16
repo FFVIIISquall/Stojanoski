@@ -36,9 +36,13 @@
   .bar{height:8px;background:#3a3528;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#d9a441}
   .ability{margin-top:10px;font-size:14px;color:#c9d1d8}
   .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-  #game{position:relative;width:min(960px,100%,calc((100vh - 40px)*16/9));width:min(960px,100%,calc((100dvh - 40px)*16/9))}
-  body.touch #wrap{padding:4px}
+  #game{position:relative;width:min(100%,calc((100vh - 50px)*16/9));width:min(100%,calc((100dvh - 50px)*16/9))}
+  body.playing #wrap{padding:4px}
   body.touch #game{width:min(100%,calc((100vh - 8px)*16/9));width:min(100%,calc((100dvh - 8px)*16/9))}
+  #game:fullscreen{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+  #game:fullscreen canvas{width:min(100vw,calc(100vh*16/9));border:0;border-radius:0}
+  #game:-webkit-full-screen{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+  #game:-webkit-full-screen canvas{width:min(100vw,calc(100vh*16/9));border:0;border-radius:0}
   canvas{width:100%;display:block;border-radius:12px;border:2px solid #3a3528;background:#000}
   .help{color:#9aa4ad;font-size:13px;margin-top:8px;text-align:center}
   #touch{position:absolute;left:0;right:0;bottom:8px;display:none;justify-content:space-between;padding:0 10px;pointer-events:none}
@@ -96,12 +100,12 @@
 <div id="game" class="hidden">
   <div id="drehen">Tipp: Dreh dein Gerät quer, dann ist das Spielfeld größer.</div>
   <canvas id="cv" width="960" height="540"></canvas>
-  <div id="touchTop"><button data-k="KeyP">Pause</button><button id="tBack">Auswahl</button></div>
+  <div id="touchTop"><button id="tFull">Vollbild</button><button data-k="KeyP">Pause</button><button id="tBack">Auswahl</button></div>
   <div id="touch">
     <div class="grp"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button><button data-k="KeyW">▲ Ziel</button></div>
     <div class="grp"><button data-k="KeyQ">Spezial</button><button data-k="Space">Sprung</button><button data-k="KeyJ">Feuer</button></div>
   </div>
-  <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl</div>
+  <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl · <kbd>F</kbd> Vollbild</div>
 </div>
 
 </div>
@@ -144,7 +148,7 @@ const WIMG = {}; for (const w of WEAPONS) WIMG[w.id] = img((ASSETS.waffen||{})[w
 /* ---------- Charakterauswahl ---------- */
 let selectedId = null;
 const $ = id => document.getElementById(id);
-function show(id){ for(const s of ['sTitle','sSelect','game']) $(s).classList.toggle('hidden', s!==id); }
+function show(id){ for(const s of ['sTitle','sSelect','game']) $(s).classList.toggle('hidden', s!==id); document.body.classList.toggle('playing', id==='game'); }
 
 function buildGrid(){
   const g = $('grid'); g.innerHTML='';
@@ -624,6 +628,17 @@ document.querySelectorAll('#touch button, #touchTop button[data-k]').forEach(btn
   btn.addEventListener('contextmenu',e=>e.preventDefault());
 });
 $('tBack').addEventListener('click',()=>{ G=null; show('sSelect'); });
+function toggleFull(){
+  const el=$('game');
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+    const r=(el.requestFullscreen||el.webkitRequestFullscreen); if(!r) throw 0;
+    const pr=r.call(el); if(pr&&pr.catch) pr.catch(()=>fullHint());
+  }catch(e){ fullHint(); }
+}
+function fullHint(){ $('tFull').textContent='Vollbild nicht möglich'; setTimeout(()=>$('tFull').textContent='Vollbild',2500); }
+$('tFull').addEventListener('click',toggleFull);
+addEventListener('keydown',e=>{ if(e.code==='KeyF' && !$('game').classList.contains('hidden')) toggleFull(); });
 // Auf dem Spielfeld tippen: dorthin zielen und schießen, solange der Finger liegt
 cv.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.touches[0]; Object.assign(mouse,toCanvas(t)); mouse.down=true; mouse.used=true;
   if(G && (G.state==='over'||G.state==='win')) startGame(G.c.id); },{passive:false});
