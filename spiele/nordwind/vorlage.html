@@ -50,7 +50,7 @@
   <p class="sub">Drohnenalarm – ein Pixel-Actionspiel</p>
   <p class="story">Im Grenzland hat eine verlassene Fabrik plötzlich wieder angefangen zu arbeiten. Niemand steuert sie, doch jede Nacht schwärmen neue Drohnen und Laufroboter aus. Die Einheit Nordwind soll den Funkturm sichern, den Staudamm schützen und am Ende die Fabrik abschalten.</p>
   <p class="story"><b>So spielst du:</b> Lauf nach rechts durch drei Gebiete, schalte alle Gegner aus und besiege am Ende jedes Gebiets den Boss. Du hast 3 Leben.</p>
-  <p class="story"><b>Steuerung:</b> <kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen (<kbd>S</kbd> + <kbd>Leertaste</kbd>: von der Plattform fallen) · <b>Maus</b> zielen und klicken zum Schießen · oder <kbd>J</kbd> schießen und mit <kbd>W</kbd>/<kbd>S</kbd> schräg oder nach oben zielen · <kbd>Q</kbd> Spezialfähigkeit · <kbd>P</kbd> Pause</p>
+  <p class="story"><b>Steuerung:</b> <kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · <kbd>S</kbd> halten: hinlegen und kriechen (<kbd>S</kbd> + <kbd>Leertaste</kbd>: von der Plattform fallen) · <b>Maus</b> zielen und klicken zum Schießen · oder <kbd>J</kbd> schießen und mit <kbd>W</kbd>/<kbd>S</kbd> schräg oder nach oben zielen · <kbd>Q</kbd> Spezialfähigkeit · <kbd>P</kbd> Pause</p>
   <div class="row"><button id="btnToSelect">Zur Charakterauswahl</button></div>
 </div>
 
@@ -80,7 +80,7 @@
 <!-- Spiel -->
 <div id="game" class="hidden">
   <canvas id="cv" width="960" height="540"></canvas>
-  <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl</div>
+  <div class="help"><kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen · <kbd>S</kbd> hinlegen · Maus/<kbd>J</kbd> schießen · <kbd>W</kbd>/<kbd>S</kbd> zielen · <kbd>Q</kbd> Spezial · <kbd>P</kbd> Pause · <kbd>Esc</kbd> zur Auswahl</div>
 </div>
 
 </div>
@@ -116,7 +116,7 @@ const IMG = {};
 function img(src){const i=new Image(); i.src=src; return i;}
 for (const c of CHARACTERS){
   const a = ASSETS[c.id] || {};
-  IMG[c.id] = {full: img(a.full||''), portrait: img(a.portrait||''), icon: img(a.icon||'')};
+  IMG[c.id] = {full: img(a.full||''), portrait: img(a.portrait||''), icon: img(a.icon||''), prone: img(a.liegend||'')};
 }
 const WIMG = {}; for (const w of WEAPONS) WIMG[w.id] = img((ASSETS.waffen||{})[w.id]||'');
 
@@ -175,7 +175,9 @@ buildGrid(); buildWeapons(); selectWeapon('sturmgewehr');
 const cv = $('cv'), ctx = cv.getContext('2d');
 const W = 960, H = 540, FLOOR = 470;
 const SPR_H = 156, SPR_W = 348*SPR_H/521;      // Figuren 1:1 aus der Vorlage, nur proportional verkleinert
-const PW = SPR_W*0.5, PH = SPR_H*0.92;          // Trefferbox
+const PW = SPR_W*0.5, PH = SPR_H*0.92;          // Trefferbox stehend
+const PRONE_W = 112, PRONE_H = 56;               // Trefferbox liegend
+function pbox(){ const p=G.p; return p.prone ? {x:p.x-PRONE_W/2, y:p.y-PRONE_H, w:PRONE_W, h:PRONE_H} : {x:p.x-PW/2, y:p.y-PH, w:PW, h:PH}; }
 let G = null, keys = {}, mouse = {x:W, y:FLOOR-80, down:false, used:false}, raf = null;
 
 /* Level: Plattformen [x, y, breite], Gegner [art, x, y?], Boss am Ende */
@@ -251,8 +253,9 @@ cv.addEventListener('mousedown', e=>{ Object.assign(mouse,toCanvas(e)); mouse.do
 addEventListener('mouseup', ()=>mouse.down=false);
 
 /* ---------- Spielerwaffe ---------- */
-function muzzle(){ const p=G.p; return {x:p.x + p.face*SPR_W*0.42, y:p.y-SPR_H*0.48}; }
+function muzzle(){ const p=G.p; return p.prone ? {x:p.x + p.face*PRONE_W*0.55, y:p.y-22} : {x:p.x + p.face*SPR_W*0.42, y:p.y-SPR_H*0.48}; }
 function aimAngle(){
+  if(G.p.prone){ if(keys.KeyJ||!mouse.used) return G.p.face>0?0:Math.PI; const m=muzzle(); let a=Math.atan2(mouse.y-m.y, mouse.x+G.cam-m.x); if(G.p.face>0) return Math.max(-0.35,Math.min(0.35,a)); return a>0?Math.max(Math.PI-0.35,a):Math.min(-Math.PI+0.35,a); }
   const p=G.p, up=keys.KeyW||keys.ArrowUp, down=keys.KeyS||keys.ArrowDown, side=keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight;
   if(keys.KeyJ || !mouse.used){                    // 8-Richtungen mit der Tastatur
     if(up && side) return p.face>0?-Math.PI/4:-3*Math.PI/4;
@@ -321,7 +324,10 @@ function update(){
   let dx=0; if(keys.KeyA||keys.ArrowLeft) dx-=1; if(keys.KeyD||keys.ArrowRight) dx+=1;
   if(dx) p.face=dx;
   else if(mouse.used && !keys.KeyJ) p.face = (mouse.x+G.cam >= p.x) ? 1 : -1;
-  p.x += dx*c.speed;
+  const downKey = keys.KeyS||keys.ArrowDown;
+  p.prone = p.onGround && downKey && !keys.Space && !(keys.KeyJ && (keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight) && false);
+  p.crawl = p.prone && dx!==0 ? (p.crawl||0)+1 : 0;
+  p.x += dx*c.speed*(p.prone?0.4:1);
   const minX = G.cam+20, maxX = G.arena ? L.len-40 : Math.min(L.len-40, G.cam+W-40);
   p.x = Math.max(minX, Math.min(maxX, p.x));
   if(keys.Space && !(keys.KeyS||keys.ArrowDown) && p.onGround){ p.vy=-c.jump; p.onGround=false; }
@@ -352,12 +358,12 @@ function update(){
     if(e.x < G.cam-120) { e.dead=true; continue; }
     e.fire-=sl;
     if(e.fire<=0 && e.x<G.cam+W){
-      const tx=p.x, ty=p.y-PH/2, ex=e.x, ey=e.kind==='walker'?e.y-36:e.y, a=Math.atan2(ty-ey,tx-ex), s=3.6+G.level*0.3;
+      const tx=p.x, ty=pbox().y+pbox().h/2, ex=e.x, ey=e.kind==='walker'?e.y-36:e.y, a=Math.atan2(ty-ey,tx-ex), s=3.6+G.level*0.3;
       G.eBullets.push({x:ex,y:ey,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:e.kind==='turret'?12:9});
       e.fire = (e.kind==='turret'?90:120)+Math.random()*80;
     }
     const ey = e.kind==='walker'? e.y-e.h : e.y-e.h/2;
-    if(rectHit(e.x-e.w/2,ey,e.w,e.h, p.x-PW/2,p.y-PH,PW,PH)) damage(15);
+    if((()=>{const q=pbox(); return rectHit(e.x-e.w/2,ey,e.w,e.h,q.x,q.y,q.w,q.h);})()) damage(15);
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   if(G.boss && !G.boss.dead) updateBoss(G.boss, sl);
@@ -372,7 +378,7 @@ function update(){
         hit(e,b.dmg); b.hits.push(e); if(!b.pierce){ b.life=0; break; } } } }
   G.bullets=G.bullets.filter(b=>b.life>0);
   for(const b of G.eBullets){ b.x+=b.vx*sl; b.y+=b.vy*sl; if(b.g){ b.vy+=0.15*sl; }
-    if(rectHit(p.x-PW/2,p.y-PH,PW,PH,b.x-5,b.y-5,10,10)){ b.gone=true; damage(b.dmg); }
+    if((()=>{const q=pbox(); return rectHit(q.x,q.y,q.w,q.h,b.x-5,b.y-5,10,10);})()){ b.gone=true; damage(b.dmg); }
     if(b.y>FLOOR) b.gone=true; }
   G.eBullets=G.eBullets.filter(b=>!b.gone && b.x>G.cam-30 && b.x<G.cam+W+30 && b.y>-40);
   updateFx();
@@ -380,7 +386,7 @@ function update(){
 function updateBoss(b, sl){
   const p=G.p; b.t+=sl; if(b.flash>0) b.flash--;
   const fire=(x,y,a,s,g)=>G.eBullets.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:12,g});
-  const aimP=(x,y)=>Math.atan2(p.y-PH/2-y, p.x-x);
+  const aimP=(x,y)=>Math.atan2(pbox().y+pbox().h/2-y, p.x-x);
   b.fire-=sl;
   if(b.kind==='tower'){                    // Wachroboter: Fächer aus dem Kopf, Bomben im Bogen
     if(b.fire<=0){ const a=aimP(b.x-40,b.y-110); for(let k=-2;k<=2;k++) fire(b.x-40,b.y-110,a+k*0.18,4.2);
@@ -396,7 +402,7 @@ function updateBoss(b, sl){
     if(b.fire<=0){ for(let k=0;k<4;k++) fire(b.x,b.y,b.t/12+k*Math.PI/2,3.6); b.fire=12;
       if(b.t%180<12) fire(b.x,b.y,aimP(b.x,b.y),6); }
   }
-  if(rectHit(b.x-b.w/2,b.y-b.h/2,b.w,b.h,p.x-PW/2,p.y-PH,PW,PH)) damage(20);
+  if((()=>{const q=pbox(); return rectHit(b.x-b.w/2,b.y-b.h/2,b.w,b.h,q.x,q.y,q.w,q.h);})()) damage(20);
 }
 function updateFx(){ for(const f of G.fx){ f.t--; if(f.type==='p'){f.x+=f.vx;f.y+=f.vy;f.vy+=0.15;} else f.y-=0.6; } G.fx=G.fx.filter(f=>f.t>0); }
 
@@ -532,8 +538,15 @@ function drawPlayer(){
   if(G.c.id==='ghost' && p.invul>30) ctx.globalAlpha=0.45;
   else if(p.invul>0 && p.invul%6<3) ctx.globalAlpha=0.55;
   ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(Math.round(p.x-G.cam-SPR_W*0.3), Math.round(p.y-4), Math.round(SPR_W*0.6), 6);
+  if(p.prone){                      // liegend: gedrehte Figur aus der Vorlage, beim Kriechen leichtes Wippen
+    const pi=IMG[G.c.id].prone, s=SPR_H/521, w=pi.width*s, h=pi.height*s;
+    const bob = p.crawl ? Math.round(Math.sin(p.crawl/5)*2) : 0, shift = p.crawl ? Math.round(Math.sin(p.crawl/5+1)*3) : 0;
+    ctx.translate(Math.round(p.x-G.cam), Math.round(p.y-h+14+bob)); if(p.face<0){ ctx.scale(-1,1); }
+    ctx.drawImage(pi, -w/2+shift, 0, w, h);
+  } else {
   ctx.translate(Math.round(p.x-G.cam), Math.round(p.y-SPR_H)); if(p.face<0){ ctx.scale(-1,1); }
   ctx.drawImage(im, -SPR_W/2, 0, SPR_W, SPR_H);
+  }
   ctx.restore();
 }
 function panel(x,y,w,h){ ctx.fillStyle=PAL.ink; ctx.fillRect(x-2,y-2,w+4,h+4); ctx.fillStyle='rgba(30,28,22,.92)'; ctx.fillRect(x,y,w,h); ctx.fillStyle=PAL.khakiD; ctx.fillRect(x,y,w,2); }

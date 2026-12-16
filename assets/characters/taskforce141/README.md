@@ -13,6 +13,7 @@ Nichts wurde neu gezeichnet, verändert oder skaliert (Maßstab 1:1, keine Weich
 | `alex_keller` | Alex Keller | `alex_keller.png` | `portraits/alex_keller.png` | `icons/alex_keller.png` |
 | `farah` | Farah Karim | `farah.png` | `portraits/farah.png` | `icons/farah.png` |
 
+- `liegend/`: dieselben Figuren, 90° gedreht (verlustfrei, nichts neu gezeichnet), für das Hinlegen im Spiel.
 - Ganzkörper: alle 348 × 521 px, Figur unten bündig und waagrecht mittig, damit alle gleich groß wirken.
 - Porträt und Icon: Kopf- bzw. Kopf-und-Schulter-Ausschnitt aus derselben Figur.
 - Im Browser bei Vergrößerung `image-rendering: pixelated` verwenden.
