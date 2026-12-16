@@ -22,6 +22,11 @@
   .slot img{width:100%;aspect-ratio:1;display:block;background:radial-gradient(#3a3528,#141310)}
   .slot.active{border-color:#d9a441;color:#d9a441}
   .slot:hover{border-color:#6b7680}
+  #wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
+  .wslot{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:6px 4px;cursor:pointer;text-align:center;font-size:11px;color:#9aa4ad}
+  .wslot img{width:100%;height:46px;object-fit:contain;display:block;margin-bottom:4px}
+  .wslot.active{border-color:#d9a441;color:#d9a441}.wslot:hover{border-color:#6b7680}
+  #wInfo{font-size:13px;color:#c9d1d8;margin-top:8px;min-height:18px}
   #detail{display:grid;grid-template-columns:200px 1fr 170px;gap:18px;align-items:center}
   #detail .portrait{width:200px;height:200px;background:radial-gradient(#33302a,#141310);border-radius:12px}
   #detail .full{height:250px;justify-self:center}
@@ -63,6 +68,9 @@
     </div>
     <img class="full pix" id="dFull" alt="">
   </div>
+  <h2 style="margin:18px 0 0">Wähle deine Waffe</h2>
+  <div id="wgrid"></div>
+  <div id="wInfo"></div>
   <div class="row">
     <button class="sec" id="btnBack">Zurück</button>
     <button id="btnStart" disabled>Einsatz starten</button>
@@ -92,6 +100,17 @@ const CHARACTERS = [
 ];
 
 
+/* ---------- Waffen (eigene Entwürfe, assets/waffen) ---------- */
+const WEAPONS = [
+  {id:'sturmgewehr',           name:'SG-7 Ranger',  typ:'Sturmgewehr',           rate:9,  dmg:12, speed:15, pellets:1, spread:0.02, info:'Allrounder: schnell und zuverlässig.'},
+  {id:'maschinenpistole',      name:'MP-9 Wiesel',  typ:'Maschinenpistole',      rate:5,  dmg:7,  speed:14, pellets:1, spread:0.08, info:'Sehr schnelles Feuer, wenig Schaden pro Schuss.'},
+  {id:'scharfschuetzengewehr', name:'LR-50 Adler',  typ:'Scharfschützengewehr',  rate:38, dmg:70, speed:26, pellets:1, spread:0,    pierce:true, info:'Langsam, aber jede Kugel durchschlägt mehrere Gegner.'},
+  {id:'schrotflinte',          name:'SF-12 Keiler', typ:'Schrotflinte',          rate:30, dmg:11, speed:14, pellets:6, spread:0.12, life:26, info:'6 Schrotkugeln auf kurze Entfernung.'},
+  {id:'pistole',               name:'P-45 Hornisse',typ:'Pistole',               rate:12, dmg:17, speed:16, pellets:1, spread:0.01, info:'Leicht und genau, kräftige Treffer.'},
+  {id:'mg',                    name:'LMG-3 Bär',    typ:'Leichtes MG',           rate:4,  dmg:8,  speed:15, pellets:1, spread:0.06, info:'Dauerfeuer ohne Pause, etwas ungenau.'},
+  {id:'raketenwerfer',         name:'RW-1 Donner',  typ:'Raketenwerfer',         rate:55, dmg:45, speed:9,  pellets:1, spread:0,    blast:95, info:'Rakete mit großer Explosion.'},
+];
+
 /* ---------- Bilder laden ---------- */
 const IMG = {};
 function img(src){const i=new Image(); i.src=src; return i;}
@@ -99,6 +118,7 @@ for (const c of CHARACTERS){
   const a = ASSETS[c.id] || {};
   IMG[c.id] = {full: img(a.full||''), portrait: img(a.portrait||''), icon: img(a.icon||'')};
 }
+const WIMG = {}; for (const w of WEAPONS) WIMG[w.id] = img((ASSETS.waffen||{})[w.id]||'');
 
 /* ---------- Charakterauswahl ---------- */
 let selectedId = null;
@@ -119,6 +139,21 @@ function buildGrid(){
 const select = {};
 for (const c of CHARACTERS) select[c.id] = () => selectCharacter(c.id);
 
+let selectedWeapon = 'sturmgewehr';
+function buildWeapons(){
+  const g = $('wgrid'); g.innerHTML='';
+  for (const w of WEAPONS){
+    const d = document.createElement('div'); d.className='wslot'; d.dataset.id=w.id; d.title=w.typ;
+    d.innerHTML = `<img class="pix" src="${WIMG[w.id].src}" alt="${w.name}"><div><b>${w.name}</b></div><div>${w.typ}</div>`;
+    d.addEventListener('click', ()=>selectWeapon(w.id)); g.appendChild(d);
+  }
+}
+function selectWeapon(id){
+  const w = WEAPONS.find(x=>x.id===id); if(!w) return; selectedWeapon=id;
+  document.querySelectorAll('.wslot').forEach(s=>s.classList.toggle('active', s.dataset.id===id));
+  $('wInfo').innerHTML = `<b>${w.name}</b> (${w.typ}): ${w.info}`;
+}
+
 function selectCharacter(id){
   const c = CHARACTERS.find(x=>x.id===id); if(!c) return;
   selectedId = id;
@@ -134,7 +169,7 @@ function selectCharacter(id){
 $('btnToSelect').onclick = ()=>{ show('sSelect'); };
 $('btnBack').onclick = ()=>show('sTitle');
 $('btnStart').onclick = ()=>{ if(selectedId) startGame(selectedId); };
-buildGrid();
+buildGrid(); buildWeapons(); selectWeapon('sturmgewehr');
 
 /* ---------- Spiel: seitlich scrollender Run-and-Gun ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -169,7 +204,7 @@ const LEVELS = [
 
 function startGame(id){
   const c = CHARACTERS.find(x=>x.id===id);
-  G = {c, level:0, score:0, lives:3, fx:[], paused:false};
+  G = {c, w:WEAPONS.find(x=>x.id===selectedWeapon)||WEAPONS[0], level:0, score:0, lives:3, fx:[], paused:false};
   loadLevel(0);
   show('game'); if(!raf) loop();
 }
@@ -230,7 +265,11 @@ function aimAngle(){
 }
 function shoot(a, spread=0){
   const m=muzzle(); a+=spread;
-  G.bullets.push({x:m.x,y:m.y,vx:Math.cos(a)*15,vy:Math.sin(a)*15,dmg:G.c.dmg,life:70});
+  const w=G.w, dmg=Math.round(w.dmg*G.c.dmg/13);
+  for(let i=0;i<w.pellets;i++){
+    const s=a+(w.pellets>1?(i-(w.pellets-1)/2)*w.spread:(Math.random()-0.5)*2*w.spread);
+    G.bullets.push({x:m.x,y:m.y,vx:Math.cos(s)*w.speed,vy:Math.sin(s)*w.speed,dmg,life:w.life||70,pierce:!!w.pierce,blast:w.blast||0,rocket:!!w.blast,hits:[]});
+  }
 }
 function useAbility(){
   if(!G || G.state!=='play' || G.paused || G.p.abCd>0) return;
@@ -300,7 +339,7 @@ function update(){
   if(G.slow>0) G.slow--;
 
   // Schießen
-  if((mouse.down||keys.KeyJ) && p.fireCd<=0){ shoot(aimAngle()); p.fireCd = p.rapid>0 ? Math.ceil(c.rate/2) : c.rate; }
+  if((mouse.down||keys.KeyJ) && p.fireCd<=0){ shoot(aimAngle()); const fr=Math.max(3,Math.round(G.w.rate*c.rate/10)); p.fireCd = p.rapid>0 ? Math.ceil(fr/2) : fr; }
 
   // Gegner
   const sl = G.slow>0?0.4:1;
@@ -326,9 +365,11 @@ function update(){
   // Kugeln
   const all = [...G.enemies.filter(e=>e.awake), ...(G.boss&&!G.boss.dead?[G.boss]:[])];
   for(const b of G.bullets){ b.x+=b.vx; b.y+=b.vy; b.life--;
-    if(b.y>FLOOR) b.life=0;
+    if(b.y>FLOOR){ if(b.blast){ for(const o of all){ const oy=o.kind==='walker'?o.y-o.h/2:o.y; if(Math.hypot(o.x-b.x,oy-b.y)<b.blast+o.w/2) hit(o,b.dmg);} boom(b.x,FLOOR,'#d9a441',30);} b.life=0; }
     for(const e of all){ const ey = e.kind==='walker'? e.y-e.h : e.y-e.h/2;
-      if(!e.dead && rectHit(e.x-e.w/2,ey,e.w,e.h,b.x-3,b.y-3,6,6)){ hit(e,b.dmg); b.life=0; break; } } }
+      if(!e.dead && !b.hits.includes(e) && rectHit(e.x-e.w/2,ey,e.w,e.h,b.x-3,b.y-3,6,6)){
+        if(b.blast){ for(const o of all){ const oy=o.kind==='walker'?o.y-o.h/2:o.y; if(Math.hypot(o.x-b.x,oy-b.y)<b.blast+o.w/2) hit(o,b.dmg); } boom(b.x,b.y,'#d9a441',40); b.life=0; break; }
+        hit(e,b.dmg); b.hits.push(e); if(!b.pierce){ b.life=0; break; } } } }
   G.bullets=G.bullets.filter(b=>b.life>0);
   for(const b of G.eBullets){ b.x+=b.vx*sl; b.y+=b.vy*sl; if(b.g){ b.vy+=0.15*sl; }
     if(rectHit(p.x-PW/2,p.y-PH,PW,PH,b.x-5,b.y-5,10,10)){ b.gone=true; damage(b.dmg); }
@@ -505,6 +546,8 @@ function drawHud(){
   ctx.fillStyle=PAL.ink; ctx.fillRect(92,38,220,10); ctx.fillStyle='#7f9a4a'; ctx.fillRect(92,38,220*p.hp/c.hp,10);
   ctx.fillStyle=PAL.ink; ctx.fillRect(92,54,220,6); ctx.fillStyle='#8aa6b8'; ctx.fillRect(92,54,220*(1-p.abCd/c.cd),6);
   ctx.fillStyle='#d8d0bc'; ctx.font='12px Consolas, monospace'; ctx.fillText(p.abCd>0?'Spezial lädt …':'Spezial bereit (Q): '+c.ability,92,78);
+  panel(330,10,150,50); ctx.imageSmoothingEnabled=false; { const wi=WIMG[G.w.id]; if(wi.width){ const sc=Math.min(130/wi.width,28/wi.height); ctx.drawImage(wi,340,14,Math.round(wi.width*sc),Math.round(wi.height*sc)); } }
+  ctx.fillStyle='#d8d0bc'; ctx.font='11px Consolas, monospace'; ctx.fillText(G.w.name,340,55);
   panel(W-230,10,220,66);
   ctx.textAlign='right'; ctx.font='bold 18px Consolas, monospace'; ctx.fillStyle='#e8e2d0'; ctx.fillText('PUNKTE '+G.score, W-18, 32);
   ctx.font='13px Consolas, monospace'; ctx.fillStyle='#bfb59c'; ctx.fillText(L.name, W-18, 52); ctx.textAlign='left';
@@ -531,7 +574,7 @@ function draw(){
   ctx.imageSmoothingEnabled=false; ctx.drawImage(lo,0,0,W,H);
   if(G.state!=='over') drawPlayer();
   ctx.save(); ctx.translate(-Math.round(G.cam),0);
-  for(const b of G.bullets){ ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-5,Math.round(b.y)-3,10,6); ctx.fillStyle=PAL.lamp; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-1,6,2); }
+  for(const b of G.bullets){ if(b.rocket){ ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-9,Math.round(b.y)-5,18,10); ctx.fillStyle='#666b48'; ctx.fillRect(Math.round(b.x)-7,Math.round(b.y)-3,12,6); ctx.fillStyle=PAL.red; ctx.fillRect(Math.round(b.x)+5,Math.round(b.y)-3,2,6); ctx.fillStyle=PAL.amber; ctx.fillRect(Math.round(b.x-b.vx)-4,Math.round(b.y-b.vy)-2,4,4); continue; } ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-5,Math.round(b.y)-3,10,6); ctx.fillStyle=PAL.lamp; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-1,6,2); }
   for(const b of G.eBullets){ ctx.fillStyle=PAL.ink; ctx.fillRect(Math.round(b.x)-5,Math.round(b.y)-5,10,10); ctx.fillStyle=PAL.red; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,6,6); ctx.fillStyle='#f0a080'; ctx.fillRect(Math.round(b.x)-3,Math.round(b.y)-3,2,2); }
   for(const f of G.fx){ if(f.type==='p'){ctx.fillStyle=f.col; ctx.fillRect(Math.round(f.x/2)*2,Math.round(f.y/2)*2,4,4);} else {ctx.fillStyle='#7f9a4a'; ctx.font='bold 18px Consolas, monospace'; ctx.fillText(f.txt,f.x,f.y);} }
   ctx.restore();
