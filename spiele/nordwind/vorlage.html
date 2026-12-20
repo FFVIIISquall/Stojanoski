@@ -65,6 +65,8 @@
   .mis.sel{border-color:#d9a441}.mis.lock{opacity:.5;cursor:default}.mis.done b::after{content:' ✓ erledigt';color:#7f9a4a;font-weight:400}
   #mInfo{color:#c9d1d8;font-size:14px;line-height:1.45;min-height:64px;margin:4px 0}
   @media (max-width:760px){ #mapWrap{grid-template-columns:1fr} #mapCv{width:100%} }
+  #logoRow{display:flex;gap:20px;align-items:center;margin-bottom:14px}
+  #logoRow img{width:min(170px,28vw);height:auto;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
   .story{line-height:1.5;color:#c9d1d8}
   kbd{background:#3a3528;border-radius:4px;padding:1px 6px;font-size:13px}
 </style>
@@ -74,8 +76,8 @@
 
 <!-- Titel -->
 <div class="screen" id="sTitle">
-  <h1>Einheit Task Force 089</h1>
-  <p class="sub">Einsatz in Neuperlach – ein Pixel-Actionspiel</p>
+  <div id="logoRow"><img id="logoImg" alt="Task Force 089" src=""><div><h1>Einheit Task Force 089</h1>
+  <p class="sub">Einsatz in Neuperlach – ein Pixel-Actionspiel</p></div></div>
   <p class="story">In Neuperlach hat eine Schule plötzlich aufgehört zu arbeiten. Niemand weiß warum. Das Hauptquartier berichtet, dass sich dort zombie-ähnliche Personen aufhalten sollen.</p>
   <p class="story"><b>Ihre Mission, sollten Sie sie annehmen:</b> Identifizieren der Bedrohung, Zurückgewinnen der Anlage.</p>
   <p class="story"><b>Huha!</b></p>
@@ -136,6 +138,8 @@
 <script>
 /* Grafiken: aus der Vorlage der Lehrkraft ausgeschnitten (assets/characters/taskforce141) */
 const ASSETS = /*ASSETS*/{};
+if (ASSETS.logo) $logoInit();
+function $logoInit(){ document.getElementById('logoImg').src = ASSETS.logo; }
 
 /* ---------- Figuren (eigene Rufnamen, Grafik-ID = Dateiname) ---------- */
 const CHARACTERS = [
