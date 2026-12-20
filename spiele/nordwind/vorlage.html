@@ -56,6 +56,15 @@
   body.touch canvas{touch-action:none}
   #drehen{display:none;text-align:center;color:#d9a441;padding:8px}
   @media (orientation:portrait){ body.touch #drehen{display:block} }
+  #sMap{width:min(1100px,100%)}
+  #mapWrap{display:grid;grid-template-columns:auto minmax(250px,1fr);gap:18px;align-items:start}
+  #mapCv{width:min(100%,max(300px,calc((100vh - 170px)*0.835)));width:min(100%,max(300px,calc((100dvh - 170px)*0.835)));aspect-ratio:618/740;border:2px solid #3a3528;border-radius:8px;background:#2f3626;cursor:pointer;touch-action:manipulation;image-rendering:auto}
+  #mList{display:flex;flex-direction:column;gap:8px}
+  .mis{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:9px 11px;cursor:pointer}
+  .mis b{display:block;color:#d9a441}.mis small{color:#9aa4ad;display:block;margin-top:2px}
+  .mis.sel{border-color:#d9a441}.mis.lock{opacity:.5;cursor:default}.mis.done b::after{content:' ✓ erledigt';color:#7f9a4a;font-weight:400}
+  #mInfo{color:#c9d1d8;font-size:14px;line-height:1.45;min-height:64px;margin:4px 0}
+  @media (max-width:760px){ #mapWrap{grid-template-columns:1fr} #mapCv{width:100%} }
   .story{line-height:1.5;color:#c9d1d8}
   kbd{background:#3a3528;border-radius:4px;padding:1px 6px;font-size:13px}
 </style>
@@ -94,11 +103,24 @@
   <div id="wInfo"></div>
   <div class="row">
     <button class="sec" id="btnBack">Zurück</button>
-    <button id="btnStart" disabled>Einsatz starten</button>
+    <button id="btnStart" disabled>Weiter zur Karte</button>
   </div>
 </div>
 
 <!-- Spiel -->
+<!-- Einsatzkarte -->
+<div class="screen hidden" id="sMap">
+  <h2>Einsatzkarte – Neuperlach</h2>
+  <div id="mapWrap">
+    <canvas id="mapCv" width="1236" height="1480"></canvas>
+    <div>
+      <div id="mList"></div>
+      <div id="mInfo"></div>
+      <div class="row"><button class="sec" id="mBack">Zur Auswahl</button><button id="mGo">Einsatz starten</button></div>
+    </div>
+  </div>
+</div>
+
 <div id="game" class="hidden">
   <div id="drehen">Tipp: Dreh dein Gerät quer, dann ist das Spielfeld größer.</div>
   <canvas id="cv" width="960" height="540"></canvas>
@@ -150,7 +172,7 @@ const WIMG = {}; for (const w of WEAPONS) WIMG[w.id] = img((ASSETS.waffen||{})[w
 /* ---------- Charakterauswahl ---------- */
 let selectedId = null;
 const $ = id => document.getElementById(id);
-function show(id){ for(const s of ['sTitle','sSelect','game']) $(s).classList.toggle('hidden', s!==id); document.body.classList.toggle('playing', id==='game'); }
+function show(id){ for(const s of ['sTitle','sSelect','sMap','game']) $(s).classList.toggle('hidden', s!==id); document.body.classList.toggle('playing', id==='game'||id==='sMap'); if(id==='sMap') mapLoop(); }
 
 function buildGrid(){
   const g = $('grid'); g.innerHTML='';
@@ -209,7 +231,7 @@ let G = null, keys = {}, mouse = {x:W, y:FLOOR-80, down:false, used:false}, raf 
 
 /* Level: Plattformen [x, y, breite], Gegner [art, x, y?], Boss am Ende */
 const LEVELS = [
-  { name:'Einsatz 1: Schulhof', text:'Infiltrieren Sie die Schule: Kämpfen Sie sich über den Schulhof bis zum Eingang durch.',
+  { name:'Einsatz 1: Bezirkssportanlage Perlach-West', text:'Sichern Sie die Sportanlage und kämpfen Sie sich in Richtung Schule vor.',
     sky:['#14171a','#3e4038'], hill:'#1d1f1a', ground:'#3a3326', len:5200,
     plats:[[600,370,160],[900,300,140],[1500,360,200],[2100,330,160],[2400,260,140],[3100,350,220],[3700,300,160],[4100,360,180]],
     foes:[['walker',700],['walker',950],['drone',1150,200],['turret',1500,360],['walker',1700],['drone',1900,170],['walker',2150],['turret',2400,260],
@@ -222,7 +244,7 @@ const LEVELS = [
           ['walker',2200],['drone',2500,180],['walker',2700],['turret',3000,230],['drone',3200,140],['walker',3300],['walker',3550],['drone',3800,200],['turret',4100,280],
           ['walker',4300],['drone',4500,160],['drone',4600,240],['walker',4800],['turret',5000,280]],
     boss:{kind:'crab', hp:1000} },
-  { name:'Einsatz 3: Die Anlage', text:'Machen Sie die Bedrohung aus und gewinnen Sie die Kontrolle über die Anlage.',
+  { name:'Einsatz 3: Mittelschule Strehleranger', text:'Machen Sie die Bedrohung aus und gewinnen Sie die Kontrolle über die Anlage.',
     sky:['#0e0b0a','#4a2a1c'], hill:'#1a1310', ground:'#2e241c', len:6400,
     plats:[[450,360,200],[750,290,160],[1100,360,180],[1400,270,160],[1900,330,220],[2300,250,160],[2700,350,200],[3100,280,180],[3600,340,240],[4000,260,160],[4500,330,200],[4900,250,180],[5400,340,200]],
     foes:[['walker',600],['turret',750,290],['drone',900,180],['walker',1150],['walker',1250],['turret',1400,270],['drone',1600,150],['drone',1700,220],['walker',1950],['turret',2300,250],
@@ -234,9 +256,10 @@ const LEVELS = [
 function startGame(id){
   const c = CHARACTERS.find(x=>x.id===id);
   G = {c, w:WEAPONS.find(x=>x.id===selectedWeapon)||WEAPONS[0], level:0, score:0, lives:3, fx:[], paused:false};
-  loadLevel(0);
-  show('game'); if(!raf) loop();
+  G.done=[false,false,false]; G.state='map';
+  openMap();
 }
+function startMission(lv){ loadLevel(lv); show('game'); if(!raf) loop(); }
 function loadLevel(n){
   const L = LEVELS[n];
   G.level=n; G.state='intro'; G.t=0; G.cam=0; G.slow=0;
@@ -345,7 +368,7 @@ function landOn(o, prevY, h){          // landet o auf Boden oder Plattform?
 function update(){
   G.t++;
   if(G.state==='intro'){ if(G.t>130){ G.state='play'; G.t=0; } return; }
-  if(G.state==='levelDone'){ updateFx(); if(G.t>170){ if(G.level<LEVELS.length-1){ G.score+=500; loadLevel(G.level+1);} else G.state='win'; } return; }
+  if(G.state==='levelDone'){ updateFx(); if(G.t>170){ G.done[G.level]=true; G.score+=500; if(G.done.every(Boolean)) G.state='win'; else { G.state='map'; openMap(); } } return; }
   if(G.state!=='play' || G.paused) return;
   const p=G.p, c=G.c, L=LEVELS[G.level];
 
@@ -644,7 +667,7 @@ function draw(){
   drawHud();
   const L=LEVELS[G.level];
   if(G.state==='intro') banner(L.name, L.text);
-  if(G.state==='levelDone') banner('Gebiet gesichert!', G.level<LEVELS.length-1?'Weiter zum nächsten Einsatz …':'');
+  if(G.state==='levelDone') banner('Gebiet gesichert!', G.done.every((d,i)=>d||i===G.level)?'':'Zurück zur Karte …');
   if(G.paused) banner('Pause','Drücke P zum Weiterspielen');
   if(G.state==='over') banner('Einsatz gescheitert', `Punkte: ${G.score} · Klick oder Enter: neuer Versuch · Esc: Figur wechseln`);
   if(G.state==='win') banner('Mission erfüllt!', `Die Anlage ist unter Kontrolle. Huha! Punkte: ${G.score} · Klick oder Enter: nochmal`);
@@ -679,6 +702,102 @@ cv.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.touches[0]; 
   if(G && (G.state==='over'||G.state==='win')) startGame(G.c.id); },{passive:false});
 cv.addEventListener('touchmove',e=>{ e.preventDefault(); Object.assign(mouse,toCanvas(e.touches[0])); },{passive:false});
 cv.addEventListener('touchend',e=>{ e.preventDefault(); if(!e.touches.length) mouse.down=false; },{passive:false});
+
+/* ---------- Einsatzkarte: eigene schematische Zeichnung im Stil einer Militärkarte ---------- */
+const MAP_W=618, MAP_Y0=20, MAP_H=740;
+const MISSIONS=[
+  {lv:0, pos:[352,640], ort:'Bezirkssportanlage Perlach-West', info:'Einsatz 1: Sichern Sie die Sportanlage im Süden und rücken Sie gegen die Schule vor.'},
+  {lv:1, pos:[245,335], ort:'Position folgt', pending:true, info:'Einsatz 2: Der genaue Ort wird noch festgelegt (vorläufige Markierung). Wird nach Einsatz 1 freigeschaltet.'},
+  {lv:2, pos:[195,117], ort:'Mittelschule Strehleranger', main:true, info:'Einsatz 3 – Hauptziel: Identifizieren Sie die Bedrohung und gewinnen Sie die Anlage zurück.'},
+];
+let mapSel=0, mapBase=null;
+const unlocked=i=>i===0||G.done[i-1];
+function mapPaint(){                          // statische Kartenebene, einmal gezeichnet
+  const c=document.createElement('canvas'); c.width=MAP_W*2; c.height=MAP_H*2; const g=c.getContext('2d');
+  g.scale(2,2); g.translate(0,-MAP_Y0);
+  g.fillStyle='#2f3626'; g.fillRect(0,MAP_Y0,MAP_W,MAP_H);
+  // Papierkörnung
+  g.fillStyle='rgba(0,0,0,.10)'; for(let i=0;i<2600;i++){ g.fillRect((i*73)%MAP_W,MAP_Y0+(i*191)%MAP_H,1,1); }
+  const hatch=(poly,fill,line)=>{ g.save(); g.beginPath(); poly.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.fillStyle=fill; g.fill(); g.clip();
+    g.strokeStyle=line; g.lineWidth=1; for(let k=-800;k<1200;k+=7){ g.beginPath(); g.moveTo(k,MAP_Y0); g.lineTo(k+MAP_H,MAP_Y0+MAP_H); g.stroke(); } g.restore();
+    g.strokeStyle='#5d6e45'; g.lineWidth=1; g.beginPath(); poly.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.stroke(); };
+  // Grünflächen
+  hatch([[0,160],[48,162],[64,195],[76,300],[80,470],[130,482],[360,498],[372,505],[376,535],[0,535]],'#37442a','#41512f');
+  hatch([[0,562],[618,562],[618,615],[395,615],[380,640],[378,780],[340,845],[300,894],[0,894]],'#3a4a2c','#455634');
+  // Sportplätze
+  g.strokeStyle='#8a9a68'; g.lineWidth=1.2; for(const r of [[46,676,114,200],[162,676,138,200],[302,676,60,200]]){ g.strokeRect(...r); g.beginPath(); g.moveTo(r[0]+r[2]/2,r[1]); g.lineTo(r[0]+r[2]/2,r[1]+r[3]); g.stroke(); }
+  // Straßen
+  const road=(pts,w,col,casing=true)=>{ const path=()=>{ g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); };
+    g.lineJoin='round'; g.lineCap='round'; if(casing){ path(); g.strokeStyle='#14170f'; g.lineWidth=w+3; g.stroke(); } path(); g.strokeStyle=col; g.lineWidth=w; g.stroke(); };
+  const minor='#767152', major='#a39d72';
+  for(const l of [[[130,262],[150,330],[165,383]],[[222,385],[220,468]],[[270,385],[262,440],[255,468]],[[80,405],[120,408],[130,470]],[[300,215],[318,300],[320,383]],[[505,40],[585,40]],[[545,140],[545,200]],[[505,275],[555,275]],[[510,300],[560,300],[560,345]],[[430,213],[430,150]],[[228,0],[228,185]],[[150,165],[150,215]]]) road(l,3,minor,false);
+  road([[190,180],[345,187]],5,minor); road([[430,213],[618,213]],5,minor);
+  road([[130,383],[618,383]],8,major); road([[345,0],[345,495]],9,major);
+  road([[0,548],[618,548]],24,'#8a8560');
+  g.strokeStyle='#14170f'; g.lineWidth=1; g.setLineDash([7,6]); g.beginPath(); g.moveTo(0,548); g.lineTo(618,548); g.stroke(); g.setLineDash([]);
+  // Gewässer
+  g.beginPath(); [[375,0],[385,60],[395,130],[385,190],[365,250],[360,300],[365,380],[365,450],[375,520],[378,560],[380,640],[375,720],[375,780],[340,840],[300,894]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+  g.strokeStyle='#4d7a88'; g.lineWidth=5; g.lineJoin='round'; g.stroke();
+  // Raster mit Koordinaten
+  g.strokeStyle='rgba(217,164,65,.20)'; g.lineWidth=1; g.font='bold 11px Consolas, monospace'; g.fillStyle='rgba(217,164,65,.85)';
+  for(let i=0;i<7;i++){ const x=i*100; g.beginPath(); g.moveTo(x,MAP_Y0); g.lineTo(x,MAP_Y0+MAP_H); g.stroke(); g.fillText('ABCDEFG'[i],x+4,MAP_Y0+12); }
+  for(let j=0;j<8;j++){ const y=MAP_Y0+j*100; g.beginPath(); g.moveTo(0,y); g.lineTo(MAP_W,y); g.stroke(); g.fillText(String(j+1),4,y+13+(j?0:12)); }
+  // Beschriftung
+  g.fillStyle='#d8d0bc'; g.font='bold 12px Consolas, monospace'; g.fillText('STÄNDLERSTRASSE',28,553);
+  g.font='11px Consolas, monospace'; g.fillStyle='#b9b48a'; g.fillText('FC Perlach 1925 e.V.',230,812); g.fillText('Zum Perlacher Bachgarten',265,731);
+  g.save(); g.translate(402,330); g.rotate(-Math.PI/2); g.fillStyle='#7fb0be'; g.fillText('BACHLAUF',0,0); g.restore();
+  // Kompassrose
+  g.save(); g.translate(52,92); g.strokeStyle='#d8d0bc'; g.fillStyle='#14170f'; g.lineWidth=1.5; g.beginPath(); g.arc(0,0,26,0,6.28); g.fill(); g.stroke();
+  g.fillStyle='#d8d0bc'; g.beginPath(); g.moveTo(0,-22); g.lineTo(6,0); g.lineTo(-6,0); g.closePath(); g.fill(); g.fillStyle='#8a8560'; g.beginPath(); g.moveTo(0,22); g.lineTo(6,0); g.lineTo(-6,0); g.closePath(); g.fill();
+  g.fillStyle='#d9a441'; g.font='bold 12px Consolas, monospace'; g.textAlign='center'; g.fillText('N',0,-30); g.restore();
+  // Titelblock
+  g.fillStyle='rgba(20,23,15,.92)'; g.fillRect(430,30,178,56); g.strokeStyle='#d9a441'; g.lineWidth=1; g.strokeRect(430.5,30.5,177,55);
+  g.fillStyle='#d9a441'; g.font='bold 12px Consolas, monospace'; g.fillText('LAGEPLAN NEUPERLACH',438,48);
+  g.fillStyle='#d8d0bc'; g.font='11px Consolas, monospace'; g.fillText('Task Force 089',438,63); g.fillStyle='#c8402e'; g.fillText('VERTRAULICH',438,78);
+  // Rahmen
+  g.strokeStyle='#d9a441'; g.lineWidth=3; g.strokeRect(1.5,MAP_Y0+1.5,MAP_W-3,MAP_H-3);
+  return c;
+}
+function drawMap(tm){
+  const cv=$('mapCv'), g=cv.getContext('2d'); if(!mapBase) mapBase=mapPaint();
+  g.setTransform(1,0,0,1,0,0); g.drawImage(mapBase,0,0); g.setTransform(2,0,0,2,0,-MAP_Y0*2);
+  // Route zwischen den Einsätzen
+  g.strokeStyle='#d9a441'; g.lineWidth=2; g.setLineDash([8,6]); g.lineDashOffset=-tm/60; g.beginPath(); MISSIONS.forEach((m,i)=>i?g.lineTo(...m.pos):g.moveTo(...m.pos)); g.stroke(); g.setLineDash([]);
+  MISSIONS.forEach((m,i)=>{
+    const [x,y]=m.pos, sel=i===mapSel, lock=!unlocked(i), done=G.done[i], pulse=(Math.sin(tm/260)+1)/2;
+    const col = m.main ? '#d94a36' : (lock?'#8a8560':'#d9a441');
+    g.save(); g.translate(x,y);
+    if(!lock||m.main){ g.strokeStyle=col; g.globalAlpha=.55*(1-pulse*.6); g.lineWidth=2; g.beginPath(); g.arc(0,0,(m.main?20:15)+pulse*(m.main?14:9),0,6.28); g.stroke(); g.globalAlpha=1; }
+    g.lineWidth=m.main?3:2.5; g.strokeStyle=col; g.fillStyle='rgba(20,23,15,.88)'; if(m.pending) g.setLineDash([4,3]);
+    g.beginPath(); g.arc(0,0,m.main?15:12,0,6.28); g.fill(); g.stroke(); g.setLineDash([]);
+    g.beginPath(); const r=m.main?24:19; for(const [a,b,c2,d] of [[-r,0,-r+8,0],[r,0,r-8,0],[0,-r,0,-r+8],[0,r,0,r-8]]){ g.moveTo(a,b); g.lineTo(c2,d); } g.stroke();
+    g.fillStyle=done?'#7f9a4a':col; g.font='bold 14px Consolas, monospace'; g.textAlign='center'; g.fillText(done?'✓':(m.pending?'?':String(i+1)),0,5);
+    if(sel){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.strokeRect(-30,-30,60,60); }
+    g.restore();
+    // Beschriftung
+    const l1='EINSATZ '+(i+1)+(done?'  ✓':''), l2=m.ort; g.font='bold 12px Consolas, monospace'; const w=Math.max(g.measureText(l2).width,g.measureText(l1).width)+14;
+    const right = i!==0; const bx = right? x+28 : x-28-w, by = y-18;
+    g.fillStyle='rgba(20,23,15,.92)'; g.fillRect(bx,by,w,36); g.strokeStyle=col; g.lineWidth=1; g.strokeRect(bx+.5,by+.5,w-1,35);
+    g.textAlign='left'; g.fillStyle=col; g.fillText(l1,bx+7,by+14); g.fillStyle='#e8e2d0'; g.fillText(l2,bx+7,by+29);
+  });
+}
+let mapRaf=0;
+function mapLoop(){ if(mapRaf) return; const f=tm=>{ if($('sMap').classList.contains('hidden')||!G){ mapRaf=0; return; } drawMap(tm); mapRaf=requestAnimationFrame(f); }; mapRaf=requestAnimationFrame(f); }
+function mapSelect(i){ mapSel=i; renderMapPanel(); }
+function renderMapPanel(){
+  const lst=$('mList'); lst.innerHTML='';
+  MISSIONS.forEach((m,i)=>{ const d=document.createElement('div'); d.className='mis'+(i===mapSel?' sel':'')+(!unlocked(i)?' lock':'')+(G.done[i]?' done':'');
+    d.innerHTML=`<b>${LEVELS[m.lv].name}</b><small>${unlocked(i)?(m.pending?'Ort folgt – vorläufige Markierung':'bereit'):'gesperrt – erst Einsatz '+i+' abschließen'}</small>`;
+    d.addEventListener('click',()=>mapSelect(i)); lst.appendChild(d); });
+  const m=MISSIONS[mapSel]; $('mInfo').textContent=m.info;
+  $('mGo').disabled=!unlocked(mapSel); $('mGo').textContent=G.done[mapSel]?'Einsatz wiederholen':'Einsatz starten';
+}
+function openMap(){ mapSel=Math.max(0,G.done.findIndex(d=>!d)); show('sMap'); renderMapPanel(); }
+$('mapCv').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*MAP_W, y=(e.clientY-r.top)/r.height*MAP_H+MAP_Y0;
+  let best=-1,bd=40; MISSIONS.forEach((m,i)=>{ const d=Math.hypot(m.pos[0]-x,m.pos[1]-y); if(d<bd){bd=d;best=i;} }); if(best>=0) mapSelect(best); });
+$('mGo').addEventListener('click',()=>{ if(G && unlocked(mapSel)) startMission(MISSIONS[mapSel].lv); });
+$('mBack').addEventListener('click',()=>{ G=null; show('sSelect'); });
+addEventListener('keydown',e=>{ if(!$('sMap').classList.contains('hidden')){ if(e.code==='Escape'){ G=null; show('sSelect'); } if((e.code==='Enter'||e.code==='Space') && G && unlocked(mapSel)){ e.preventDefault(); startMission(MISSIONS[mapSel].lv); } } });
 
 function loop(){ raf=requestAnimationFrame(loop); if(!G || $('game').classList.contains('hidden')) return; update(); draw(); }
 </script>
