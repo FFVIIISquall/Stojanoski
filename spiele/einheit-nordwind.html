@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Einheit Nordwind – Drohnenalarm</title>
+<title>Einheit Strehleranger – Neuperlach</title>
 <meta name="claude:search" content="Ein seitlich scrollendes Pixel-Actionspiel: Man wählt eine von sieben Figuren und eine Waffe und kämpft sich durch drei Einsätze gegen Drohnen, Laufroboter und Bosse. Dunkle Militärfarben, Pixel-Grafik, Steuerung per Tastatur, Maus oder Touch-Tasten. Run-and-Gun, Retro-Shooter.">
 <style>
   *{box-sizing:border-box}
@@ -65,9 +65,11 @@
 
 <!-- Titel -->
 <div class="screen" id="sTitle">
-  <h1>Einheit Nordwind</h1>
-  <p class="sub">Drohnenalarm – ein Pixel-Actionspiel</p>
-  <p class="story">Im Grenzland hat eine verlassene Fabrik plötzlich wieder angefangen zu arbeiten. Niemand steuert sie, doch jede Nacht schwärmen neue Drohnen und Laufroboter aus. Die Einheit Nordwind soll den Funkturm sichern, den Staudamm schützen und am Ende die Fabrik abschalten.</p>
+  <h1>Einheit Strehleranger</h1>
+  <p class="sub">Einsatz im Grenzland Neuperlach – ein Pixel-Actionspiel</p>
+  <p class="story">Im Grenzland Neuperlach hat eine Schule plötzlich aufgehört zu arbeiten. Niemand weiß, warum. Es heißt nur, dass sich dort zombieähnliche Personen aufhalten sollen.</p>
+  <p class="story"><b>Ihre Mission, sollten Sie sie annehmen:</b> Infiltrieren Sie die Schule, machen Sie die Bedrohung aus und gewinnen Sie die Kontrolle über die Anlage zurück.</p>
+  <p class="story"><b>Huha!</b></p>
   <p class="story"><b>So spielst du:</b> Lauf nach rechts durch drei Gebiete, schalte alle Gegner aus und besiege am Ende jedes Gebiets den Boss. Du hast 3 Leben.</p>
   <p class="story"><b>Steuerung:</b> <kbd>A</kbd>/<kbd>D</kbd> laufen · <kbd>Leertaste</kbd> springen (<kbd>S</kbd> + <kbd>Leertaste</kbd>: von der Plattform fallen) · <b>Maus</b> zielen und klicken zum Schießen · oder <kbd>J</kbd> schießen und mit <kbd>W</kbd>/<kbd>S</kbd> schräg oder nach oben zielen · <kbd>Q</kbd> Spezialfähigkeit · <kbd>P</kbd> Pause</p>
   <div class="row"><button id="btnToSelect">Zur Charakterauswahl</button></div>
@@ -205,20 +207,20 @@ let G = null, keys = {}, mouse = {x:W, y:FLOOR-80, down:false, used:false}, raf 
 
 /* Level: Plattformen [x, y, breite], Gegner [art, x, y?], Boss am Ende */
 const LEVELS = [
-  { name:'Einsatz 1: Funkturm', text:'Kämpf dich bis zum Funkturm durch und schalte den Wachroboter ab.',
+  { name:'Einsatz 1: Schulhof', text:'Infiltrieren Sie die Schule: Kämpfen Sie sich über den Schulhof bis zum Eingang durch.',
     sky:['#14171a','#3e4038'], hill:'#1d1f1a', ground:'#3a3326', len:5200,
     plats:[[600,370,160],[900,300,140],[1500,360,200],[2100,330,160],[2400,260,140],[3100,350,220],[3700,300,160],[4100,360,180]],
     foes:[['walker',700],['walker',950],['drone',1150,200],['turret',1500,360],['walker',1700],['drone',1900,170],['walker',2150],['turret',2400,260],
           ['walker',2600],['drone',2800,220],['walker',3000],['turret',3200,350],['drone',3400,150],['walker',3600],['walker',3800],['drone',4000,190],['turret',4150,360],['walker',4400]],
     boss:{kind:'tower', hp:700} },
-  { name:'Einsatz 2: Staudamm', text:'Überquere den Staudamm. Von oben greifen Drohnenschwärme an.',
+  { name:'Einsatz 2: Die Flure', text:'Arbeiten Sie sich durch die Flure vor. Von oben greifen Schwärme an.',
     sky:['#1a1512','#5a4632'], hill:'#231c16', ground:'#3b3830', len:5800,
     plats:[[500,350,180],[800,280,160],[1300,330,240],[1800,250,160],[2100,350,200],[2700,300,180],[3000,230,140],[3500,340,220],[4100,280,180],[4600,350,200],[5000,280,160]],
     foes:[['drone',600,180],['drone',700,230],['walker',900],['turret',1300,330],['walker',1450],['drone',1600,150],['drone',1700,210],['walker',1900],['turret',1800,250],
           ['walker',2200],['drone',2500,180],['walker',2700],['turret',3000,230],['drone',3200,140],['walker',3300],['walker',3550],['drone',3800,200],['turret',4100,280],
           ['walker',4300],['drone',4500,160],['drone',4600,240],['walker',4800],['turret',5000,280]],
     boss:{kind:'crab', hp:1000} },
-  { name:'Einsatz 3: Die Fabrik', text:'Dringe in die Fabrik ein und zerstöre den Kern.',
+  { name:'Einsatz 3: Die Anlage', text:'Machen Sie die Bedrohung aus und gewinnen Sie die Kontrolle über die Anlage.',
     sky:['#0e0b0a','#4a2a1c'], hill:'#1a1310', ground:'#2e241c', len:6400,
     plats:[[450,360,200],[750,290,160],[1100,360,180],[1400,270,160],[1900,330,220],[2300,250,160],[2700,350,200],[3100,280,180],[3600,340,240],[4000,260,160],[4500,330,200],[4900,250,180],[5400,340,200]],
     foes:[['walker',600],['turret',750,290],['drone',900,180],['walker',1150],['walker',1250],['turret',1400,270],['drone',1600,150],['drone',1700,220],['walker',1950],['turret',2300,250],
@@ -631,7 +633,7 @@ function draw(){
   if(G.state==='levelDone') banner('Gebiet gesichert!', G.level<LEVELS.length-1?'Weiter zum nächsten Einsatz …':'');
   if(G.paused) banner('Pause','Drücke P zum Weiterspielen');
   if(G.state==='over') banner('Einsatz gescheitert', `Punkte: ${G.score} · Klick oder Enter: neuer Versuch · Esc: Figur wechseln`);
-  if(G.state==='win') banner('Mission erfüllt!', `Die Fabrik ist abgeschaltet. Punkte: ${G.score} · Klick oder Enter: nochmal`);
+  if(G.state==='win') banner('Mission erfüllt!', `Die Anlage ist unter Kontrolle. Huha! Punkte: ${G.score} · Klick oder Enter: nochmal`);
 }
 /* ---------- Touch-Steuerung (Tablet/Handy) ---------- */
 if (('ontouchstart' in window) || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
