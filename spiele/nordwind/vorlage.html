@@ -223,9 +223,9 @@ buildGrid(); buildWeapons(); selectWeapon('sturmgewehr');
 /* ---------- Spiel: seitlich scrollender Run-and-Gun ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d');
 const W = 960, H = 540, FLOOR = 470;
-const SPR_H = 156, SPR_W = 348*SPR_H/521;      // Figuren 1:1 aus der Vorlage, nur proportional verkleinert
+const SPR_H = 109, SPR_W = 348*SPR_H/521;      // Figuren 1:1 aus der Vorlage, nur proportional verkleinert
 const PW = SPR_W*0.5, PH = SPR_H*0.92;          // Trefferbox stehend
-const PRONE_W = 112, PRONE_H = 56;               // Trefferbox liegend
+const PRONE_W = 78, PRONE_H = 39;               // Trefferbox liegend
 function pbox(){ const p=G.p; return p.prone ? {x:p.x-PRONE_W/2, y:p.y-PRONE_H, w:PRONE_W, h:PRONE_H} : {x:p.x-PW/2, y:p.y-PH, w:PW, h:PH}; }
 let G = null, keys = {}, mouse = {x:W, y:FLOOR-80, down:false, used:false}, raf = null;
 
@@ -272,14 +272,14 @@ function loadLevel(n){
 function newPlayer(){ return {x:Math.max(60,(G&&G.cam)||0)+60, y:FLOOR, vx:0, vy:0, hp:G.c.hp, onGround:true, face:1, fireCd:0, abCd:0, invul:120, rapid:0, hurt:0}; }
 function makeFoe(kind, x, y){
   const lv = G.level;
-  if(kind==='walker') return {kind, x, y:FLOOR, w:64, h:156, spd:0.9+lv*0.25, hp:40+lv*12, max:40+lv*12, dmg:12, face:-1, points:100, awake:false};
-  if(kind==='drone')  return {kind, x, y:FLOOR, w:58, h:146, spd:2.1+lv*0.3, hp:22+lv*8, max:22+lv*8, dmg:10, face:-1, points:120, awake:false};
+  if(kind==='walker') return {kind, x, y:FLOOR, w:45, h:109, spd:0.9+lv*0.25, hp:40+lv*12, max:40+lv*12, dmg:12, face:-1, points:100, awake:false};
+  if(kind==='drone')  return {kind, x, y:FLOOR, w:41, h:102, spd:2.1+lv*0.3, hp:22+lv*8, max:22+lv*8, dmg:10, face:-1, points:120, awake:false};
   if(kind==='turret'){ const pl=G.plats.find(q=>Math.abs(q.y-y)<3 && x>=q.x-4 && x<=q.x+q.w+4);
-    return {kind, x, y, w:110, h:72, spd:0.5, hp:60+lv*15, max:60+lv*15, dmg:12, face:-1, points:200, awake:false, minX:pl?pl.x+30:x, maxX:pl?pl.x+pl.w-30:x}; }
+    return {kind, x, y, w:77, h:50, spd:0.5, hp:60+lv*15, max:60+lv*15, dmg:12, face:-1, points:200, awake:false, minX:pl?pl.x+30:x, maxX:pl?pl.x+pl.w-30:x}; }
 }
 function makeBoss(){
   const L=LEVELS[G.level], bx=L.len-260;
-  return {boss:true, kind:'zboss', name:L.boss.name, x:bx, y:FLOOR, w:130, h:265, hp:L.boss.hp, max:L.boss.hp, t:0, points:3000, flash:0, mode:'walk', cd:120, mt:0, dmg:22, face:-1};
+  return {boss:true, kind:'zboss', name:L.boss.name, x:bx, y:FLOOR, w:91, h:186, hp:L.boss.hp, max:L.boss.hp, t:0, points:3000, flash:0, mode:'walk', cd:120, mt:0, dmg:22, face:-1};
 }
 
 /* ---------- Eingabe ---------- */
@@ -302,7 +302,7 @@ addEventListener('mouseup', ()=>mouse.down=false);
 /* ---------- Spielerwaffe ---------- */
 // Laufspitze je Figur (aus den Grafiken ausgemessen): Anteil der Breite ab Mitte, Anteil der Höhe ab Boden
 const MUZ = {ghost:[0.445,0.342], price:[0.457,0.362], soap:[0.434,0.338], gaz:[0.431,0.298], alejandro:[0.448,0.287], alex_keller:[0.46,0.252], farah:[0.486,0.205]};
-function muzzle(){ const p=G.p, m=MUZ[G.c.id]||[0.44,0.3]; return p.prone ? {x:p.x + p.face*PRONE_W*0.55, y:p.y-22} : {x:p.x + p.face*SPR_W*m[0], y:p.y-SPR_H*m[1]}; }
+function muzzle(){ const p=G.p, m=MUZ[G.c.id]||[0.44,0.3]; return p.prone ? {x:p.x + p.face*PRONE_W*0.55, y:p.y-15} : {x:p.x + p.face*SPR_W*m[0], y:p.y-SPR_H*m[1]}; }
 function aimAngle(){
   if(G.p.prone){ if(keys.KeyJ||!mouse.used) return G.p.face>0?0:Math.PI; const m=muzzle(); let a=Math.atan2(mouse.y-m.y, mouse.x+G.cam-m.x); if(G.p.face>0) return Math.max(-0.35,Math.min(0.35,a)); return a>0?Math.max(Math.PI-0.35,a):Math.min(-Math.PI+0.35,a); }
   const p=G.p, up=keys.KeyW||keys.ArrowUp, down=keys.KeyS||keys.ArrowDown, side=keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight;
@@ -618,10 +618,10 @@ function drawZombie(e,S){
   g.restore();
 }
 function drawFoe(e){
-  drawZombie(e,e.kind==='drone'?1.9:2);
+  drawZombie(e,e.kind==='drone'?1.33:1.4);
   if(e.hp<e.max){ const y=R(e.y-e.h-12), x=R(e.x-G.cam-20); g.fillStyle='#14170f'; g.fillRect(x-2,y-2,44,8); g.fillStyle='#c8402e'; g.fillRect(x,y,R(40*e.hp/e.max),4); }
 }
-function drawBoss(b){ drawZombie(b,3.4); }
+function drawBoss(b){ drawZombie(b,2.38); }
 
 function drawPlayer(){
   const p=G.p, im=IMG[G.c.id].full;
@@ -634,7 +634,7 @@ function drawPlayer(){
     ctx.restore(); ctx.save(); ctx.imageSmoothingEnabled=false;
     const pi=IMG[G.c.id].prone, s=SPR_H/521, w=pi.width*s, h=pi.height*s;
     const bob = p.crawl ? Math.round(Math.sin(p.crawl/5)*2) : 0, shift = p.crawl ? Math.round(Math.sin(p.crawl/5+1)*3) : 0;
-    ctx.translate(Math.round(p.x-G.cam), Math.round(p.y-h+14+bob)); if(p.face<0){ ctx.scale(-1,1); }
+    ctx.translate(Math.round(p.x-G.cam), Math.round(p.y-h+10+bob)); if(p.face<0){ ctx.scale(-1,1); }
     ctx.drawImage(pi, -w/2+shift, 0, w, h);
   } else {
     ctx.drawImage(im, -SPR_W/2, 0, SPR_W, SPR_H);
