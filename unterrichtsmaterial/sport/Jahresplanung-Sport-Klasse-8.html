@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jahresplanung Sport · Klasse 8 · Mittelschule Bayern · 2026/27</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#16213a;--panel2:#1d2a48;--ink:#f1f5f9;--mute:#9fb0c8;--line:#2c3b5c;
+  --gf:#f97316;--fk:#a78bfa;--fu:#34d399;--ferien:#64748b;--feier:#f43f5e;--acc:#38bdf8;
+  --fs:17px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1b2f5e55,transparent),var(--bg);color:var(--ink);
+  font:var(--fs)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column}
+body.klasse{--fs:20px}
+button,select{font:inherit;color:inherit}
+header.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:#0a1020ee;border-bottom:1px solid var(--line);z-index:5}
+header.bar .brand{font-weight:800;letter-spacing:.2px;margin-right:auto}
+header.bar .brand small{color:var(--mute);font-weight:500;margin-left:6px}
+.btn,select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.btn:hover,select:hover{border-color:var(--acc)}
+.btn:focus-visible,select:focus-visible,.wk:focus-visible,tr.rowb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.on{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
+main#deck{flex:1;min-height:0;position:relative}
+.slide{display:none;height:100%;overflow:auto;padding:22px clamp(14px,4vw,64px) 28px}
+.slide.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+footer.nav{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#0a1020ee;border-top:1px solid var(--line)}
+.dots{flex:1;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;border:0;background:var(--line);padding:0;cursor:pointer}
+.dot.on{background:var(--acc);transform:scale(1.35)}
+.count{color:var(--mute);min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;margin:.2em 0}
+h2{font-size:clamp(1.5rem,3.2vw,2.3rem);line-height:1.15;margin:.2em 0 .5em}
+h3{margin:0 0 .35em;font-size:1.02rem;color:var(--c,var(--acc))}
+p{margin:.3em 0}
+ul,ol{margin:.2em 0;padding-left:1.2em}
+li{margin:.2em 0}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mute);font-size:.9rem}
+.kicker .ico{font-size:1.6rem}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);color:var(--ink);white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:14px 0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.card.problem{border-color:var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--panel)),var(--panel))}
+.card.small{font-size:.9rem;padding:10px 14px;background:var(--panel2)}
+.mission{background:linear-gradient(90deg,var(--c),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+ol.plan{list-style:none;padding:0}
+ol.plan li{padding:6px 10px;border-left:4px solid var(--c);background:#ffffff08;border-radius:0 10px 10px 0}
+ol.plan b{color:var(--c)}
+ol.plan li.miss{opacity:.6;border-left-color:var(--feier)}
+.hero{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.hero .big{font-size:clamp(4rem,12vw,8rem);line-height:1}
+.hero p.lead{font-size:1.25rem;color:var(--mute);max-width:44ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.stat b{display:block;font-size:2.1rem;line-height:1.1;color:var(--acc)}
+.stat span{color:var(--mute);font-size:.88rem}
+.phases{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.phase{flex:1 1 150px;background:var(--panel2);border-radius:14px;padding:10px 12px;border-top:4px solid var(--acc)}
+.phase b{display:block}
+/* Jahresuhr */
+.months{display:grid;gap:6px;margin:10px 0}
+.mrow{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center}
+.mrow .mn{color:var(--mute);font-weight:700;font-size:.9rem}
+.wks{display:flex;gap:6px;flex-wrap:wrap}
+.wk{min-width:54px;padding:6px 4px;border-radius:10px;border:1px solid transparent;text-align:center;font-size:.8rem;cursor:default;background:var(--panel2);color:var(--ink);line-height:1.2}
+.wk b{display:block;font-size:.95rem}
+.wk.blk{cursor:pointer;color:#06101d;background:var(--c);font-weight:600}
+.wk.blk:hover{filter:brightness(1.15);transform:translateY(-2px)}
+.wk.ferien{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#3b4859 5px,#3b4859 10px);color:#e2e8f0}
+.wk.feier{background:var(--feier);color:#fff;font-weight:700}
+.wk.none{opacity:.35}
+.wk.puffer{background:transparent;border:1px dashed var(--mute);color:var(--mute)}
+.dim{opacity:.18!important;filter:grayscale(.8)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--mute);margin:8px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:.82rem;position:sticky;top:0;background:var(--bg)}
+tr.rowb{cursor:pointer}
+tr.rowb:hover{background:#ffffff0d}
+.badge{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--feier);color:#fff;font-size:.75rem;font-weight:700}
+.badge.ok{background:#334155;color:#cbd5e1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar-row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 54px;gap:10px;align-items:center}
+.bar-row input[type=range]{width:100%;accent-color:var(--acc)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.calc label{display:grid;gap:3px;font-size:.85rem;color:var(--mute)}
+.result{font-size:2.2rem;font-weight:800;color:var(--acc)}
+.note{color:var(--mute);font-size:.88rem}
+.warn{border-left:4px solid var(--feier);padding:6px 12px;background:#f43f5e18;border-radius:0 10px 10px 0;margin:8px 0}
+.klasse .nur-lehrkraft{display:none!important}
+.nur-klasse{display:none}
+.klasse .nur-klasse{display:block}
+a{color:var(--acc)}
+@media (max-width:640px){.mrow{grid-template-columns:1fr}.bar-row{grid-template-columns:1fr 1fr}}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+  html,body{height:auto;background:#fff;color:#111;display:block}
+  :root{--panel:#fff;--panel2:#f1f5f9;--line:#cbd5e1;--ink:#111;--mute:#475569;--bg:#fff}
+  header.bar,footer.nav{display:none}
+  main#deck{display:block}
+  .slide,.slide.on{display:block!important;height:auto;overflow:visible;page-break-after:always;break-after:page;padding:0;animation:none}
+  .mission{background:none;color:#111}
+  .wk.blk{color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.phase,.wk,.chip,.stat{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  th{position:static}
+}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.wk.blk:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="bar" role="toolbar" aria-label="Steuerung">
+  <div class="brand">🏅 Sport 8 <small>Jahresplanung 2026/27 · Mittelschule Bayern</small></div>
+  <label>Sport-Tag
+    <select id="wd" aria-label="Wochentag, an dem Sport stattfindet">
+      <option value="1">Montag</option><option value="2">Dienstag</option><option value="3" selected>Mittwoch</option>
+      <option value="4">Donnerstag</option><option value="5">Freitag</option>
+    </select>
+  </label>
+  <button class="btn" id="mode" aria-pressed="false" title="Zwischen Lehrkraft- und Klassenansicht wechseln">👩‍🏫 Lehrkraft-Ansicht</button>
+  <button class="btn" id="ov" title="Zur Übersicht (Taste O)">☰ Übersicht</button>
+  <button class="btn" id="fs" title="Vollbild (Taste F)">⛶</button>
+  <button class="btn" id="pr" title="Alle Folien drucken / als PDF speichern">🖨️</button>
+</header>
+<main id="deck" aria-live="polite"></main>
+<footer class="nav">
+  <button class="btn" id="prev" aria-label="Zurück">◀</button>
+  <div class="dots" id="dots" role="tablist" aria-label="Folien"></div>
+  <span class="count" id="count"></span>
+  <button class="btn" id="next" aria-label="Weiter">▶</button>
+</footer>
+
+<script>
+"use strict";
+/* ============ Stammdaten ============ */
+const START="2026-09-15", END="2027-07-30";
+const FERIEN=[
+  ["2026-11-02","2026-11-06","Herbstferien"],
+  ["2026-12-24","2027-01-08","Weihnachtsferien"],
+  ["2027-02-08","2027-02-12","Winterferien (Fasching)"],
+  ["2027-03-22","2027-04-02","Osterferien"],
+  ["2027-05-18","2027-05-28","Pfingstferien"]
+];
+const FEIER=[
+  ["2026-11-18","Buß- und Bettag (schulfrei)"],
+  ["2027-05-06","Christi Himmelfahrt"],
+  ["2027-05-17","Pfingstmontag"]
+];
+const BER={
+  gf:{n:"Gesundheit und Fitness",c:"#f97316"},
+  fk:{n:"Fairness, Kooperation, Selbstkompetenz",c:"#a78bfa"},
+  fu:{n:"Freizeit und Umwelt",c:"#34d399"}
+};
+const BLOCKS=[
+{id:"start",icon:"🚀",name:"Start und Fitness-Check",thema:"Level 1: Dein Startscreen",n:1,ort:"Halle / Platz",main:"gf",ber:["gf","fk"],
+ problem:"Am Ende des Jahres wollt ihr beweisen, dass ihr besser geworden seid. Aber alle starten an einem anderen Punkt. Wie misst man fair – und wie setzt du dir ein Ziel, das weder zu leicht noch unmöglich ist?",
+ lebenswelt:"Smartwatches, Fitness-Apps und Ranglisten kennt ihr. Hier misst du ohne Gerät, und nur du siehst deine Werte.",
+ ziele:["Hallen- und Sicherheitsregeln kennen und einhalten","Einfache Fitnesstests durchführen und die eigenen Werte einordnen","Ein persönliches Jahresziel mit Zahl und Datum formulieren"],
+ stunden:["Rituale und Regeln, selbst geleitetes Aufwärmen, Fitness-Parcours (6-Minuten-Lauf, Standweitsprung, Plank, Rumpfbeuge), Zielkarte schreiben und im Sportordner abheften"],
+ leistung:"Keine Note: Startwerte dienen nur dem Vergleich am Jahresende. Beobachtung von Einsatz und Regelkenntnis.",
+ lehrplan:"Fitness und Gesundheit; Selbsteinschätzung der eigenen Leistungsfähigkeit",
+ sicher:"Gründliches Aufwärmen, Abstände auf der Laufbahn, Befreiungen und Atteste vorher klären.",
+ diff:"Verletzte: Zeitnehmer, Protokoll, Armkraft-Test. Ziele immer individuell, nie im Vergleich mit anderen."},
+{id:"ausdauer",icon:"🏃",name:"Ausdauer",thema:"Spendenlauf-Challenge: Eure Klasse läuft für den guten Zweck",n:3,ort:"Außen",main:"gf",ber:["gf","fu"],
+ problem:"Beim Schul-Spendenlauf sollen alle 20 Minuten durchhalten. Ihr startet zu schnell und seid nach drei Minuten fertig. Wie teilst du deine Kraft ein, damit du das Ziel wirklich schaffst?",
+ lebenswelt:"Spendenläufe, Stadtläufe, Fußballtraining: Wer sein Tempo nicht kennt, bricht ein. Dazu: Was macht mein Herz bei Stress, Zocken-Pausen und Sport?",
+ ziele:["Gleichmäßig laufen (etwa 15–20 Minuten) und das Tempo einteilen","Puls messen und die Belastung damit steuern","Erklären, wie Ausdauertraining Herz und Kreislauf stärkt"],
+ stunden:["Tempo-Experiment „Sprinten oder Einteilen?“, Puls am Hals messen, Lauf-ABC","Pulsplan: 12 Minuten im Wohlfühltempo, Fahrtspiel, Tipps gegen Seitenstechen sammeln","Generalprobe: 20-Minuten-Teamlauf, Runden zählen, Auswertung der Tempoeinteilung"],
+ leistung:"Bewertet wird die Tempoeinteilung und die Verbesserung gegenüber dem Start, nicht die Bestzeit.",
+ lehrplan:"Ausdauer / Gesundheit und Fitness; Belastung und Erholung wahrnehmen",
+ sicher:"Bei Hitze Trinkpausen und Schatten; Schüler mit Asthma oder Herzproblemen vorher ansprechen.",
+ diff:"Gehen–Traben im Wechsel möglich; Schnellere laufen Zusatzrunden oder fungieren als Tempomacher."},
+{id:"la",icon:"🥇",name:"Leichtathletik (Laufen, Springen, Werfen)",thema:"Rekordjagd: Wo verlierst du deine letzten Zentimeter?",n:4,ort:"Außen (Ersatz: Halle)",main:"gf",ber:["gf","fk"],
+ problem:"Im Weitsprung triffst du den Balken nie richtig, die Staffel verliert den Stab beim Wechsel. Woran liegt es? Ihr analysiert Technik wie Profis und findet drei Stellschrauben, die ihr sofort verbessern könnt.",
+ lebenswelt:"Sprint-Videos, Weltrekorde, Bundesjugendspiele und Schulrekordlisten: Jeder will „ein bisschen schneller, ein bisschen weiter“.",
+ ziele:["Sprint, Staffelwechsel, Weitsprung und Wurf/Stoß technisch korrekt ausführen","Die eigene Bewegung mit einfachen Merkmalen beschreiben und verbessern","Leistungen messen, protokollieren und vergleichen"],
+ stunden:["Sprint: Hoch- und Tiefstart, Reaktion, 50-m-Lauf, Lauf-ABC","Staffel: Stabübergabe, Wechselmarke mit Schritten messen, Experiment „Stab fällt runter – wie viel Zeit kostet das?“","Weitsprung: Anlauf anpassen, Balkentreffer, Technik-Check mit Beobachtungskarte (Tablet-Video nur zur Analyse, danach löschen)","Wurf/Stoß: Ballwurf und Kugelstoß, Mini-Mehrkampf als Leistungsnachweis"],
+ leistung:"Mehrkampf (Sprint, Weitsprung, Wurf) nach Leistungstabelle plus Technikbeurteilung mit Beobachtungsbogen.",
+ lehrplan:"Laufen, Springen, Werfen (Leichtathletik)",
+ sicher:"Wurfrichtung nur in eine Richtung, Absperrung, Sprunggrube lockern, Kugelstoß nur mit Abstand und Kommando.",
+ diff:"Beginn mit leichteren Geräten und kürzerem Anlauf; Schnelle wählen Zusatzaufgabe (z. B. Staffel als Startläufer)."},
+{id:"bb",icon:"🏀",name:"Basketball",thema:"Streetball-Cup ohne Schiedsrichter",n:3,ort:"Halle",main:"fk",ber:["fk","gf"],
+ problem:"Beim Streetball-Cup auf dem Pausenhof pfeift niemand. Wie klärt ihr Fouls und Streit fair selbst? Und wie bildet ihr Teams, damit nicht immer dieselben gewinnen?",
+ lebenswelt:"3-gegen-3 im Park, NBA-Videos, Streit nach Fouls: Streetball läuft nur, wenn alle sich auf Regeln verlassen können.",
+ ziele:["Dribbeln, Passen, Fangen und Korbleger in der Spielsituation anwenden","Regeln kennen und im 3-gegen-3 selbstständig schiedsen","Faire Teams bilden und Konflikte ruhig lösen"],
+ stunden:["Dribbeln, Passen, Fangen im Tempo; Spiele 1-gegen-1","Korbleger und Wurf, 3-gegen-3 im Halbfeld, Teams per „Fairness-Würfel“ bilden","Streetball-Cup mit Selbstschiedsen und Fair-Play-Punkten, Auswertung: Welche Regel hat Streit verhindert?"],
+ leistung:"Spielfähigkeit, Technik (Korbleger/Pass) und Fair-Play-Verhalten laut Bewertungsbogen.",
+ lehrplan:"Spielen: Sportspiele (Basketball); Fairness und Kooperation",
+ sicher:"Schmuck ablegen, Fingernägel kurz, Körbe sichern, Abstand zu Wänden.",
+ diff:"Kleinere Felder, Zusatzpunkte für Pässe; Verletzte pfeifen oder führen das Protokoll."},
+{id:"kraft",icon:"💪",name:"Kraft und Fitness",thema:"Fitfluencer-Check: Was bringt dein Social-Media-Workout wirklich?",n:2,ort:"Halle",main:"gf",ber:["gf","fk"],
+ problem:"Im Netz heißt es „Sixpack in 7 Tagen“. Stimmt das? Ihr testet drei Trend-Workouts und bewertet sie mit klaren Kriterien: Sicherheit, Wirkung, Aufwand.",
+ lebenswelt:"TikTok, Instagram und YouTube versprechen Wunder. Du entscheidest selbst, wem du glaubst – und trainierst ohne Geräte auch zu Hause.",
+ ziele:["Kräftigungsübungen mit dem eigenen Körper sicher und sauber ausführen","Einen Kraftzirkel selbst planen und Belastung/Pause festlegen","Fitness-Versprechen kritisch prüfen"],
+ stunden:["Drei Trend-Workouts testen (Plank, Liegestütz-Varianten, Kniebeuge), Kriterienkarte ausfüllen","Kraftzirkel mit 10 Stationen selbst planen, Mythen-Check, Dehnen im Cool-down"],
+ leistung:"Technik der Übungen, selbst entworfener Zirkel als kurzes Plakat/Karte, mündliche Begründung.",
+ lehrplan:"Fitness und Gesundheit; Kraft, Beweglichkeit, Körperwahrnehmung",
+ sicher:"Technik vor Wiederholungszahl. Keine Vergleiche oder Bewertungen von Körperformen.",
+ diff:"Leichtere Varianten (Knie, erhöhte Hände), schwerere Varianten (einbeinig, Zusatzimpuls)."},
+{id:"turnen",icon:"🤸",name:"Turnen und Bewegungskünste",thema:"Parkour-Parcours: cool UND sicher",n:3,ort:"Halle",main:"fk",ber:["fk","gf"],
+ problem:"Parkour-Videos nachmachen ohne Training endet schnell im Krankenhaus. Wie baut ihr einen Parcours, der spektakulär aussieht und trotzdem sicher ist – und wie helft ihr euch gegenseitig?",
+ lebenswelt:"Parkour, Calisthenics und Skatehallen sind in eurer Freizeit angesagt. Hier lernst du die Grundlagen, bevor du es draußen probierst.",
+ ziele:["Rollen, Handstand-Annäherung, Rad und Sprung über das Gerät ausführen","Sichern und Helfen: Verantwortung für den Partner übernehmen","Einen Parcours mit Sicherheitsplan entwerfen und testen"],
+ stunden:["Bodenturnen: Rolle vorwärts/rückwärts, Handstand-Annäherung, Rad; Helfergriffe üben","Sprung über den Kasten (Hocke/Grätsche), „Landen wie ein Profi“ mit gebeugten Knien","Parcours bauen: Gruppen planen, Sicherheitsplan schreiben, andere Gruppen testen und geben Feedback"],
+ leistung:"Zwei Pflichtelemente (Rolle, Sprung) plus Kür im Parcours nach Beobachtungsbogen, Sicherheitsverhalten.",
+ lehrplan:"Turnen / Bewegungskünste; Helfen und Sichern",
+ sicher:"Mattenlage und Sicherheitsabstände prüfen, Helfer an den Gefahrenstellen, Aufbau nach Abnahme durch die Lehrkraft.",
+ diff:"Aufgaben mit Wahlmöglichkeit (leicht/mittel/schwer); Gerätehöhe individuell einstellbar."},
+{id:"ringen",icon:"🥋",name:"Ringen und Kämpfen",thema:"Streit-Schlichter: stark ohne Gewalt",n:2,ort:"Halle (Mattenfläche)",main:"fk",ber:["fk"],
+ problem:"Ein Streit in der Pause wird plötzlich körperlich. Wie setzt du Grenzen, wie hörst du sofort auf, wenn jemand „Stopp“ sagt, und wie gehst du mit deiner Wut um?",
+ lebenswelt:"Rangeleien, Mobbing und Kampfsport-Videos: Hier lernst du fairen Körperkontakt mit klaren Regeln und Respekt.",
+ ziele:["Zieh-, Schiebe- und Haltekämpfe regelgerecht ausführen","Das Stopp-Signal beachten und Grenzen anderer respektieren","Eigene Gefühle wahrnehmen und beruhigende Strategien kennen"],
+ stunden:["Rituale (Begrüßung, Stopp-Regel), Zieh- und Schiebekämpfe, Wurzelstock, Partnerwechsel","Ringen auf der Matte mit Regeln, Rollenspiele „Konflikt in der Pause“, Wut-Thermometer"],
+ leistung:"Regelverhalten, Fairness und Reflexion (kurzes Gespräch). Kein Leistungsvergleich im Kampf.",
+ lehrplan:"Ringen und Kämpfen; Fairness, Kooperation, Selbstkompetenz",
+ sicher:"Gleich große Partner, Schmuck ab, Nägel kurz, Würgen und Schlagen verboten, Lehrkraft stoppt jederzeit.",
+ diff:"Alternative: Rollenwechsel als Schiedsrichter; wer keinen Körperkontakt möchte, übt Gleichgewichts- und Reaktionsspiele."},
+{id:"tanz",icon:"💃",name:"Gymnastik und Tanz",thema:"Choreo-Battle: Eure Klasse, euer Sound",n:3,ort:"Halle",main:"fk",ber:["fk","fu"],
+ problem:"Die Klasse soll beim Schulfest eine Show zeigen. Jeder hat einen anderen Musikgeschmack, und viele trauen sich nicht. Wie einigt ihr euch, ohne dass jemand bloßgestellt wird?",
+ lebenswelt:"Tanztrends, Musikvideos, Schulfest und Disco: Bewegung zu Musik gehört zum Alltag, auch wenn man sich dabei unsicher fühlt.",
+ ziele:["Bewegungen rhythmisch zur Musik ausführen und Takte zählen","Eine Gruppenchoreografie planen und präsentieren","Feedback respektvoll geben und annehmen"],
+ stunden:["Rhythmus erleben: Klatsch- und Stampf-Pattern, 8er-Takte, einfache Schrittfolgen zu lizenzfreier Musik","Gruppen entwickeln eine 32-Takt-Choreografie, Entscheidungsregel „Jede Stimme zählt“","Showtime: Präsentation, Feedback nach Kriterien (Takt, Formation, Ausdruck)"],
+ leistung:"Gruppenpräsentation nach Kriterienkatalog plus Einsatz im Gruppenprozess. Auftritt darf auch im Hintergrund mitgestaltet werden (Regie, Musik).",
+ lehrplan:"Gymnastik und Tanz; Gestalten und Präsentieren",
+ sicher:"Rutschfeste Schuhe/Socken, Platz zwischen den Gruppen. Videos nur mit Einverständnis und nicht hochladen.",
+ diff:"Choreografie in Schwierigkeitsstufen; Rollen: Tänzer, Taktgeber, Regie, Coach."},
+{id:"vb",icon:"🏐",name:"Volleyball",thema:"Rally-Rekord: Wie lange hält die Klasse den Ball oben?",n:3,ort:"Halle",main:"fk",ber:["fk","gf"],
+ problem:"Beim Pritschen und Baggern fällt der Ball nach wenigen Kontakten. Wie schafft ihr als Team eine Rally mit 20, 30 oder 50 Ballkontakten – und welche Regeln helfen Anfängern?",
+ lebenswelt:"Beachvolleyball im Sommer, Pausenhof-Netz und Videospiele mit Teamzielen: Zusammen etwas aufbauen macht Spaß.",
+ ziele:["Pritschen und Baggern im Spiel anwenden, Aufschlag von unten","Das Spiel mit drei Ballkontakten (Annahme, Zuspiel, Angriff) organisieren","Regeln anpassen, damit alle mitspielen können"],
+ stunden:["Pritschen und Baggern an der Wand und zu zweit, Rally-Rekord in Partnerarbeit","Aufschlag von unten, Annahme–Zuspiel–Angriff, 3:3 mit Zuspielregel","Klassen-Rally (kooperativ) und danach 4:4-Turnier mit gemischten Teams"],
+ leistung:"Technik (Pritschen/Baggern/Aufschlag) und Spielverhalten im Mini-Turnier nach Bewertungsbogen.",
+ lehrplan:"Spielen: Netzspiele (Volleyball)",
+ sicher:"Netz und Pfosten prüfen, nicht unter dem Netz durchlaufen, Bälle nicht liegen lassen.",
+ diff:"Leichterer Ball, niedriges Netz, Ball darf aufspringen; Fortgeschrittene spielen Angriffsschlag."},
+{id:"futsal",icon:"⚽",name:"Fußball / Futsal",thema:"Fair-Play-Liga: Alle spielen mit",n:2,ort:"Halle / Platz",main:"fk",ber:["fk","gf"],
+ problem:"In gemischten Teams spielen manche viel Fußball, andere kaum. Welche Regeln sorgen dafür, dass alle Spaß haben und fair gespielt wird? Und wie plant ihr einen Spielplan, damit jedes Team gleich oft spielt?",
+ lebenswelt:"Vereinsfußball, Pausenhof-Kick und Fußball-Games: Jeder kennt das Gefühl, nicht mitspielen zu dürfen.",
+ ziele:["Passen, Annehmen und Dribbeln in kleinen Spielformen anwenden","Taktische Grundregeln (Freilaufen, Abstand) nutzen","Einen Turnierplan erstellen und das Schiedsrichteramt übernehmen"],
+ stunden:["Kleine Spielformen 3:3, Torregeln erfinden (z. B. jeder muss einmal den Ball berühren)","Liga-Tag: Spielplan erstellen („4 Teams: wie viele Spiele?“), Schiedsrichter-Rollen, Fair-Play-Wertung"],
+ leistung:"Spielfähigkeit, Regelkenntnis, Fair-Play-Wertung der Mannschaft.",
+ lehrplan:"Spielen: Sportspiele (Fußball/Futsal)",
+ sicher:"Schienbeinschoner empfehlen, keine Grätschen in der Halle, Bande/Wände beachten.",
+ diff:"Spielfeldgröße und Spielerzahl variieren; Schiedsrichter-Dienst für Verletzte oder Befreite."},
+{id:"ori",icon:"🧭",name:"Orientierung in der Natur",thema:"Verirrt im Stadtpark – rettet die Gruppe!",n:2,ort:"Außen / Park",main:"fu",ber:["fu","fk"],
+ problem:"Euer Handy-Akku ist leer, die Gruppe steht in unbekanntem Gelände. Wie kommt ihr mit Karte und Kompass zurück, bevor es dunkel wird – und wie verhaltet ihr euch dabei in der Natur?",
+ lebenswelt:"Wandern, Geocaching und Navigations-Apps kennt ihr. Aber was machst du, wenn die Technik ausfällt?",
+ ziele:["Karte lesen (Maßstab, Legende) und den Kompass nutzen","Einen Orientierungslauf in der Gruppe planen und durchführen","Sich umweltbewusst in der Natur verhalten"],
+ stunden:["Karte lesen: Maßstab, Legende, Schulgelände-Rallye mit Kompass-Grundlagen, Treffpunkt- und Pfeifenregel","Stern-Orientierungslauf im Park: Posten in Gruppen finden, Zeitlimit, Umweltregeln"],
+ leistung:"Aufgabenlösung der Gruppe (Posten), Zusammenarbeit, Einhalten der Regeln. Keine Einzelrangliste.",
+ lehrplan:"Freizeit und Umwelt; Orientieren in Gelände und Natur",
+ sicher:"Feste Rückkehrzeit, Gruppen nie allein, Pfeifensignal, Karte der Gefahrenstellen, Aufsicht an Straßenübergängen.",
+ diff:"Lange und kurze Strecken, Hilfsposten mit Tipps; Gruppen mit gemischter Stärke."},
+{id:"wasser",icon:"🏊",name:"Schwimmen und Rettung",thema:"Notfall am See: Du bist der Erste vor Ort",n:2,ort:"Schwimmbad (nur nach Verfügbarkeit)",main:"fu",ber:["fu","gf"],
+ problem:"Am Badesee ruft jemand um Hilfe. Was tust du in den ersten zwei Minuten – ohne dich selbst in Gefahr zu bringen? Welche Baderegeln hätten das verhindert?",
+ lebenswelt:"Badeseen, Freibad und Urlaub: Jeder Sommer bringt Badeunfälle. Wer vorbereitet ist, kann helfen.",
+ ziele:["Ausdauernd schwimmen, tauchen und Baderegeln erklären","Notruf absetzen (112) und Hilfe sicher leisten","Eigene Fähigkeiten realistisch einschätzen"],
+ stunden:["Baderegeln und Selbstrettung: 10 Minuten Ausdauerschwimmen, Tauchen nach Gegenständen, Notruf als Rollenspiel","Rettungsübung: Rettungsgegenstand zuwerfen, Schleppen, Auswertung „Was ist in 2 Minuten wichtig?“"],
+ leistung:"Schwimmfertigkeit nach Möglichkeit, Kenntnis der Baderegeln (kurzes Quiz) und Handeln in der Rettungsübung.",
+ lehrplan:"Schwimmen / Bewegen im Wasser; Freizeit und Umwelt",
+ sicher:"Nur mit qualifizierter Aufsicht und geklärter Schwimmfähigkeit. Nichtschwimmer im flachen Bereich.",
+ diff:"Nichtschwimmer: Wassergewöhnung und Rettungswissen. Falls kein Bad verfügbar: Erste-Hilfe-Training in der Halle (Notruf, stabile Seitenlage) oder Block entfällt zugunsten von Puffer."},
+{id:"trend",icon:"🛹",name:"Trendsport und Freizeitsport",thema:"Erfinde deinen Sport: 200 Euro für ein neues Angebot",n:2,ort:"Halle / Platz",main:"fu",ber:["fu","fk"],
+ problem:"Die Schule bekommt 200 Euro für ein neues Sportangebot. Entwickelt eine Sportart oder ein Spiel, bei dem alle mitmachen können, und überzeugt die Klasse mit einem Pitch.",
+ lebenswelt:"Spikeball, Slackline, Ultimate, Pickleball: Trendsportarten entstehen aus Ideen von Jugendlichen. Dazu: Was kostet Material und wo kannst du das später machen?",
+ ziele:["Neue Bewegungs- und Spielformen ausprobieren","Regeln entwickeln und begründen","Eine Idee präsentieren und Budget planen"],
+ stunden:["Trendsport-Werkstatt: Ultimate-Frisbee, Spikeball, Slackline, Pickleball an Stationen testen","Pitch: Gruppen erfinden Sportart/Regeln, planen das Material mit 200 Euro, Klasse stimmt ab, Siegerprojekt wird gespielt"],
+ leistung:"Präsentation und Regelentwurf, Zusammenarbeit in der Gruppe, Mitmachen beim Ausprobieren.",
+ lehrplan:"Freizeit und Umwelt; Sportarten kennenlernen und eigene Spielideen entwickeln",
+ sicher:"Slackline niedrig und mit Matten, Spielfelder abstecken, Material prüfen.",
+ diff:"Mut-Stufen an der Slackline, leichtere Spielvarianten, Rollenvielfalt (Spieler, Erfinder, Schiedsrichter, Kassenwart)."},
+{id:"fest",icon:"🏆",name:"Fitness-Check 2.0 und Klassen-Olympiade",thema:"Das große Finale: Hat sich dein Jahr gelohnt?",n:2,ort:"Halle / Platz",main:"fk",ber:["fk","gf"],
+ problem:"Hat ein Jahr Sport wirklich etwas gebracht? Beweist es mit euren Daten und plant die Klassen-Olympiade selbst: Teams, Disziplinen, Zeitplan, Siegerehrung.",
+ lebenswelt:"Schulfeste, Sportabzeichen und Vereinswettkämpfe: Zum Abschluss zeigt ihr, was ihr könnt – und was ihr als Team organisieren könnt.",
+ ziele:["Eigene Entwicklung mit Zahlen belegen und bewerten","Eine Sportveranstaltung organisieren und fair durchführen","Das Jahr reflektieren und Wünsche äußern"],
+ stunden:["Fitness-Check 2.0: gleiche Tests wie im September, Vergleich mit der Zielkarte (jeder sieht nur seine eigenen Werte)","Klassen-Olympiade (selbst geplant), Siegerehrung, Jahresreflexion und Feedback an die Lehrkraft"],
+ leistung:"Verbesserung gegenüber dem Start (nicht Bestwerte), Organisation und Fairness bei der Olympiade, Reflexionsbogen.",
+ lehrplan:"Fitness und Gesundheit; Fairness, Kooperation, Selbstkompetenz",
+ sicher:"Wie beim Fitness-Check; Wettkampfflächen abnehmen, Zuschauerbereich festlegen.",
+ diff:"Mannschaften nach Los, Rollen für alle (Kampfrichter, Zeitnehmer, Moderation, Medizin-Team)."}
+];
+
+/* ============ Hilfsfunktionen ============ */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const TAGE=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const TAGL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const fmt=d=>TAGE[d.getDay()]+" "+pad(d.getDate())+"."+pad(d.getMonth()+1)+".";
+const fmtY=d=>fmt(d)+d.getFullYear();
+const fmtR=s=>{const d=parse(s);return pad(d.getDate())+"."+pad(d.getMonth()+1)+".";};
+const inFerien=s=>FERIEN.find(f=>s>=f[0]&&s<=f[1]);
+const feierOf=s=>FEIER.find(f=>f[0]===s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+const state={wd:3,cur:0,klasse:false,filter:null};
+let plan=null, slides=[];
+
+/* ============ Berechnung ============ */
+function compute(){
+  const wd=state.wd, termine=[], entfall=[];
+  for(let d=parse(START); iso(d)<=END; d.setDate(d.getDate()+1)){
+    if(d.getDay()!==wd) continue;
+    const s=iso(d);
+    if(inFerien(s)) continue;
+    const f=feierOf(s);
+    if(f){entfall.push({d:new Date(d),label:f[1]});continue;}
+    termine.push(new Date(d));
+  }
+  if(wd===1) entfall.unshift({d:parse("2026-09-14"),label:"Schulbeginn erst am Dienstag, 15.09.2026"});
+  let k=0;
+  BLOCKS.forEach(b=>{b.dates=termine.slice(k,k+b.n);k+=b.n;});
+  const needed=BLOCKS.reduce((a,b)=>a+b.n,0);
+  const puffer=termine.slice(k);
+  const dateMap={};
+  BLOCKS.forEach((b,i)=>b.dates.forEach(d=>dateMap[iso(d)]=i));
+  puffer.forEach(d=>dateMap[iso(d)]="p");
+  plan={termine,entfall,puffer,needed,dateMap,missing:Math.max(0,needed-termine.length)};
+}
+
+/* ============ Folien bauen ============ */
+function chips(arr){return arr.map(k=>`<span class="chip" style="--c:${BER[k].c}">${BER[k].n}</span>`).join(" ");}
+
+function slideTitle(){
+  return `<section class="slide" data-title="Titel">
+  <div class="hero">
+    <div class="big">🏅</div>
+    <div class="kicker">Mittelschule Bayern · LehrplanPLUS · Jahrgangsstufe 8 · Schuljahr 2026/27</div>
+    <h1>Sport 8 – Jahresplanung</h1>
+    <p class="lead">14 Missionen, 2 Stunden pro Woche – jede mit einem echten Problem aus eurer Lebenswelt, das ihr bewegt löst.</p>
+    <p><button class="btn on" data-go="1">Los geht’s ▶</button> <button class="btn" data-go="2">Jahresuhr ansehen</button></p>
+    <p class="note">Pfeiltasten ◀ ▶ zum Blättern · O = Übersicht · F = Vollbild</p>
+  </div></section>`;
+}
+
+function slideRahmen(){
+  const weeks=plan.termine.length;
+  return `<section class="slide" data-title="Rahmen">
+  <div class="kicker">Rahmenbedingungen</div>
+  <h2>Was bleibt vom Schuljahr übrig?</h2>
+  <div class="stats">
+    <div class="stat"><b>${weeks}</b><span>Unterrichtswochen mit Sport<br>(${TAGL[state.wd]}, ohne Ferien/Feiertage)</span></div>
+    <div class="stat"><b>${weeks*2}</b><span>Sportstunden (2 pro Woche)</span></div>
+    <div class="stat"><b>${plan.needed}</b><span>Wochen sind verplant (${BLOCKS.length} Blöcke)</span></div>
+    <div class="stat"><b>${plan.puffer.length}</b><span>Wochen Puffer für Ausfall, Wandertag, Wetter, Nachholen</span></div>
+  </div>
+  ${plan.missing?`<div class="warn">⚠️ Für diesen Wochentag fehlen ${plan.missing} Wochen. Kürze den Block „Schwimmen und Rettung“ oder „Trendsport“ (falls kein Bad vorhanden) oder verkleinere die Blöcke Leichtathletik/Turnen.</div>`:""}
+  <div class="grid2">
+    <div class="card"><h3>🎓 Ziel im Lehrplan</h3>
+      <p>Die Planung deckt die Erziehungsbereiche <b>Gesundheit und Fitness</b>, <b>Fairness, Kooperation, Selbstkompetenz</b> sowie <b>Freizeit und Umwelt</b> ab.</p>
+      <p>${chips(["gf","fk","fu"])}</p>
+      <p class="note">Die Zuordnung zu Lernbereichen ist sinngemäß formuliert – bitte im LehrplanPLUS (lehrplanplus.bayern.de, Mittelschule, Sport, Jgst. 8) prüfen.</p></div>
+    <div class="card"><h3>🧩 So ist jeder Block aufgebaut</h3>
+      <div class="phases">
+        <div class="phase"><b>1 · Problem</b>Eine echte Situation macht neugierig.</div>
+        <div class="phase"><b>2 · Ausprobieren</b>Erste Versuche, Ideen sammeln.</div>
+        <div class="phase"><b>3 · Üben</b>Technik und Regeln sicher lernen.</div>
+        <div class="phase"><b>4 · Lösen</b>Gruppen zeigen ihre Lösung.</div>
+        <div class="phase"><b>5 · Reflektieren</b>Was hat funktioniert?</div>
+      </div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>📅 Dein Sport-Tag</h3><p>Oben rechts kannst du den Wochentag ändern. Alle Daten, die Jahresuhr und die Ferien-Auswirkungen werden neu berechnet.</p></div>
+    <div class="card"><h3>🗓️ Wichtig</h3><p>Ferien und Feiertage nach der Ferienordnung Bayern 2026/27. Schulinterne Termine (Wandertage, Pädagogische Tage, Zeugnisausgabe, Projektwoche) sind nicht eingerechnet – dafür gibt es den Puffer.</p></div>
+  </div></section>`;
+}
+
+function slideUhr(){
+  const first=parse("2026-09-14"); const rows=[];
+  let cur=null;
+  for(let i=0;;i++){
+    const d=new Date(first); d.setDate(first.getDate()+i*7+(state.wd-1));
+    if(iso(d)>END) break;
+    const key=d.getFullYear()+"-"+d.getMonth();
+    if(!cur||cur.key!==key){cur={key,label:MON[d.getMonth()]+" "+d.getFullYear(),cells:[]};rows.push(cur);}
+    const s=iso(d); let cls="wk none",st="",title="",attr="",ber="";
+    const f=inFerien(s), fe=feierOf(s);
+    const lbl=`<b>${pad(d.getDate())}.</b>`;
+    if(s<START){cls="wk none";title="Vor Schulbeginn";}
+    else if(f){cls="wk ferien";title=f[2];}
+    else if(fe){cls="wk feier";title=fe[1];}
+    else if(plan.dateMap[s]==="p"){cls="wk puffer";title="Puffer";}
+    else if(plan.dateMap[s]!==undefined){
+      const b=BLOCKS[plan.dateMap[s]];cls="wk blk";st=`style="--c:${BER[b.main].c}"`;
+      title=`${b.name}: ${b.thema}`;attr=`data-block="${plan.dateMap[s]}"`;ber=b.ber.join(" ");
+    } else {cls="wk none";title="Schuljahr zu Ende";}
+    const sub=f?"Ferien":fe?"frei":plan.dateMap[s]==="p"?"Puffer":(plan.dateMap[s]!==undefined?BLOCKS[plan.dateMap[s]].icon:"");
+    cur.cells.push(`<button class="${cls}" ${st} ${attr} data-ber="${ber}" title="${esc(fmtY(d)+" · "+title)}" aria-label="${esc(fmtY(d)+": "+title)}">${lbl}${sub}</button>`);
+  }
+  return `<section class="slide" data-title="Jahresuhr">
+  <div class="kicker">Jahresuhr · ${TAGL[state.wd]}s</div>
+  <h2>Ein Schuljahr auf einen Blick</h2>
+  <div class="legend">
+    ${Object.keys(BER).map(k=>`<span><i style="background:${BER[k].c}"></i>${BER[k].n}</span>`).join("")}
+    <span><i style="background:repeating-linear-gradient(45deg,#475569,#475569 3px,#3b4859 3px,#3b4859 6px)"></i>Ferien</span>
+    <span><i style="background:var(--feier)"></i>Feiertag/schulfrei</span>
+    <span><i style="border:1px dashed var(--mute)"></i>Puffer</span>
+  </div>
+  ${filterBar()}
+  <div class="months">${rows.map(r=>`<div class="mrow"><div class="mn">${r.label}</div><div class="wks">${r.cells.join("")}</div></div>`).join("")}</div>
+  <p class="note">Tippe auf eine farbige Woche, um zum Block zu springen. Jede Zelle = ein Sport-Tag (2 Schulstunden).</p></section>`;
+}
+
+function filterBar(){
+  return `<div class="filters" role="group" aria-label="Nach Erziehungsbereich filtern">
+    <button class="btn ${state.filter===null?"on":""}" data-filter="">Alle</button>
+    ${Object.keys(BER).map(k=>`<button class="btn ${state.filter===k?"on":""}" data-filter="${k}" style="border-color:${BER[k].c}">${BER[k].n}</button>`).join("")}
+  </div>`;
+}
+
+function slideFerien(){
+  const feierRows=FEIER.map(f=>{const d=parse(f[0]);const hit=d.getDay()===state.wd;
+    return `<tr><td>${fmtY(d)}</td><td>${f[1]}</td><td>${hit?`<span class="badge">fällt auf deinen Sport-Tag</span>`:`<span class="badge ok">betrifft anderen Wochentag</span>`}</td></tr>`;}).join("");
+  const ferienRows=FERIEN.map(f=>{
+    let n=0;for(let d=parse(f[0]);iso(d)<=f[1];d.setDate(d.getDate()+1)) if(d.getDay()===state.wd) n++;
+    return `<tr><td>${f[2]}</td><td>${fmtR(f[0])} – ${fmtR(f[1])}${f[1].slice(0,4)}</td><td>${n} Sport-Tag${n===1?"":"e"} entfallen</td></tr>`;}).join("");
+  return `<section class="slide" data-title="Ferien und Feiertage">
+  <div class="kicker">Ferien und Feiertage · Bayern 2026/27</div>
+  <h2>Wann fällt Sport aus?</h2>
+  <div class="grid2">
+    <div class="card"><h3>🏖️ Ferien</h3>
+      <table><thead><tr><th>Ferien</th><th>Zeitraum</th><th>Auswirkung (${TAGL[state.wd]})</th></tr></thead><tbody>${ferienRows}</tbody></table>
+      <p class="note">Unterrichtsbeginn: Dienstag, 15.09.2026 · Unterrichtsende: Freitag, 30.07.2027 (Sommerferien ab 02.08.2027).</p></div>
+    <div class="card"><h3>📌 Feiertage im Schuljahr</h3>
+      <table><thead><tr><th>Datum</th><th>Feiertag</th><th>Betroffen?</th></tr></thead><tbody>${feierRows}</tbody></table>
+      <p class="note">Keine Auswirkung auf Werktage: 03.10.2026 (Sa), 01.11.2026 (So), 01.05.2027 (Sa). Fronleichnam (27.05.2027) und Mariä Himmelfahrt (15.08.) liegen in den Ferien bzw. am Wochenende.</p></div>
+  </div>
+  <div class="card"><h3>➡️ Ergebnis für ${TAGL[state.wd]}</h3>
+    <p><b>${plan.termine.length}</b> Sport-Termine im Schuljahr (${plan.termine.length*2} Stunden). ${plan.entfall.length?"Zusätzlich entfallen: "+plan.entfall.map(e=>`${fmtY(e.d)} (${e.label})`).join("; ")+".":"An deinem Wochentag fällt kein Feiertag außerhalb der Ferien aus."}</p>
+    <p class="note">Bitte mit dem aktuellen Kalender des Kultusministeriums und dem Jahresplan der Schule abgleichen (schulinterne freie Tage, Prüfungen, Wandertage).</p></div>
+  </section>`;
+}
+
+function slideTabelle(){
+  const rows=BLOCKS.map((b,i)=>{
+    const z=b.dates.length?`${fmt(b.dates[0])} – ${fmtY(b.dates[b.dates.length-1])}`:"–";
+    return `<tr class="rowb" tabindex="0" data-block="${i}" data-ber="${b.ber.join(" ")}">
+      <td>${i+1}</td><td>${b.icon} <b>${b.name}</b></td><td>${b.thema}</td><td>${z}</td><td>${b.n}</td><td>${b.ort}</td><td>${chips(b.ber.slice(0,1))}</td></tr>`;}).join("");
+  return `<section class="slide" data-title="Übersicht">
+  <div class="kicker">Alle Blöcke</div>
+  <h2>Die 14 Missionen im Überblick</h2>
+  ${filterBar()}
+  <table><thead><tr><th>#</th><th>Lerninhalt</th><th>Motivierendes Thema</th><th>Zeitraum</th><th>Wochen</th><th>Ort</th><th>Schwerpunkt</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="note">Zeile antippen = zum Block springen. Wochen = Sport-Termine mit je 2 Stunden.</p></section>`;
+}
+
+function slideBlock(b,i){
+  const col=BER[b.main].c;
+  const range=b.dates.length?`${fmt(b.dates[0])} – ${fmtY(b.dates[b.dates.length-1])}`:"kein Termin";
+  const items=b.stunden.map((t,j)=>{
+    const d=b.dates[j];
+    return d?`<li><b>${fmt(d)}</b> ${t}</li>`:`<li class="miss"><b>Termin fehlt</b> ${t}</li>`;}).join("");
+  return `<section class="slide" data-title="${esc(b.name)}" style="--c:${col}">
+  <div class="kicker"><span class="ico">${b.icon}</span> <span>Mission ${i+1} von ${BLOCKS.length} · Lerninhalt: <b>${b.name}</b></span> ${chips(b.ber)}</div>
+  <h2 class="mission">${b.thema}</h2>
+  <div class="grid2">
+    <div class="card problem"><h3>🧩 Das Problem, das ihr löst</h3><p>${b.problem}</p></div>
+    <div class="card"><h3>📱 Das hat mit deinem Leben zu tun</h3><p>${b.lebenswelt}</p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>🎯 Das kannst du danach</h3><ul>${b.ziele.map(z=>`<li>${z}</li>`).join("")}</ul></div>
+    <div class="card"><h3>🗓️ Zeitplan · ${range} · ${b.n} Woche${b.n>1?"n":""} · ${b.ort}</h3><ol class="plan">${items}</ol></div>
+  </div>
+  <div class="grid4 nur-lehrkraft">
+    <div class="card small"><h3>📝 Leistungsnachweis</h3>${b.leistung}</div>
+    <div class="card small"><h3>📚 Lehrplanbezug (sinngemäß, bitte im Lehrplan prüfen)</h3>${b.lehrplan}</div>
+    <div class="card small"><h3>🛡️ Sicherheit</h3>${b.sicher}</div>
+    <div class="card small"><h3>🌈 Differenzierung und Inklusion</h3>${b.diff}</div>
+  </div></section>`;
+}
+
+function slideBewertung(){
+  return `<section class="slide nur-lehrkraft-slide" data-title="Bewertung">
+  <div class="kicker">Leistungsbewertung</div>
+  <h2>Wie kommt die Sportnote zustande?</h2>
+  <div class="grid2">
+    <div class="card"><h3>⚖️ Gewichtung (Vorschlag, anpassbar)</h3>
+      <div class="bars" id="weights"></div>
+      <p class="note">Vorschlag zur Orientierung. Verbindlich sind Schulordnung und Fachschaftsbeschluss.</p></div>
+    <div class="card"><h3>🧮 Noten-Rechner</h3>
+      <div class="calc" id="calc"></div>
+      <p>Gewichtete Note: <span class="result" id="res">–</span></p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>✅ Grundsätze</h3><ul>
+      <li>Bewertet werden Technik, Leistung, Spielfähigkeit und Fairness – nicht das Aussehen.</li>
+      <li>Verbesserung zählt: Vergleich mit den eigenen Startwerten.</li>
+      <li>Kriterien vorher bekannt machen (Beobachtungsbögen, Kriterienkarten).</li>
+      <li>Verletzte und Befreite bekommen Rollen (Schiedsrichter, Zeitnehmer, Coach) und können über Mitarbeit bewertet werden.</li></ul></div>
+    <div class="card"><h3>📋 Mögliche Leistungsnachweise</h3><ul>
+      <li>Mehrkampf Leichtathletik, Turnparcours, Spielbeobachtung</li>
+      <li>Gruppenpräsentationen (Choreografie, Sportart-Pitch)</li>
+      <li>Kurze Sporttheorie-Tests (Puls, Baderegeln, Regeln)</li>
+      <li>Reflexionsbogen und Sportordner</li></ul></div>
+  </div></section>`;
+}
+
+function slideSicher(){
+  return `<section class="slide nur-lehrkraft-slide" data-title="Sicherheit und Inklusion">
+  <div class="kicker">Für alle Blöcke</div>
+  <h2>Sicher, fair und für alle da</h2>
+  <div class="grid4">
+    <div class="card" style="--c:var(--feier)"><h3>🛡️ Sicherheit</h3><ul><li>Aufwärmen vor jeder Stunde</li><li>Hallen- und Geräteabnahme durch die Lehrkraft</li><li>Schmuck ab, Haare gebunden, passende Schuhe</li><li>Erste-Hilfe-Material und Notrufnummer bereit</li></ul></div>
+    <div class="card" style="--c:var(--gf)"><h3>🌈 Differenzierung</h3><ul><li>Aufgaben in 3 Stufen (leicht/mittel/schwer)</li><li>Rollen: Spieler, Schiedsrichter, Coach, Zeitnehmer</li><li>Ziele individuell statt Vergleich</li><li>Hilfen für Übergangsklasse: Bildkarten, einfache Sprache</li></ul></div>
+    <div class="card" style="--c:var(--fk)"><h3>🤝 Fairness</h3><ul><li>Teams werden gemischt gebildet</li><li>Selbstschiedsen mit Regelkarte</li><li>Kein Bloßstellen, Feedback mit „Ich-Botschaften“</li><li>Respektvoller Umgang mit Körpern und Unterschieden</li></ul></div>
+    <div class="card" style="--c:var(--fu)"><h3>🔒 Datenschutz</h3><ul><li>Fitnessdaten gehören den Schülern, keine öffentlichen Ranglisten</li><li>Videos nur mit Einverständnis, nur zur Analyse, danach löschen</li><li>Keine Namen oder Daten an fremde Dienste senden</li></ul></div>
+  </div></section>`;
+}
+
+function slideEnde(){
+  return `<section class="slide" data-title="Hinweise">
+  <div class="hero">
+    <div class="big">✅</div>
+    <h2>Fertig geplant – jetzt ausprobieren!</h2>
+    <p class="lead">Passe die Planung an Halle, Wetter, Schwimmbad und eure Klasse an.</p>
+    <div class="card" style="max-width:720px"><h3>📌 Hinweise zur Nutzung</h3><ul>
+      <li>Die Ferien- und Feiertagsdaten bitte mit dem amtlichen Kalender Bayern 2026/27 abgleichen.</li>
+      <li>Lehrplanbezüge sind sinngemäß formuliert. Genaue Kompetenzerwartungen bitte auf lehrplanplus.bayern.de nachlesen.</li>
+      <li>Reihenfolge der Blöcke ist an Jahreszeit und Halle angepasst (Draußen im Herbst und Frühjahr, Halle im Winter).</li>
+      <li>Drucken: Symbol 🖨️ oben – alle Folien werden als Seiten ausgegeben (als PDF speichern möglich).</li></ul></div>
+    <p><button class="btn on" data-go="0">⟲ Zurück zum Start</button></p>
+  </div></section>`;
+}
+
+/* ============ Rendern ============ */
+function render(){
+  compute();
+  const parts=[slideTitle(),slideRahmen(),slideUhr(),slideFerien(),slideTabelle()];
+  BLOCKS.forEach((b,i)=>parts.push(slideBlock(b,i)));
+  parts.push(slideBewertung(),slideSicher(),slideEnde());
+  deck.innerHTML=parts.join("");
+  slides=[...deck.querySelectorAll(".slide")];
+  dots.innerHTML=slides.map((s,i)=>`<button class="dot" role="tab" aria-label="Folie ${i+1}: ${s.dataset.title}" title="${s.dataset.title}" data-go="${i}"></button>`).join("");
+  initBewertung();
+  applyFilter();
+  show(Math.min(state.cur,slides.length-1));
+}
+
+function show(i){
+  state.cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,j)=>s.classList.toggle("on",j===state.cur));
+  [...dots.children].forEach((d,j)=>{d.classList.toggle("on",j===state.cur);d.setAttribute("aria-selected",j===state.cur);});
+  count.textContent=(state.cur+1)+" / "+slides.length;
+  prev.disabled=state.cur===0;next.disabled=state.cur===slides.length-1;
+  slides[state.cur].scrollTop=0;
+  history.replaceState(null,"","#"+(state.cur+1));
+}
+
+function applyFilter(){
+  deck.querySelectorAll("[data-ber]").forEach(el=>{
+    const ber=el.dataset.ber;
+    el.classList.toggle("dim",!!state.filter && ber!=="" && !ber.split(" ").includes(state.filter));
+  });
+  deck.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("on",(b.dataset.filter||null)===state.filter));
+}
+
+/* ============ Bewertung (interaktiv) ============ */
+const KRIT=[["Praktische Leistung und Technik",50],["Einsatz und Mitarbeit",25],["Fairness und Sozialverhalten",15],["Theorie und Reflexion",10]];
+function initBewertung(){
+  const w=document.getElementById("weights"), c=document.getElementById("calc");
+  if(!w) return;
+  w.innerHTML=KRIT.map((k,i)=>`<div class="bar-row"><label for="w${i}">${k[0]}</label><input type="range" id="w${i}" min="0" max="100" step="5" value="${k[1]}"><b id="wp${i}"></b></div>`).join("");
+  c.innerHTML=KRIT.map((k,i)=>`<label>${k[0]}<select id="n${i}">${[1,2,3,4,5,6].map(n=>`<option ${n===2?"selected":""}>${n}</option>`).join("")}</select></label>`).join("");
+  const upd=()=>{
+    const ws=KRIT.map((_,i)=>+document.getElementById("w"+i).value), sum=ws.reduce((a,b)=>a+b,0);
+    ws.forEach((x,i)=>document.getElementById("wp"+i).textContent=sum?Math.round(x*100/sum)+" %":"–");
+    const ns=KRIT.map((_,i)=>+document.getElementById("n"+i).value);
+    document.getElementById("res").textContent=sum?(ns.reduce((a,n,i)=>a+n*ws[i],0)/sum).toFixed(1).replace(".",","):"–";
+  };
+  w.addEventListener("input",upd);c.addEventListener("change",upd);upd();
+}
+
+/* ============ Ereignisse ============ */
+const deck=document.getElementById("deck"), dots=document.getElementById("dots"),
+      count=document.getElementById("count"), prev=document.getElementById("prev"), next=document.getElementById("next");
+const BLOCK_FIRST=5, TABLE=4, UHR=2;
+
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){show(+g.dataset.go);return;}
+  const f=e.target.closest("[data-filter]"); if(f){state.filter=f.dataset.filter||null;applyFilter();return;}
+  const b=e.target.closest("[data-block]"); if(b){show(BLOCK_FIRST+ +b.dataset.block);}
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("select,input")) return;
+  if(e.key==="Enter"&&e.target.matches("tr.rowb")){show(BLOCK_FIRST+ +e.target.dataset.block);return;}
+  if(e.key==="ArrowRight"||e.key==="PageDown"){show(state.cur+1);}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){show(state.cur-1);}
+  else if(e.key==="Home"){show(0);} else if(e.key==="End"){show(slides.length-1);}
+  else if(e.key==="o"||e.key==="O"){show(TABLE);}
+  else if(e.key==="f"||e.key==="F"){toggleFs();}
+});
+prev.onclick=()=>show(state.cur-1);next.onclick=()=>show(state.cur+1);
+document.getElementById("ov").onclick=()=>show(TABLE);
+document.getElementById("pr").onclick=()=>window.print();
+function toggleFs(){ if(document.fullscreenElement){document.exitFullscreen();} else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});} }
+document.getElementById("fs").onclick=toggleFs;
+document.getElementById("wd").onchange=e=>{state.wd=+e.target.value;render();};
+const modeBtn=document.getElementById("mode");
+modeBtn.onclick=()=>{
+  state.klasse=!state.klasse;document.body.classList.toggle("klasse",state.klasse);
+  modeBtn.setAttribute("aria-pressed",state.klasse);
+  modeBtn.textContent=state.klasse?"🧑‍🎓 Klassenansicht":"👩‍🏫 Lehrkraft-Ansicht";
+  modeBtn.classList.toggle("on",state.klasse);
+};
+/* Touch: Wischen */
+let tx=null;
+deck.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;},{passive:true});
+deck.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)show(state.cur+(dx<0?1:-1));});
+
+const h=parseInt(location.hash.slice(1),10); if(h>0) state.cur=h-1;
+render();
+</script>
+</body>
+</html>
