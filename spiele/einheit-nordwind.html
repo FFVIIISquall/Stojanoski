@@ -12,28 +12,28 @@
   #wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:12px}
   .screen{width:min(960px,100%);background:#1e1c17;border:2px solid #3a3528;border-radius:14px;padding:22px}
   .hidden{display:none!important}
-  h1{margin:0 0 4px;font-size:34px;letter-spacing:2px;color:#d9a441;text-transform:uppercase}
-  h2{margin:0 0 12px;color:#d9a441}
+  h1{margin:0 0 4px;font-size:34px;letter-spacing:2px;color:#5fb4e8;text-transform:uppercase}
+  h2{margin:0 0 12px;color:#5fb4e8}
   .sub{color:#9aa4ad;margin:0 0 18px}
   .pix{image-rendering:pixelated;image-rendering:crisp-edges}
-  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:#d9a441;color:#1e1c17;font-weight:700}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 18px;background:#5fb4e8;color:#1e1c17;font-weight:700}
   button.sec{background:#3a3528;color:#e8e6df}
   button:disabled{opacity:.4;cursor:default}
   #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:16px}
   .slot{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:4px;cursor:pointer;text-align:center;font-size:12px;color:#9aa4ad}
   .slot img{width:100%;aspect-ratio:1;display:block;background:radial-gradient(#3a3528,#141310)}
-  .slot.active{border-color:#d9a441;color:#d9a441}
+  .slot.active{border-color:#5fb4e8;color:#5fb4e8}
   .slot:hover{border-color:#6b7680}
   #wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
   .wslot{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:6px 4px;cursor:pointer;text-align:center;font-size:11px;color:#9aa4ad}
   .wslot img{width:100%;height:46px;object-fit:contain;display:block;margin-bottom:4px}
-  .wslot.active{border-color:#d9a441;color:#d9a441}.wslot:hover{border-color:#6b7680}
+  .wslot.active{border-color:#5fb4e8;color:#5fb4e8}.wslot:hover{border-color:#6b7680}
   #wInfo{font-size:13px;color:#c9d1d8;margin-top:8px;min-height:18px}
   #detail{display:grid;grid-template-columns:200px 1fr 170px;gap:18px;align-items:center}
   #detail .portrait{width:200px;height:200px;background:radial-gradient(#33302a,#141310);border-radius:12px}
   #detail .full{height:250px;justify-self:center}
   .stat{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;margin:4px 0;font-size:14px}
-  .bar{height:8px;background:#3a3528;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#d9a441}
+  .bar{height:8px;background:#3a3528;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#5fb4e8}
   .ability{margin-top:10px;font-size:14px;color:#c9d1d8}
   .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   #game{position:relative;width:min(100%,calc((100vh - 50px)*16/9));width:min(100%,calc((100dvh - 50px)*16/9))}
@@ -47,22 +47,22 @@
   .help{color:#9aa4ad;font-size:13px;margin-top:8px;text-align:center}
   #touch{position:absolute;left:0;right:0;bottom:8px;display:none;justify-content:space-between;padding:0 10px;pointer-events:none}
   #touch .grp{display:flex;gap:10px;pointer-events:auto}
-  #touch button{width:64px;height:64px;border-radius:50%;background:rgba(30,28,22,.75);color:#d9a441;border:2px solid #d9a441;font-size:13px;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
-  #touch button.on{background:#d9a441;color:#1e1c17}
+  #touch button{width:64px;height:64px;border-radius:50%;background:rgba(30,28,22,.75);color:#5fb4e8;border:2px solid #5fb4e8;font-size:13px;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
+  #touch button.on{background:#5fb4e8;color:#1e1c17}
   #touchTop{position:absolute;top:17%;right:10px;display:none;gap:8px}
-  #touchTop button{padding:6px 12px;font-size:13px;background:rgba(30,28,22,.75);color:#d9a441;border:1px solid #d9a441}
+  #touchTop button{padding:6px 12px;font-size:13px;background:rgba(30,28,22,.75);color:#5fb4e8;border:1px solid #5fb4e8}
   body.touch #touch, body.touch #touchTop{display:flex}
   body.touch .help{display:none}
   body.touch canvas{touch-action:none}
-  #drehen{display:none;text-align:center;color:#d9a441;padding:8px}
+  #drehen{display:none;text-align:center;color:#5fb4e8;padding:8px}
   @media (orientation:portrait){ body.touch #drehen{display:block} }
   #sMap{width:min(1100px,100%)}
   #mapWrap{display:grid;grid-template-columns:auto minmax(250px,1fr);gap:18px;align-items:start}
   #mapCv{width:min(100%,max(300px,calc((100vh - 170px)*0.835)));width:min(100%,max(300px,calc((100dvh - 170px)*0.835)));aspect-ratio:618/740;border:2px solid #3a3528;border-radius:8px;background:#2f3626;cursor:pointer;touch-action:manipulation;image-rendering:auto}
   #mList{display:flex;flex-direction:column;gap:8px}
   .mis{background:#141310;border:2px solid #3a3528;border-radius:10px;padding:9px 11px;cursor:pointer}
-  .mis b{display:block;color:#d9a441}.mis small{color:#9aa4ad;display:block;margin-top:2px}
-  .mis.sel{border-color:#d9a441}.mis.lock{opacity:.5;cursor:default}.mis.done b::after{content:' ✓ erledigt';color:#7f9a4a;font-weight:400}
+  .mis b{display:block;color:#5fb4e8}.mis small{color:#9aa4ad;display:block;margin-top:2px}
+  .mis.sel{border-color:#5fb4e8}.mis.lock{opacity:.5;cursor:default}.mis.done b::after{content:' ✓ erledigt';color:#7f9a4a;font-weight:400}
   #mInfo{color:#c9d1d8;font-size:14px;line-height:1.45;min-height:64px;margin:4px 0}
   @media (max-width:760px){ #mapWrap{grid-template-columns:1fr} #mapCv{width:100%} }
   #logoRow{display:flex;gap:20px;align-items:center;margin-bottom:14px}
@@ -792,23 +792,23 @@ function mapPaint(){                          // statische Kartenebene, einmal g
   // Kompassrose
   g.save(); g.translate(52,92); g.strokeStyle='#d8d0bc'; g.fillStyle='#14170f'; g.lineWidth=1.5; g.beginPath(); g.arc(0,0,26,0,6.28); g.fill(); g.stroke();
   g.fillStyle='#d8d0bc'; g.beginPath(); g.moveTo(0,-22); g.lineTo(6,0); g.lineTo(-6,0); g.closePath(); g.fill(); g.fillStyle='#8a8560'; g.beginPath(); g.moveTo(0,22); g.lineTo(6,0); g.lineTo(-6,0); g.closePath(); g.fill();
-  g.fillStyle='#d9a441'; g.font='bold 12px Consolas, monospace'; g.textAlign='center'; g.fillText('N',0,-30); g.restore();
+  g.fillStyle='#5fb4e8'; g.font='bold 12px Consolas, monospace'; g.textAlign='center'; g.fillText('N',0,-30); g.restore();
   // Titelblock
-  g.fillStyle='rgba(20,23,15,.92)'; g.fillRect(430,30,178,56); g.strokeStyle='#d9a441'; g.lineWidth=1; g.strokeRect(430.5,30.5,177,55);
-  g.fillStyle='#d9a441'; g.font='bold 12px Consolas, monospace'; g.fillText('LAGEPLAN NEUPERLACH',438,48);
+  g.fillStyle='rgba(20,23,15,.92)'; g.fillRect(430,30,178,56); g.strokeStyle='#5fb4e8'; g.lineWidth=1; g.strokeRect(430.5,30.5,177,55);
+  g.fillStyle='#5fb4e8'; g.font='bold 12px Consolas, monospace'; g.fillText('LAGEPLAN NEUPERLACH',438,48);
   g.fillStyle='#d8d0bc'; g.font='11px Consolas, monospace'; g.fillText('Task Force 089',438,63); g.fillStyle='#c8402e'; g.fillText('VERTRAULICH',438,78);
   // Rahmen
-  g.strokeStyle='#d9a441'; g.lineWidth=3; g.strokeRect(1.5,MAP_Y0+1.5,MAP_W-3,MAP_H-3);
+  g.strokeStyle='#5fb4e8'; g.lineWidth=3; g.strokeRect(1.5,MAP_Y0+1.5,MAP_W-3,MAP_H-3);
   return c;
 }
 function drawMap(tm){
   const cv=$('mapCv'), g=cv.getContext('2d'); if(!mapBase) mapBase=mapPaint();
   g.setTransform(1,0,0,1,0,0); g.drawImage(mapBase,0,0); g.setTransform(2,0,0,2,0,-MAP_Y0*2);
   // Route zwischen den Einsätzen
-  g.strokeStyle='#d9a441'; g.lineWidth=2; g.setLineDash([8,6]); g.lineDashOffset=-tm/60; g.beginPath(); MISSIONS.forEach((m,i)=>i?g.lineTo(...m.pos):g.moveTo(...m.pos)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle='#5fb4e8'; g.lineWidth=2; g.setLineDash([8,6]); g.lineDashOffset=-tm/60; g.beginPath(); MISSIONS.forEach((m,i)=>i?g.lineTo(...m.pos):g.moveTo(...m.pos)); g.stroke(); g.setLineDash([]);
   MISSIONS.forEach((m,i)=>{
     const [x,y]=m.pos, sel=i===mapSel, lock=!unlocked(i), done=G.done[i], pulse=(Math.sin(tm/260)+1)/2;
-    const col = m.main ? '#d94a36' : (lock?'#8a8560':'#d9a441');
+    const col = m.main ? '#d94a36' : (lock?'#8a8560':'#5fb4e8');
     g.save(); g.translate(x,y);
     if(!lock||m.main){ g.strokeStyle=col; g.globalAlpha=.55*(1-pulse*.6); g.lineWidth=2; g.beginPath(); g.arc(0,0,(m.main?20:15)+pulse*(m.main?14:9),0,6.28); g.stroke(); g.globalAlpha=1; }
     g.lineWidth=m.main?3:2.5; g.strokeStyle=col; g.fillStyle='rgba(20,23,15,.88)'; if(m.pending) g.setLineDash([4,3]);
