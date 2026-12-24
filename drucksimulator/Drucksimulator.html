@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Druckkammer – Was hält was aus?</title>
+<style>
+:root{--bg:#0e1420;--card:#172033;--line:#2b3750;--txt:#e8eefb;--dim:#93a3c0;--acc:#4cc9f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+h1{grid-column:1/-1;margin:0;font-size:24px}
+h1 small{font-size:14px;font-weight:400;color:var(--dim);margin-left:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+button{font:inherit;color:var(--txt);background:#202c45;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#06212c;border-color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:7px}
+canvas{width:100%;height:auto;display:block;border-radius:10px}
+#werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.wert{background:#111a2b;border-radius:10px;padding:8px 10px}
+.wert span{display:block;color:var(--dim);font-size:12px}
+.wert b{font-size:19px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+#start{width:100%;padding:12px;font-size:17px;font-weight:700;background:#f72585;border-color:#f72585;margin-top:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:14px 0 7px}
+h2:first-child{margin-top:0}
+#status{border-left:6px solid;padding:8px 12px;background:#111a2b;border-radius:8px;margin-top:10px;min-height:92px}
+#status b{font-size:17px}
+ol{list-style:none;margin:0;padding:0;font-size:13px}
+ol li{display:flex;gap:8px;padding:4px 6px;border-radius:6px;color:var(--dim)}
+ol li i{flex:0 0 10px;height:10px;border-radius:5px;margin-top:5px}
+ol li b{flex:0 0 74px;color:var(--txt)}
+ol li.hit{color:var(--txt);background:#202c45}
+footer{grid-column:1/-1;color:var(--dim);font-size:12.5px}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}#werte{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Druckkammer<small>Was passiert bei wie viel Bar?</small></h1>
+
+<section>
+  <div class="card">
+    <div class="row" id="objekte"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <canvas id="raum" width="900" height="540" aria-label="Raum mit Objekt"></canvas>
+    <div id="werte">
+      <div class="wert"><span>Druck im Raum (1 bar = normal)</span><b id="wBar"></b></div>
+      <div class="wert"><span>Das entspricht ungefähr</span><b id="wOrt"></b></div>
+      <div class="wert"><span>Kraft auf 1 Handfläche (100 cm²)</span><b id="wKraft"></b></div>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+</section>
+
+<aside class="card">
+  <h2>Druck einstellen</h2>
+  <div class="row" style="align-items:center">
+    <input id="zahl" type="number" min="0" max="1100" step="any" value="10" style="width:110px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:#111a2b;color:var(--txt)" aria-label="Druck in Bar"> bar
+  </div>
+  <input id="regler" type="range" min="0" max="1000" aria-label="Druckregler">
+  <div class="row" id="vorgaben"></div>
+  <h2>Art der Belastung</h2>
+  <div class="row">
+    <button id="mLangsam" class="on">Langsam</button>
+    <button id="mStoss">Schlagartig</button>
+  </div>
+  <p id="modusText" style="color:var(--dim);font-size:13px;margin:7px 0 0"></p>
+  <button id="start">▶ Simulation starten</button>
+  <h2>Schwellen für dieses Objekt</h2>
+  <ol id="stufen"></ol>
+</aside>
+
+<footer>Vereinfachtes Lernmodell mit gerundeten Richtwerten. In Wirklichkeit hängt viel von Bauart, Dauer des Drucks, Atemgas und Druckausgleich ab. „bar“ meint hier den absoluten Druck: 0 bar = Vakuum, 1 bar = normale Luft.</footer>
+</main>
+
+<script>
+"use strict";
+const FARBE=["#4ade80","#facc15","#fb923c","#f87171","#e11d48"];
+const NAME=["Alles in Ordnung","Erste Folgen","Schaden","Schwerer Schaden","Zerstört"];
+const NAMEL=["Alles in Ordnung","Erste Beschwerden","Gefährlich","Lebensgefährlich","Nicht zu überleben"];
+/* Stufe: [Druck in bar, Schwere 0–4, Text] – hoch = über 1 bar, tief = unter 1 bar */
+const LUFTDRUCK="Langsam steigender Druck gelangt durch Ritzen ins Innere. Innen und außen bleibt fast gleich.";
+const OBJ={
+ mensch:{n:"Mensch",lebt:true,
+  hoch:[[1.3,1,"Druck auf den Ohren: Man muss den Druckausgleich machen."],[4,1,"Wer Pressluft atmet, bekommt ab etwa 30 m Wassertiefe den „Tiefenrausch“."],[8,2,"Normale Luft wird giftig: Der Sauerstoff kann Krämpfe auslösen. Taucher brauchen Spezialgas."],[20,2,"Auch mit Spezialgas: Zittern und Schwindel (Hochdruck-Nervensyndrom)."],[72,3,"Etwa Rekordbereich in der Druckkammer (rund 70 bar). Mehr ist kaum erprobt."],[200,4,"Weit jenseits dessen, was ein Mensch übersteht: Nerven und Körperzellen arbeiten nicht mehr richtig."]],
+  stoss:[[1.35,2,"Das Trommelfell kann reißen."],[2,3,"Die Lunge wird verletzt, denn sie ist voller Luft."],[5,4,"Eine so starke Druckwelle ist meist tödlich."]],
+  tief:[[0.7,1,"Wie im Hochgebirge: Atemnot bei Anstrengung."],[0.33,2,"Wie auf dem Mount Everest: Ohne Sauerstoffflasche höchste Gefahr."],[0.063,4,"Körperflüssigkeiten beginnen bei 37 °C zu sieden. Ohne Druckanzug verliert man nach Sekunden das Bewusstsein."]],
+  merke:"Der Körper besteht vor allem aus Wasser, und Wasser lässt sich kaum zusammendrücken. Deshalb wird ein Mensch nicht einfach „zerquetscht“. Gefährlich sind die luftgefüllten Stellen und die Gase im Blut."},
+ katze:{n:"Katze",lebt:true,
+  hoch:[[1.3,1,"Die Katze legt die Ohren an: Druck im Mittelohr."],[8,2,"Der Sauerstoff in der Luft wirkt giftig."],[20,3,"Zittern, Krämpfe: Das Nervensystem ist gestört."],[100,4,"So hohen Druck übersteht eine Katze nicht."]],
+  stoss:[[1.35,2,"Die empfindlichen Trommelfelle können reißen."],[2,3,"Die Lunge wird verletzt."],[4,4,"Eine so starke Druckwelle ist meist tödlich."]],
+  tief:[[0.6,1,"Die Katze atmet schneller."],[0.3,2,"Sauerstoffmangel: Sie wird schlapp und bewusstlos."],[0.063,4,"Körperflüssigkeiten sieden. Ohne Schutz nicht zu überleben."]],
+  merke:"Für Säugetiere gilt Ähnliches wie für uns: Die luftgefüllte Lunge ist der schwächste Punkt."},
+ auto:{n:"Auto",
+  hoch:[[5,1,"Die Reifen werden zusammengedrückt, denn außen ist jetzt mehr Druck als innen. "+LUFTDRUCK],[30,2,"Reifen, Tank und Airbags sind platt, Dichtungen und Elektronik leiden."],[300,3,"Geschlossene Hohlräume im Fahrzeug knicken ein."]],
+  stoss:[[1.07,1,"Die Scheiben zerspringen."],[1.3,2,"Türen und Dach werden eingedellt."],[1.7,3,"Die Karosserie wird stark verformt."],[3,4,"Das Auto ist nur noch Schrott."]],
+  tief:[[0.5,1,"Die Reifen drücken von innen stärker nach außen."],[0.05,2,"Kühlwasser und Scheibenwasser beginnen zu sieden. Der Motor bekommt keine Luft mehr."]],
+  merke:"Entscheidend ist der Unterschied zwischen innen und außen, nicht der Druck allein."},
+ panzer:{n:"Panzer",
+  hoch:[[10,1,"Dichtungen lassen Luft ins Innere. Die Stahlwanne merkt davon nichts."],[100,2,"Optik, Elektronik und dichte Behälter werden beschädigt."],[600,3,"Luken und dünnere Bleche können nachgeben, falls Hohlräume dicht sind."]],
+  stoss:[[1.3,1,"Antennen und Anbauteile reißen ab."],[3,2,"Optik zerbricht, Luken werden verbogen."],[10,3,"Die Besatzung wäre in höchster Gefahr, die Wanne verzieht sich."],[50,4,"Selbst dicke Panzerung hält so eine Druckwelle aus nächster Nähe nicht mehr aus."]],
+  tief:[[0.3,1,"Der Motor verliert stark an Leistung."],[0.05,2,"Ohne Sauerstoff läuft der Motor nicht mehr."]],
+  merke:"Dicker Stahl hält viel aus. Die Menschen darin und die Technik sind viel empfindlicher als die Hülle."},
+ uboot:{n:"U-Boot",dicht:true,
+  hoch:[[31,0,"Normale Tauchtiefe (etwa 300 m): Die runde Hülle hält."],[40,1,"Die Hülle knarrt und wird ein kleines Stück zusammengedrückt."],[55,2,"Über der sicheren Grenze: Erste Dellen und Lecks."],[70,4,"Die Hülle kollabiert in Sekundenbruchteilen (Implosion)."]],
+  stoss:[[10,1,"Das Boot wird heftig durchgeschüttelt."],[25,2,"Leitungen und Ventile brechen."],[50,4,"Die Druckwelle bricht den Druckkörper auf."]],
+  tief:[[0.05,0,"Kein Problem: Im Druckkörper bleibt 1 bar. Der Unterschied ist nur 1 bar."]],
+  merke:"Ein U-Boot bleibt innen bei 1 bar. Die ganze Differenz drückt auf die Hülle – deshalb ist sie rund und aus dickem Stahl. Die Grenze hängt stark vom Bootstyp ab."},
+ haus:{n:"Haus",
+  hoch:[[1.5,0,LUFTDRUCK],[10,1,"Fenster mit dichter Luftschicht (Isolierglas) zerbrechen."],[100,2,"Holz und Mauerwerk werden beschädigt, geschlossene Behälter eingedrückt."]],
+  stoss:[[1.03,1,"Fensterscheiben zerspringen."],[1.15,2,"Das Dach wird abgedeckt, Wände bekommen Risse."],[1.35,3,"Mauern stürzen teilweise ein."],[1.7,4,"Ein normales Wohnhaus wird völlig zerstört."]],
+  tief:[[0.9,1,"Bei plötzlichem Unterdruck (Sturm) können Fenster und Dach nach außen gedrückt werden."],[0.6,2,"Ist das Haus dicht, platzen die Fenster nach außen."]],
+  merke:"Auf 1 m² Wand bedeuten nur 0,1 bar Unterschied schon die Kraft von 1 Tonne!"},
+ ballon:{n:"Luftballon",
+  hoch:[[1.5,1,"Der Ballon wird sichtbar kleiner."],[4,1,"Nur noch ein Viertel des ursprünglichen Volumens."],[20,2,"Winzig und schlaff – aber er platzt nicht."]],
+  stoss:[[1.5,1,"Der Ballon wird blitzartig zusammengedrückt."],[3,4,"Die Druckwelle zerreißt den Ballon."]],
+  tief:[[0.8,1,"Der Ballon wird größer."],[0.4,2,"Die Hülle ist stark gespannt."],[0.3,4,"Peng! Der Ballon platzt."]],
+  merke:"Gesetz von Boyle: Doppelter Druck → halbes Volumen (bei gleicher Temperatur)."},
+ dose:{n:"Getränkedose",dicht:true,
+  hoch:[[1.4,1,"Die leere, verschlossene Dose bekommt erste Dellen."],[2,2,"Die Wand knickt deutlich ein."],[3,3,"Die Dose ist stark zerknittert."],[6,4,"Völlig platt gedrückt."]],
+  stoss:[[1.3,2,"Die Dose wird eingedellt und weggeschleudert."],[2,4,"Die Dose wird sofort zerquetscht."]],
+  tief:[[0.3,0,"Die Dose hält: Sie ist für mehrere bar Innendruck gebaut."]],
+  merke:"Eine verschlossene Dose kann den Druck nicht ausgleichen. Darum knickt sie so früh ein."}
+};
+const VORGABEN=[["Vakuum",0],["Mount Everest",0.33],["Normal",1],["Autoreifen",3.5],["30 m tief",4],["Gasflasche",200],["Marianengraben",1100]];
+
+const $=id=>document.getElementById(id);
+let obj="mensch",stoss=false,ziel=10,p=1,anim=null,t0=0;
+
+const fmt=x=>x.toLocaleString("de-DE",{maximumFractionDigits:x<1?3:x<20?2:0});
+/* Regler logarithmisch: 0 = Vakuum, 1000 = 1100 bar */
+const vonRegler=v=>v<=0?0:+(0.01*Math.pow(110000,(v-1)/999)).toPrecision(2);
+const zuRegler=b=>b<0.01?0:Math.round(1+999*Math.log(b/0.01)/Math.log(110000));
+
+function stufenListe(o,druck){
+  if(druck<1) return o.tief;
+  return stoss?o.stoss:o.hoch;
+}
+function aktuell(druck){
+  const o=OBJ[obj],tief=druck<1;
+  let s=null;
+  for(const st of stufenListe(o,druck)) if(tief?druck<=st[0]:druck>=st[0]) s=st;
+  return s||[1,0,druck===1?"Normaler Luftdruck. Nichts passiert.":"Noch keine sichtbaren Folgen."];
+}
+function ort(b){
+  if(b<0.005) return "Weltraum";
+  if(b<1) return "ca. "+fmt(Math.round(-7990*Math.log(b)/100)*100)+" m Höhe";
+  if(b<1.05) return "Meereshöhe";
+  return "ca. "+fmt(Math.round((b-1)*10))+" m Wassertiefe";
+}
+
+function anzeigen(){
+  const o=OBJ[obj],s=aktuell(p),n=(o.lebt?NAMEL:NAME)[s[1]];
+  $("wBar").textContent=fmt(p)+" bar";
+  $("wOrt").textContent=ort(p);
+  const kg=p*1.02*100; /* 1 bar ≈ 1,02 kg je cm² */
+  $("wKraft").textContent="wie "+(kg>=1000?fmt(+(kg/1000).toFixed(1))+" t":fmt(Math.round(kg))+" kg");
+  $("status").style.borderColor=FARBE[s[1]];
+  $("status").innerHTML=`<b style="color:${FARBE[s[1]]}">${n}</b><br>${s[2]}<br><span style="color:var(--dim);font-size:13px">💡 ${o.merke}</span>`;
+}
+function liste(){
+  const o=OBJ[obj],tief=ziel<1;
+  $("stufen").innerHTML=stufenListe(o,ziel).map(s=>
+    `<li class="${(tief?ziel<=s[0]:ziel>=s[0])?"hit":""}"><i style="background:${FARBE[s[1]]}"></i><b>${fmt(s[0])} bar</b><span>${s[2]}</span></li>`).join("");
+}
+function einstellen(b,quelle){
+  ziel=Math.min(1100,Math.max(0,b));
+  if(quelle!=="zahl") $("zahl").value=ziel;
+  if(quelle!=="regler") $("regler").value=zuRegler(ziel);
+  liste();
+}
+function zuruecksetzen(){anim=null;p=1;anzeigen();liste();}
+function start(){t0=performance.now();anim={von:1,nach:ziel,dauer:stoss?450:4500};p=1;}
+function modus(s){
+  stoss=s;
+  $("mStoss").classList.toggle("on",s);$("mLangsam").classList.toggle("on",!s);
+  $("modusText").textContent=s?"Wie eine Druckwelle: Der Druck ist sofort da, nichts kann sich anpassen.":"Der Druck ändert sich gemächlich, wie beim Tauchen. Luft und Körper haben Zeit zum Ausgleich.";
+  zuruecksetzen();
+}
+
+for(const k in OBJ){
+  const b=document.createElement("button");b.textContent=OBJ[k].n;b.dataset.k=k;
+  b.onclick=()=>{obj=k;[...$("objekte").children].forEach(c=>c.classList.toggle("on",c===b));zuruecksetzen();};
+  if(k===obj)b.className="on";
+  $("objekte").appendChild(b);
+}
+for(const [n,v] of VORGABEN){
+  const b=document.createElement("button");b.textContent=n;b.title=fmt(v)+" bar";
+  b.onclick=()=>{einstellen(v);start();};
+  $("vorgaben").appendChild(b);
+}
+$("regler").oninput=e=>einstellen(vonRegler(+e.target.value),"regler");
+$("zahl").oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v))einstellen(v,"zahl");};
+$("zahl").onchange=()=>$("zahl").value=ziel;
+$("mLangsam").onclick=()=>modus(false);
+$("mStoss").onclick=()=>modus(true);
+$("start").onclick=start;
+
+/* ---------- Zeichnen ---------- */
+const c=$("raum").getContext("2d");
+const CX=450,BODEN=455;
+let zer=0; /* Verformung 0..1 */
+const rausch=(x,y)=>Math.sin(x*.11+y*.07)*.6+Math.sin(x*.037-y*.13)*.4;
+/* Koordinaten relativ zur Mitte am Boden; y nach oben negativ */
+function warp(x,y){
+  return [CX+x*(1-.22*zer)+rausch(y*2,x)*22*zer, BODEN+y*(1-.45*zer)+rausch(x,y*2)*18*zer*Math.min(1,-y/50)];
+}
+function poly(pts,farbe,rand="#0b1020"){
+  c.beginPath();
+  pts.forEach((a,i)=>{
+    const b=pts[(i+1)%pts.length];
+    for(let k=0;k<8;k++){
+      const q=warp(a[0]+(b[0]-a[0])*k/8,a[1]+(b[1]-a[1])*k/8);
+      i||k?c.lineTo(...q):c.moveTo(...q);
+    }
+  });
+  c.closePath();c.fillStyle=farbe;c.fill();c.strokeStyle=rand;c.lineWidth=2.5;c.stroke();
+}
+const rect=(x,y,w,h,f)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],f);
+const oval=(x,y,rx,ry,f)=>poly(Array.from({length:24},(_,i)=>[x+rx*Math.cos(i*Math.PI/12),y+ry*Math.sin(i*Math.PI/12)]),f);
+function strich(pts,farbe="#0b1020",b=2.5){
+  c.beginPath();pts.forEach((a,i)=>i?c.lineTo(...warp(...a)):c.moveTo(...warp(...a)));
+  c.strokeStyle=farbe;c.lineWidth=b;c.stroke();
+}
+const risse=(x,y)=>{strich([[x-14,y-10],[x,y],[x+3,y+14]],"#fff",1.5);strich([[x,y],[x+15,y-7]],"#fff",1.5);};
+
+function gesicht(x,y,s){
+  for(const d of [-13,13]){
+    if(s>=4){strich([[x+d-5,y-5],[x+d+5,y+5]]);strich([[x+d+5,y-5],[x+d-5,y+5]]);}
+    else if(s>=3){strich([[x+d-5,y],[x+d+5,y]]);}
+    else oval(x+d,y,3.5,s?5:3.5,"#0b1020");
+  }
+  const m=[5,0,-5,-7,-4][s];
+  strich([[x-11,y+17],[x,y+17+m],[x+11,y+17]]);
+}
+const MALEN={
+  mensch(s){
+    rect(-38,-95,30,95,"#334e8a");rect(8,-95,30,95,"#334e8a");
+    poly([[-48,-200],[48,-200],[42,-92],[-42,-92]],"#f72585");
+    poly([[-48,-198],[-84,-112],[-66,-104],[-40,-166]],"#f4c19b");
+    poly([[48,-198],[84,-112],[66,-104],[40,-166]],"#f4c19b");
+    oval(0,-244,42,44,s>=2&&ziel<1?"#b9a5d8":"#f4c19b");
+    poly([[-43,-252],[-30,-288],[12,-294],[44,-262],[16,-270]],"#5b3a29");
+    gesicht(0,-244,s);
+  },
+  katze(s){
+    strich([[55,-30],[105,-42],[112,-95],[96,-118]],"#e8913a",18);
+    oval(8,-52,66,52,"#f4a340");
+    for(const x of [-36,-8,24,48]) oval(x,-8,13,9,"#ffd9a8");
+    const o=s?14:44; /* angelegte Ohren */
+    poly([[-72,-118],[-78,-118-o],[-40,-140]],"#f4a340");
+    poly([[-4,-118],[2,-118-o],[-36,-140]],"#f4a340");
+    oval(-38,-104,46,40,"#f4a340");
+    gesicht(-38,-108,s);
+    for(const d of [-1,1]) strich([[-38+d*20,-92],[-38+d*62,-98]],"#fff",1);
+  },
+  auto(s){
+    poly([[-190,-40],[-186,-92],[-112,-102],[-70,-160],[70,-160],[122,-104],[188,-90],[192,-40]],"#2f80ed");
+    poly([[-96,-104],[-62,-148],[-4,-148],[-4,-104]],"#bfe9ff");
+    poly([[8,-104],[8,-148],[62,-148],[100,-104]],"#bfe9ff");
+    if(s>=1&&stoss&&ziel>1){risse(-40,-124);risse(44,-124);}
+    strich([[2,-148],[2,-48]]);
+    rect(-190,-80,16,18,"#fff3a0");rect(176,-80,16,18,"#ef4444");
+    for(const x of [-118,118]){oval(x,-36,36,36,"#161b26");oval(x,-36,15,15,"#aab4c4");}
+  },
+  panzer(){
+    poly([[-180,-62],[-150,-108],[150,-108],[186,-66]],"#6b7f3a");
+    rect(30,-160,200,16,"#57692f");
+    poly([[-80,-108],[-62,-172],[46,-172],[72,-108]],"#788d43");
+    rect(-40,-188,44,16,"#57692f");
+    strich([[-60,-172],[-92,-250]],"#cfd6e4",2);
+    poly([[-184,-66],[184,-66],[196,-34],[160,0],[-160,0],[-196,-34]],"#2c3340");
+    for(let x=-150;x<=150;x+=60){oval(x,-32,26,26,"#566079");oval(x,-32,8,8,"#222a38");}
+  },
+  uboot(s){
+    rect(-22,-40,14,40,"#56607a");rect(58,-40,14,40,"#56607a");
+    oval(0,-108,200,70,"#f2b705");
+    rect(-35,-214,90,44,"#d99f02");
+    strich([[20,-214],[20,-252],[48,-252]],"#cfd6e4",7);
+    poly([[186,-108],[232,-158],[232,-58]],"#d99f02");
+    for(const x of [-118,-50,18,86]){oval(x,-108,21,21,"#8a6a00");oval(x,-108,14,14,"#bfe9ff");if(s>=2)risse(x,-108);}
+  },
+  haus(s){
+    rect(-145,-180,290,180,"#e9c9a1");
+    const dy=s>=2&&stoss?-34:0;
+    rect(68,-285+dy,30,60,"#8d4a3a");
+    poly([[-175,-180+dy],[0,-295+dy],[175,-180+dy]],"#c0392b");
+    for(const x of [-112,50]){rect(x,-145,62,54,"#bfe9ff");strich([[x+31,-145],[x+31,-91]]);if(s>=1&&ziel>1||s>=2)risse(x+31,-118);}
+    rect(-30,-92,60,92,"#7a4b2b");oval(16,-46,4,4,"#f2b705");
+    if(s>=2){strich([[-145,-60],[-100,-90],[-96,-130]]);strich([[145,-20],[105,-55],[118,-84]]);}
+  },
+  ballon(s){
+    strich([[0,0],[14,-50],[-8,-90],[0,-130]],"#cfd6e4",2);
+    if(s>=4){
+      for(let i=0;i<9;i++){const a=i*.7,x=Math.cos(a)*(70+i*9),y=-200+Math.sin(a)*(60+i*5);poly([[x,y],[x+24,y+8],[x+6,y+22]],"#f72585");}
+      c.fillStyle="#fff";c.font="bold 44px system-ui";c.textAlign="center";c.fillText("PENG!",CX,BODEN-185);return;
+    }
+    const r=80*Math.cbrt(1/Math.max(p,0.3));
+    oval(0,-130-r*1.15,r,r*1.15,"#f72585");
+    poly([[-9,-122],[0,-134],[9,-122]],"#f72585");
+    oval(-r*.35,-130-r*1.5,r*.13,r*.25,"#ff9ccb");
+  },
+  dose(){
+    const b=p<0.5?8:0; /* leicht aufgebläht */
+    poly([[-58,-190],[58,-190],[66+b,-180],[60+b,-95],[66+b,-12],[58,0],[-58,0],[-66-b,-12],[-60-b,-95],[-66-b,-180]],"#cfd6e4");
+    rect(-58,-150,116,108,"#4cc9f0");
+    oval(0,-190,58,13,"#e8edf6");oval(8,-190,17,5,"#8894a8");
+  }
+};
+
+const teilchen=Array.from({length:420},()=>({x:Math.random()*900,y:Math.random()*540,vx:Math.random()-.5,vy:Math.random()-.5}));
+function fuge(pts,f){c.beginPath();pts.forEach((a,i)=>i?c.lineTo(...a):c.moveTo(...a));c.closePath();c.fillStyle=f;c.fill();}
+function raum(){
+  fuge([[0,0],[900,0],[740,80],[160,80]],"#26314a");
+  fuge([[0,0],[160,80],[160,390],[0,540]],"#2e3a57");
+  fuge([[900,0],[740,80],[740,390],[900,540]],"#2e3a57");
+  fuge([[160,80],[740,80],[740,390],[160,390]],"#3a4869");
+  fuge([[0,540],[160,390],[740,390],[900,540]],"#1d2639");
+  c.strokeStyle="#ffffff14";c.lineWidth=1;c.beginPath();
+  for(let i=0;i<=10;i++){c.moveTo(160+58*i,390);c.lineTo(90*i,540);}
+  for(const y of [412,444,490]){const e=(y-390)*16/15;c.moveTo(160-e,y);c.lineTo(740+e,y);}
+  c.stroke();
+  fuge([[380,62],[520,62],[500,80],[400,80]],"#fdf6c9");
+}
+function manometer(){
+  const x=665,y=150,a=Math.PI*(.75+1.5*zuRegler(p)/1000);
+  c.beginPath();c.arc(x,y,48,0,7);c.fillStyle="#f4f6fb";c.fill();c.lineWidth=7;c.strokeStyle="#8894a8";c.stroke();
+  c.lineWidth=2;c.strokeStyle="#64708a";
+  for(let i=0;i<=10;i++){const w=Math.PI*(.75+.15*i);c.beginPath();c.moveTo(x+36*Math.cos(w),y+36*Math.sin(w));c.lineTo(x+43*Math.cos(w),y+43*Math.sin(w));c.stroke();}
+  c.strokeStyle="#e11d48";c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x+38*Math.cos(a),y+38*Math.sin(a));c.stroke();
+  c.fillStyle="#1d2639";c.font="bold 13px system-ui";c.textAlign="center";c.fillText(fmt(p)+" bar",x,y+29);
+}
+
+let letzte="";
+function bild(jetzt){
+  if(anim){
+    const k=Math.min(1,(jetzt-t0)/anim.dauer);
+    const e=k*k*(3-2*k);
+    /* gleichmäßig auf der logarithmischen Skala */
+    p=k>=1?anim.nach:vonRegler(zuRegler(anim.von)+(zuRegler(anim.nach)-zuRegler(anim.von))*e);
+    if(k>=1)anim=null;
+  }
+  const o=OBJ[obj],s=aktuell(p)[1];
+  /* Lebewesen werden nicht zerquetscht; bei Unterdruck wird nichts zusammengedrückt */
+  const soll=o.lebt||obj==="ballon"||p<=1?0:[0,.04,.22,.55,1][s];
+  zer+=(soll-zer)*(stoss?.4:.08);
+
+  c.save();
+  const k=jetzt-t0;
+  if(stoss&&k<900&&t0&&p!==1) c.translate((Math.random()-.5)*16*(1-k/900),(Math.random()-.5)*16*(1-k/900));
+  raum();
+  const n=Math.round(Math.min(420,60*Math.pow(p,.45))), v=1.4;
+  c.fillStyle="#9fd8ff77";
+  for(let i=0;i<n;i++){
+    const t=teilchen[i];t.x=(t.x+t.vx*v+900)%900;t.y=(t.y+t.vy*v+540)%540;
+    c.fillRect(t.x,t.y,3,3);
+  }
+  manometer();
+  c.fillStyle="#0006";c.beginPath();c.ellipse(CX,BODEN+3,150,16,0,0,7);c.fill();
+  c.save();
+  if(o.lebt&&s>=4){c.translate(CX+110,BODEN-45);c.rotate(-Math.PI/2);c.translate(-CX,-BODEN);} /* liegt am Boden */
+  MALEN[obj](s);
+  c.restore();
+  if(o.lebt&&s>=2){
+    c.fillStyle=FARBE[s];c.font="bold 30px system-ui";c.textAlign="center";
+    c.fillText(s>=3?"⚠ Lebensgefahr":"⚠ Gefahr",CX,120);
+  }
+  if(stoss&&anim===null&&k<900&&t0&&ziel!==1){
+    c.strokeStyle=`rgba(255,255,255,${1-k/900})`;c.lineWidth=10;c.beginPath();c.arc(CX,BODEN-120,k*.8,0,7);c.stroke();
+  }
+  c.restore();
+  const stand=obj+stoss+p;
+  if(stand!==letzte){letzte=stand;anzeigen();}
+  requestAnimationFrame(bild);
+}
+einstellen(10);modus(false);
+requestAnimationFrame(bild);
+</script>
+</body>
+</html>
