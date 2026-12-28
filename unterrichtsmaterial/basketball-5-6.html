@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basketball 5/6</title>
+<meta name="claude:search" content="Basketball-Unterricht für Klasse 5 und 6 in zehn Doppelstunden. Übungen mit animierten Spielfeld-Grafiken, Technikbilder, Übungsuhr und Bewertungsbogen.">
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--ink:#1d2433;--soft:#5b6478;--acc:#d9601a;--blue:#1f5fbf;--line:#e3ddd3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#1d2433,#34426a);color:#fff;padding:22px 16px}
+header h1{margin:0;font-size:1.7rem}header p{margin:4px 0 0;opacity:.85}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 11px}
+nav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{padding:16px 12px 40px}
+h2{margin:6px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card h3{margin:0 0 2px;font-size:1.1rem}
+.tag{display:inline-block;background:#fde8da;color:#8a3a0a;border-radius:99px;padding:0 10px;font-size:.82rem;font-weight:600}
+svg{width:100%;height:auto;display:block;border-radius:10px;margin:8px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+ol{margin:8px 0;padding-left:20px}
+.lv{font-size:.92rem;margin:3px 0}.lv b{color:var(--blue)}
+.merke{border-left:4px solid var(--acc);background:#fff6ef;padding:6px 10px;border-radius:6px;font-size:.95rem}
+.overview{cursor:pointer;text-align:left;border-radius:14px;padding:14px}
+.overview strong{display:block;font-size:1.05rem}.overview span{color:var(--soft);font-size:.92rem}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:.92rem}
+th,td{border:1px solid #bbb;padding:6px;text-align:left}
+.scroll{overflow-x:auto}
+.legend{font-size:.9rem;color:var(--soft);margin-top:10px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 12px}
+input.n{width:100%;border:0;font:inherit;min-width:110px}
+input.p{width:42px;border:0;font:inherit;text-align:center}
+@media print{nav,.ctl,.noprint{display:none!important}body{background:#fff;font-size:12px}header{background:none;color:#000;padding:0}.grid{grid-template-columns:1fr 1fr;gap:8px}.card{break-inside:avoid}svg{max-height:230px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🏀 Basketball – Klasse 5/6</h1><p>10 Doppelstunden · Lernbereich Sportspiele (Lehrplanbezug bitte in LehrplanPLUS prüfen)</p></div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="main"></div></main>
+<script>
+"use strict";
+/* ---------- Übungen: p = Startpositionen, f = Schritte (m = Bewegung, b = Ballbesitzer), d = Ball wird gedribbelt ----------
+   Spielfeld 300 x 270, Korb oben bei (150,28). A.. = Angriff (blau), D.. = Verteidigung (orange), S = Station/Spieler. */
+const H=[150,28];
+function X(name,min,art,steps,leicht,schwer,merke,anim){return{name,min,art,steps,leicht,schwer,merke,anim}}
+const A=(p,f,o={})=>Object.assign({p,f},o);
+
+const fangen=(drib)=>A({D1:[150,140],A1:[60,70],A2:[240,80],A3:[70,210],A4:[220,220]},
+ [{m:{A1:[120,60],A2:[250,160],A3:[60,140],A4:[150,230],D1:[210,130]}},{m:{A1:[220,70],A2:[170,190],A3:[90,80],A4:[60,220],D1:[180,170]}},{m:{A1:[60,70],A2:[240,80],A3:[70,210],A4:[220,220],D1:[150,140]}}],{balls:drib?["A1","A2","A3","A4"]:["A1","A2","A3","A4"],d:drib});
+const zuzweit=A({A1:[70,90],A2:[230,90],A3:[70,190],A4:[230,190]},[{b:["A2","A4"]},{m:{A1:[60,90],A2:[240,90],A3:[60,190],A4:[240,190]}},{b:["A1","A3"]},{m:{A1:[70,90],A2:[230,90],A3:[70,190],A4:[230,190]}}],{balls:["A1","A3"]});
+const slalom=A({A1:[45,235],A2:[25,250],A3:[65,255]},
+ [{m:{A1:[110,190]}},{m:{A1:[70,150]}},{m:{A1:[130,110]}},{m:{A1:[95,65]}},{m:{A1:[200,90]}},{m:{A1:[220,230],A2:[45,235]}},{m:{A1:[45,255]}}],{balls:["A1"],d:true,cones:[[90,190],[95,150],[105,110],[120,70]]});
+const stand=A({A1:[60,150],A2:[130,150],A3:[200,150],A4:[250,150]},[{m:{A1:[60,140]}},{m:{A1:[60,150]}},{m:{A4:[250,140]}},{m:{A4:[250,150]}}],{balls:["A1","A2","A3","A4"],d:true});
+const koenig=A({A1:[80,80],A2:[220,90],A3:[90,200],A4:[210,200]},
+ [{m:{A1:[140,130],A2:[180,140],A3:[60,160],A4:[240,220]}},{m:{A1:[200,70],A2:[120,90],A3:[150,210],A4:[170,160]}},{m:{A1:[80,80],A2:[220,90],A3:[90,200],A4:[210,200]}}],{balls:["A1","A2","A3","A4"],d:true,zone:[30,40,240,200]});
+const zielpass=A({A1:[60,150],A2:[150,150],A3:[240,150]},[{b:["@60,30","@150,30","@240,30"]},{b:["A1","A2","A3"]}],{balls:["A1","A2","A3"],rings:[[60,30],[150,30],[240,30]]});
+const nachlauf=A({A1:[60,210],A2:[35,235],A3:[240,70],A4:[265,45]},
+ [{b:["A3"]},{m:{A1:[210,100],A2:[60,210],A3:[240,70]}},{b:["A2"]},{m:{A3:[90,180],A4:[240,70],A1:[265,45]}},{b:["A4"]},{m:{A2:[210,100],A3:[35,235],A4:[240,70]}}],{balls:["A1"]});
+const partei=A({A1:[60,200],A2:[230,190],A3:[150,80],A4:[70,90],D1:[100,170],D2:[200,160],D3:[150,120],D4:[100,100]},
+ [{b:["A2"],m:{A1:[80,160],D1:[120,180]}},{b:["A3"],m:{A2:[240,120],A4:[50,130],D2:[210,130]}},{b:["A4"],m:{A3:[180,60],D3:[120,100],D4:[80,140]}},{b:["A1"],m:{A1:[80,210],D1:[110,190]}}],{balls:["A1"]});
+const turm=A({T:[150,30],A1:[60,220],A2:[230,170],A3:[100,100],D1:[110,180],D2:[180,130],D3:[140,70]},
+ [{b:["A2"],m:{A3:[80,80],D1:[140,190]}},{b:["A3"],m:{A1:[100,160],D2:[130,130]}},{b:["T"],m:{D3:[110,60]}},{b:["A1"],m:{A1:[60,220],D1:[110,180],D2:[180,130],D3:[140,70]}}],{balls:["A1"],rings:[[150,30]]});
+const stern=A({A1:[150,190],A2:[60,100],D1:[180,170]},
+ [{m:{D1:[110,170]}},{m:{D1:[120,215]}},{m:{D1:[190,200]}},{b:["A2"]},{b:["A1"],m:{D1:[180,170]}}],{balls:["A1"],ring:[150,190]});
+const stopp=A({A1:[60,240],A2:[150,240],A3:[240,240]},[{m:{A1:[60,120],A2:[150,120],A3:[240,120]}},{m:{A1:[60,118],A2:[150,118],A3:[240,118]}},{m:{A1:[60,50],A2:[150,50],A3:[240,50]}},{m:{A1:[60,240],A2:[150,240],A3:[240,240]}}],{balls:["A1","A2","A3"],d:true,lines:[120]});
+const wurf=A({A1:[60,80],A2:[90,140],A3:[150,165],A4:[210,140],A5:[240,80]},
+ [{b:["#"],b0:0},{b:["A1"]},{b:["#"],only:2},{b:["A3"]},{b:["#"],only:4},{b:["A5"]}],{balls:["A1","A3","A5"],spots:[[60,80],[90,140],[150,165],[210,140],[240,80]]});
+const team=A({A1:[120,150],A2:[120,200],A3:[120,230]},
+ [{b:["#"]},{m:{A1:[150,55]}},{b:["A1"]},{m:{A1:[200,100]}},{b:["A2"],m:{A2:[120,150],A3:[120,200],A1:[120,230]}},{b:["#"]},{m:{A2:[150,55]}},{b:["A2"]}],{balls:["A1"]});
+const korb=A({A1:[250,200],A2:[270,225],A3:[285,250]},
+ [{m:{A1:[215,140]}},{m:{A1:[190,90]}},{m:{A1:[170,55]}},{b:["#"]},{m:{A1:[80,80],A2:[250,200],A3:[270,225]}},{b:["A1"]},{m:{A1:[285,250]}}],{balls:["A1"],d:true,rings:[[215,140],[190,90]]});
+const drei1=A({A1:[60,200],A2:[240,200],A3:[150,70],D1:[150,160]},
+ [{b:["A2"],m:{D1:[190,180],A3:[80,80]}},{b:["A3"],m:{D1:[140,130],A1:[60,160]}},{b:["A1"],m:{D1:[90,140],A2:[240,120]}},{m:{D1:[150,160],A2:[240,200],A1:[60,200],A3:[150,70]}}],{balls:["A1"],zone:[45,55,210,165]});
+const zwei1=A({A1:[90,240],A2:[220,240],D1:[150,100]},
+ [{m:{A1:[100,160],A2:[220,150],D1:[130,120]}},{b:["A2"],m:{A1:[130,80],D1:[180,110]}},{b:["A1"]},{b:["#"],m:{A1:[140,55]}},{m:{A1:[90,240],A2:[220,240],D1:[150,100]}}],{balls:["A1"]});
+const gleiten=A({D1:[90,100],D2:[210,100],A1:[90,140],A2:[210,140]},
+ [{m:{A1:[55,140],D1:[55,100],A2:[175,140],D2:[175,100]}},{m:{A1:[125,140],D1:[125,100],A2:[245,140],D2:[245,100]}},{m:{A1:[90,140],D1:[90,100],A2:[210,140],D2:[210,100]}}],{balls:["A1","A2"],d:true});
+const eins=A({A1:[150,245],D1:[150,190]},
+ [{m:{A1:[110,190],D1:[120,150]}},{m:{A1:[180,150],D1:[170,110]}},{m:{A1:[130,100],D1:[140,70]}},{b:["#"],m:{A1:[120,70]}},{m:{A1:[150,245],D1:[150,190]}}],{balls:["A1"],d:true,zone:[80,40,140,220]});
+const spiel3=A({A1:[150,210],A2:[55,120],A3:[245,120],D1:[150,170],D2:[85,105],D3:[215,105]},
+ [{b:["A2"],m:{A1:[180,90],D1:[175,110]}},{m:{A3:[190,190],D3:[180,160]}},{b:["A3"],m:{A2:[110,70],D2:[120,80]}},{b:["A1"],m:{A1:[170,60],D1:[190,85]}},{b:["#"]},{m:{A1:[150,210],A2:[55,120],A3:[245,120],D1:[150,170],D2:[85,105],D3:[215,105]},b:["A1"]}],{balls:["A1"]});
+const parcours=A({A1:[40,240]},
+ [{m:{A1:[95,205]}},{m:{A1:[55,170]}},{m:{A1:[100,135]}},{m:{A1:[60,100]}},{b:["@60,30"]},{b:["A1"]},{m:{A1:[200,100]}},{m:{A1:[170,55]}},{b:["#"]},{b:["A1"],m:{A1:[215,150]}},{b:["#"]},{b:["A1"]},{m:{A1:[40,240]}}],{balls:["A1"],d:true,cones:[[75,205],[80,170],[80,135],[80,105]],rings:[[60,30]]});
+
+/* ---------- Doppelstunden ---------- */
+const DS=[
+["Ballgewöhnung","Ich kann den Ball sicher werfen, fangen und kontrollieren.",[
+ X("Ball-Fangen",15,"Aufwärmen",["Alle laufen mit Ball in der Hand.","Die Fängerin oder der Fänger (orange) tippt ab.","Gefangene kreisen den Ball 5-mal um die Hüfte."],"Langsam gehen.","Alle dribbeln.","Ball mit den Fingern halten.",fangen(false)),
+ X("Ball-Tricks",15,"Üben",["Ball um Hüfte, Kopf und Knie kreisen.","Achter durch die gegrätschten Beine.","Hochwerfen und wieder fangen."],"Ball darf den Boden berühren.","Vor dem Fangen klatschen.","Finger spreizen.",stand),
+ X("Zuwerfen zu zweit",20,"Üben",["Zu zweit gegenüber stellen.","Ball zuwerfen und fangen.","Nach 10 Fängen einen Schritt zurück."],"Kurzer Abstand.","Nur mit der schwachen Hand werfen.","Die Hände gehen dem Ball entgegen.",zuzweit),
+ X("Parteiball",20,"Spiel",["4 gegen 4 im halben Feld.","5 Pässe ohne Ballverlust sind 1 Punkt.","Bei Ballverlust wechselt das Recht."],"Mit Joker, der immer mitspielt.","Nur Bodenpässe.","Lauf dorthin, wo niemand steht.",partei)]],
+["Dribbeln","Ich kann mit beiden Händen dribbeln und dabei hochschauen.",[
+ X("Schattendribbeln",15,"Aufwärmen",["Zu zweit hintereinander dribbeln.","Die hintere Person macht alles nach.","Auf Pfiff Rollen tauschen."],"Gehen.","Mit Richtungswechsel laufen.","Blick nach vorn, nicht auf den Ball.",fangen(true)),
+ X("Dribbeln im Stand",10,"Üben",["Rechts und links dribbeln.","Hoch und tief im Wechsel.","Finger der Lehrkraft ansagen."],"Nur die starke Hand.","Handwechsel vor dem Körper.","Drücken, nicht schlagen.",stand),
+ X("Hütchen-Slalom",25,"Üben",["4 Kinder je Slalom.","Außen am Hütchen dribbeln.","Ball immer mit der äußeren Hand führen."],"Gehen.","Als Staffel auf Zeit.","Körper zwischen Ball und Hütchen.",slalom),
+ X("Dribbelkönig",20,"Spiel",["Alle dribbeln im Feld.","Eigenen Ball schützen, fremde Bälle wegtippen.","Wer den Ball verliert, macht eine Zusatzaufgabe und kommt zurück."],"Großes Feld.","Feld wird kleiner.","Kein Doppeldribbel!",koenig)]],
+["Passen und Fangen","Ich kann den Brust- und Bodenpass genau spielen.",[
+ X("Balltausch",15,"Aufwärmen",["Alle dribbeln durcheinander.","Auf Pfiff mit der nächsten Person den Ball tauschen."],"Ball übergeben.","Ball zupassen.","Erst Blickkontakt, dann Pass.",fangen(true)),
+ X("Brust- und Bodenpass",10,"Üben",["Zu zweit, 3 bis 5 Meter Abstand.","10 Brustpässe, dann 10 Bodenpässe.","Bodenpass trifft nach zwei Dritteln den Boden."],"Kleinerer Abstand.","Zwei Bälle gleichzeitig.","Schritt nach vorn, Arme strecken, Daumen nach unten.",zuzweit),
+ X("Zielpass",10,"Üben",["Reifen an die Wand hängen oder markieren.","Aus 3 Metern in den Reifen passen.","Treffer zählen."],"Näher ran.","Weiter weg, schwache Hand führt.","Zeig mit den Fingern aufs Ziel.",zielpass),
+ X("Passen und Nachlaufen",15,"Üben",["Zwei Reihen stehen sich gegenüber.","Passen und dem Ball nachlaufen.","Hinten anstellen."],"Ohne Nachlaufen.","Zwei Bälle.","Pass auf Brusthöhe.",nachlauf),
+ X("10er-Ball",20,"Spiel",["4 gegen 4, ohne Dribbling.","10 Pässe sind 1 Punkt.","Laut mitzählen."],"Nur 6 Pässe.","Kein Rückpass.","Zeig mit der Hand, wo du den Ball willst.",partei)]],
+["Stoppen und Sternschritt","Ich kann regelgerecht stoppen und den Ball abschirmen.",[
+ X("Linienlauf mit Stopp",15,"Aufwärmen",["Zur Linie dribbeln und auf Pfiff stoppen.","Ball mit beiden Händen aufnehmen.","Weiter bis zur nächsten Linie."],"Ohne Ball.","Mit der schwachen Hand.","Tief in die Knie, Po nach hinten.",stopp),
+ X("Sternschritt",15,"Üben",["Ein Fuß bleibt am Boden (Standbein).","Mit dem anderen Fuß drehen.","Ball vom Störer wegdrehen."],"Störer steht nur.","Störer versucht den Ball zu tippen.","Das Standbein darf nicht rutschen.",stern),
+ X("Passen und Abschirmen",20,"Üben",["Zu dritt: zwei passen, eine Person stört.","Nach dem Fangen Sternschritt, dann Pass.","Nach Ballgewinn wechseln."],"Störer mit Armen auf dem Rücken.","Nur 3 Sekunden Ballbesitz.","Ball mit beiden Händen fest.",drei1),
+ X("Turmball",20,"Spiel",["Eine Person je Team steht als Turm im Reifen.","Pass zum Turm ist 1 Punkt.","Kein Dribbeln."],"Größerer Reifen.","Turm wechselt nach jedem Punkt.","Stopp – schau – pass.",turm)]],
+["Positionswurf","Ich kann mit richtiger Wurfhaltung auf den Korb werfen.",[
+ X("Dribbel-Fangen",15,"Aufwärmen",["Alle dribbeln, die Fänger auch.","Gefangene stehen und halten den Ball hoch.","Ein Zupass erlöst."],"Nur ein Fänger.","Drei Fänger.","Kopf hoch beim Dribbeln.",fangen(true)),
+ X("Wurf zum Partner",10,"Üben",["Zu zweit ohne Korb werfen.","Hoher Bogen.","Wurfhand klappt nach."],"Kurzer Abstand.","Aus der Kniebeuge.","B-E-E-F: Balance, Augen, Ellbogen, Folgen.",zuzweit),
+ X("Fünf Positionen",25,"Üben",["Nah am Korb an 5 Punkten werfen.","Nach dem Wurf den Ball holen.","Weiter zur nächsten Position."],"Reifen an der Wand als Ziel.","Weiter vom Korb weg.","Ziel: hintere Ringkante.",wurf),
+ X("Team-Werfen",20,"Spiel",["Jedes Team sammelt 3 Minuten lang.","Ring berührt = 1 Punkt, Korb = 2 Punkte.","Ball holen und zupassen."],"Freie Wurfposition.","Feste, weitere Position.","Arm lang lassen, bis der Ball da ist.",team)]],
+["Korbleger","Ich kann den Korbleger im Zweierrhythmus ausführen.",[
+ X("Lauf-ABC",15,"Aufwärmen",["Hopserlauf, Anfersen, Kniehub.","Sprünge aus einem Bein abwechselnd.","Zurück locker dribbeln."],"Langsam.","Alles mit Ball.","Absprungbein kräftig.",stopp),
+ X("Rhythmus im Reifen",15,"Üben",["Rechts in den ersten Reifen, links in den zweiten.","Vom linken Fuß hochspringen.","Ball mit rechts ans Brett legen."],"Ohne Sprung.","Von der linken Seite (links, rechts).","Rechts – links – hoch! (Rechtshänder)",korb),
+ X("Korbleger aus dem Dribbling",20,"Üben",["Erst ein Dribbling, dann mehrere.","Ball aufnehmen, zwei Schritte, Wurf.","Holen und hinten anstellen."],"Standwurf aus Schrittstellung.","Mit passiver Verteidigung.","Ans kleine Rechteck am Brett zielen.",korb),
+ X("Korbleger-Staffel",20,"Spiel",["Teams werfen nacheinander.","Wer zuerst 10 Treffer hat, gewinnt.","Alle zählen laut."],"Ringberührung zählt.","Nur richtiger Rhythmus zählt.","Lieber richtig als schnell.",korb)]],
+["Freilaufen und Anbieten","Ich kann mich freilaufen und Passwege öffnen.",[
+ X("Passen in Bewegung",15,"Aufwärmen",["Zu dritt durch die Halle laufen.","Nach dem Pass neue Position suchen."],"Gehen.","Mit zwei Bällen.","Nie stehen bleiben.",nachlauf),
+ X("3 gegen 1",15,"Üben",["Drei passen im Viereck, eine Person verteidigt.","Ohne Ball an eine freie Stelle laufen.","Bei Ballgewinn tauschen."],"Verteidigung geht nur.","Zwei Verteidiger, 4 gegen 2.","Nicht hinter dem Gegner verstecken.",drei1),
+ X("2 gegen 1 auf den Korb",20,"Üben",["Zu zweit auf den Korb angreifen.","Abspielen, wenn die Verteidigung kommt.","Freie Person wirft."],"Verteidigung ohne Arme.","2 gegen 2.","Pass und lauf!",zwei1),
+ X("3 gegen 3 ohne Dribbling",20,"Spiel",["Auf einen Korb spielen.","Nur passen, nicht dribbeln.","Nach Korb wechselt der Ballbesitz."],"3 gegen 2.","Höchstens 2 Sekunden Ballbesitz.","Pass, dann Schnitt zum Korb.",spiel3)]],
+["Verteidigen","Ich kann fair zwischen Gegner und Korb verteidigen.",[
+ X("Spiegeln",15,"Aufwärmen",["Zu zweit gegenüber.","Verteidiger folgt mit Gleitschritten.","Füße nicht überkreuzen."],"Langsame Bewegungen.","Mit schnellen Richtungswechseln.","Knie gebeugt, Arme breit.",gleiten),
+ X("1 gegen 1 im Korridor",20,"Üben",["Schmaler Korridor bis zum Korb.","Verteidigung bleibt zwischen Ball und Korb.","Nach jedem Versuch Rollen tauschen."],"Angriff geht nur.","Freies 1 gegen 1.","Kein Schlagen, Schieben, Halten.",eins),
+ X("Helfen lernen",15,"Üben",["2 gegen 1: eine Person verteidigt beide.","Zuerst den Ball stoppen.","Dann Passweg zumachen."],"Angriff ohne Dribbling.","2 gegen 2 mit Aushelfen.","Sieh Ball und Gegner.",zwei1),
+ X("3 gegen 3 Mann-Verteidigung",20,"Spiel",["Jede Person hat einen festen Gegner.","Eine Armlänge Abstand.","Ballgewinn = Extrapunkt."],"Gegner sagt laut, wen er deckt.","Ganze Aktion unter Druck.","Bleib an deiner Person.",spiel3)]],
+["Spiel 3 gegen 3","Ich kann Gelerntes im Spiel anwenden und mitentscheiden.",[
+ X("Team-Aufwärmen",15,"Aufwärmen",["Jedes Team leitet sein Aufwärmen selbst.","Jede Person zeigt eine Übung."],"Mit Vorgabekarte.","Ganz frei planen.","Alle machen mit.",nachlauf),
+ X("Stationen-Wiederholung",35,"Üben",["4 Stationen: Slalom, Zielpass, Wurf, Korbleger.","Je 8 Minuten, dann wechseln.","Treffer notieren."],"Kleineres Ziel weglassen, näher ran.","Unter Zeitdruck.","Lieber sauber als hektisch.",parcours),
+ X("3-gegen-3-Liga",30,"Spiel",["6 Minuten je Spiel.","Nach Ballgewinn erst hinter die Freiwurflinie.","Das Pausenteam pfeift."],"Dribbelfehler großzügig.","Volle Regeln.","Entscheidungen akzeptieren.",spiel3)]],
+["Prüfung und Turnier","Ich kann meine Technik zeigen und fair spielen.",[
+ X("Freies Einwerfen",15,"Aufwärmen",["In Kleingruppen passen und werfen."],"Nah am Korb.","Aus der Bewegung.","Ruhig und konzentriert.",wurf),
+ X("Prüfungsparcours",30,"Prüfung",["Slalom dribbeln, dann Zielpass (5 Versuche).","Korbleger (3 Versuche).","Positionswurf (5 Versuche)."],"Ziele nach Förderbedarf anpassen.","Auf Zeit.","Zeig, was du gelernt hast.",parcours),
+ X("Abschlussturnier",30,"Spiel",["3 gegen 3, ausgeglichene Teams.","Fairness gibt Extrapunkte.","Siegerehrung am Ende."],"Mehr Pausen.","Volle Regeln.","Gewinnen mit Respekt.",spiel3)]]];
+
+/* ---------- Zeichnen ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function compile(an){
+ const balls=an.balls||[];let pos={...an.p},own=[...balls];
+ const states=[{pos,own}];
+ for(const s of an.f){pos={...pos,...(s.m||{})};const o=[...own];
+  if(s.b){if(s.only!==undefined&&o.length>1){o[1]=s.b[0]}else s.b.forEach((b,i)=>{if(i<o.length)o[i]=b})}
+  own=o;states.push({pos,own})}
+ return states}
+function where(o,pos){if(o==="#")return H;if(o[0]==="@")return o.slice(1).split(",").map(Number);return[pos[o][0]+11,pos[o][1]+4]}
+function court(svg){
+ el("rect",{width:300,height:270,fill:"#e9b978"},svg);
+ const g=el("g",{fill:"none",stroke:"#fff","stroke-width":2.5},svg);
+ el("rect",{x:8,y:8,width:284,height:254},g);
+ el("rect",{x:105,y:8,width:90,height:112},g);
+ el("circle",{cx:150,cy:120,r:32},g);
+ el("path",{d:"M30 8V50C30 230 270 230 270 50V8"},g);
+ el("line",{x1:128,y1:18,x2:172,y2:18,stroke:"#1d2433","stroke-width":4},svg);
+ el("circle",{cx:150,cy:28,r:9,fill:"none",stroke:"#d9400a","stroke-width":3},svg)}
+const running=new Set();
+function animCourt(box,an){
+ const svg=el("svg",{viewBox:"0 0 300 270",role:"img","aria-label":"Animierte Übungsskizze"});box.appendChild(svg);court(svg);
+ if(an.zone){const[x,y,w,h]=an.zone;el("rect",{x,y,width:w,height:h,fill:"#fff3",stroke:"#1d2433","stroke-dasharray":"6 5"},svg)}
+ (an.lines||[]).forEach(y=>el("line",{x1:8,x2:292,y1:y,y2:y,stroke:"#1d2433","stroke-dasharray":"6 5"},svg));
+ (an.rings||[]).forEach(([x,y])=>el("circle",{cx:x,cy:y,r:14,fill:"none",stroke:"#2b8a3e","stroke-width":3},svg));
+ if(an.ring)el("circle",{cx:an.ring[0],cy:an.ring[1],r:28,fill:"none",stroke:"#1d2433","stroke-dasharray":"4 4"},svg);
+ (an.spots||[]).forEach(([x,y],i)=>{el("circle",{cx:x,cy:y,r:15,fill:"#fff7"},svg);el("text",{x,y:y+28,"text-anchor":"middle","font-size":11,fill:"#1d2433"},svg).textContent=i+1});
+ (an.cones||[]).forEach(([x,y])=>el("path",{d:`M${x} ${y-9}l7 15h-14z`,fill:"#d9400a",stroke:"#fff"},svg));
+ const st=compile(an),ids=Object.keys(an.p);
+ // Laufwege
+ ids.forEach(id=>{const d=st.map((s,i)=>(i?"L":"M")+s.pos[id].join(" ")).join("");el("path",{d,fill:"none",stroke:id[0]==="D"?"#a3430a":"#123f85","stroke-width":1.3,"stroke-dasharray":"3 5",opacity:.55},svg)});
+ const nodes={};ids.forEach(id=>{const g=el("g",{},svg);el("circle",{r:11,fill:id[0]==="D"?"#e8730c":id==="T"?"#2b8a3e":"#1f5fbf",stroke:"#fff","stroke-width":2},g);el("text",{y:4,"text-anchor":"middle","font-size":11,"font-weight":700,fill:"#fff"},g).textContent=id==="T"?"T":id.slice(1);nodes[id]=g});
+ const bn=(an.balls||[]).map(()=>{const g=el("g",{},svg);el("circle",{r:6.5,fill:"#c8540f",stroke:"#3a1c05","stroke-width":1.2},g);el("path",{d:"M-6.5 0H6.5M0-6.5V6.5",stroke:"#3a1c05","stroke-width":.8},g);return g});
+ let time=0;const STEP=1.1,n=st.length-1;
+ function draw(){
+  const i=Math.floor(time/STEP)%n,t=ease((time/STEP)%1),a=st[i],b=st[i+1],pos={};
+  ids.forEach(id=>{pos[id]=[0,1].map(k=>a.pos[id][k]+(b.pos[id][k]-a.pos[id][k])*t);nodes[id].setAttribute("transform",`translate(${pos[id]})`)});
+  bn.forEach((g,j)=>{const p=where(a.own[j],a.own[j]===b.own[j]?pos:a.pos),q=where(b.own[j],a.own[j]===b.own[j]?pos:b.pos);
+   let x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,s=1;
+   if(a.own[j]!==b.own[j])s=1+Math.sin(Math.PI*t)*.5;else if(an.d&&a.own[j][0]!=="#")y+=Math.abs(Math.sin(time*9+j))*8;
+   g.setAttribute("transform",`translate(${x},${y}) scale(${s})`)})}
+ draw();
+ return{svg,playing:true,speed:1,tick(dt){if(this.playing){time+=dt*this.speed;draw()}},reset(){time=0;draw()}}}
+
+/* ---------- Technik: Strichfigur. Punkte: Kopf, Hals, Hüfte, Ellbogen h/v, Hand h/v, Knie h/v, Fuß h/v, Ball ---------- */
+const P=(s)=>s.split(" ").map(v=>v.split(",").map(Number));
+const TECH=[
+["Dribbeln",["Knie leicht gebeugt, Kopf hoch.","Fingerkuppen drücken den Ball.","Ball höchstens bis zur Hüfte."],
+ ["Ball unten","Ball in der Hand"],[P("100,40 98,58 92,108 80,82 122,86 74,104 138,100 80,138 112,136 70,172 122,172 146,166"),P("100,40 98,58 92,108 80,82 120,78 74,104 138,96 80,138 112,136 70,172 122,172 140,102")]],
+["Brustpass",["Ball vor der Brust, Ellbogen nah.","Schritt nach vorn, Arme strecken.","Daumen zeigen am Ende nach unten."],
+ ["Ausholen","Strecken","Abspiel"],[P("90,40 90,58 86,110 72,84 98,86 96,76 106,78 80,140 98,140 72,174 100,174 110,76"),P("102,42 100,60 92,110 120,70 122,74 146,66 148,70 80,140 122,138 68,174 130,174 154,68"),P("102,42 100,60 92,110 120,70 122,74 146,66 148,70 80,140 122,138 68,174 130,174 196,68")]],
+["Positionswurf",["Füße schulterbreit, Knie beugen.","Ellbogen unter den Ball.","Strecken und Hand nachklappen."],
+ ["Knie beugen","Wurf","Nachklappen"],[P("96,62 94,80 82,124 100,108 116,104 112,86 120,90 112,146 118,148 94,176 112,176 118,74"),P("98,36 96,54 94,106 120,56 116,62 122,28 112,34 98,138 106,138 94,174 112,174 126,18"),P("98,30 96,48 94,100 122,40 112,50 142,18 118,30 98,134 106,134 94,168 112,170 180,6")]],
+["Korbleger",["Rechtshänder: rechts, links, Absprung.","Rechtes Knie zieht hoch.","Ball weich ans Brett legen."],
+ ["1. Schritt rechts","2. Schritt links","Absprung"],[P("62,42 62,60 56,110 46,84 80,86 62,92 84,86 88,136 40,140 104,172 20,170 90,88"),P("102,46 100,64 92,112 92,90 118,86 108,84 124,70 116,128 84,144 132,172 58,160 124,66"),P("130,22 128,40 120,90 114,64 146,32 124,82 156,8 150,98 112,124 140,128 96,158 164,4")]],
+["Verteidigungsstellung",["Breit stehen, Po tief.","Gewicht auf den Fußballen.","Gleiten, Füße nie überkreuzen."],
+ ["Stellung","Gleitschritt"],[P("100,58 100,76 100,126 68,86 132,86 46,76 154,76 68,142 132,142 58,176 142,176 -20,-20"),P("116,58 116,76 116,126 84,86 148,86 62,76 170,76 96,144 156,142 92,176 176,176 -20,-20")]]];
+function animFig(box,[,,labels,poses]){
+ const svg=el("svg",{viewBox:"0 -16 210 211",role:"img","aria-label":"Bewegungsablauf"});box.appendChild(svg);
+ el("rect",{y:-16,width:210,height:211,fill:"#eef2fa"},svg);el("line",{x1:0,x2:210,y1:178,y2:178,stroke:"#8a93a8","stroke-width":2},svg);
+ const line=c=>el("path",{fill:"none",stroke:c,"stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"},svg);
+ const back=line("#8ea6d4"),body=line("#1d2433"),front=line("#1f5fbf"),head=el("circle",{r:12,fill:"#1f5fbf"},svg),ball=el("circle",{r:11,fill:"#d9601a",stroke:"#3a1c05","stroke-width":2},svg);
+ const cap=el("text",{x:8,y:192,"font-size":12,"font-weight":700,fill:"#1d2433"},svg);
+ let time=0;const STEP=1.3;
+ function draw(){
+  const seq=poses.length,i=Math.floor(time/STEP)%seq,j=(i+1)%seq,r=(time/STEP)%1,t=j===0?0:ease(Math.max(0,r-.3)/.7);
+  const q=poses[i].map((p,k)=>[p[0]+(poses[j][k][0]-p[0])*t,p[1]+(poses[j][k][1]-p[1])*t]);
+  const[hd,nk,hip,e1,e2,h1,h2,k1,k2,f1,f2,b]=q,d=a=>"M"+a.map(p=>p.join(" ")).join("L");
+  back.setAttribute("d",d([nk,e1,h1])+d([hip,k1,f1]));body.setAttribute("d",d([nk,hip]));front.setAttribute("d",d([nk,e2,h2])+d([hip,k2,f2]));
+  head.setAttribute("cx",hd[0]);head.setAttribute("cy",hd[1]);ball.setAttribute("cx",b[0]);ball.setAttribute("cy",b[1]);cap.textContent=labels[t>.5?j:i]}
+ draw();
+ return{svg,playing:true,speed:1,tick(dt){if(this.playing){time+=dt*this.speed;draw()}},reset(){time=0;draw()}}}
+
+/* ---------- Seiten ---------- */
+const main=document.getElementById("main"),nav=document.getElementById("nav");
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(x,f)=>{const b=h("button",null,x);b.type="button";b.onclick=f;return b};
+let clocks=[];
+function controls(card,a,min){
+ const c=h("div","ctl");
+ const pl=btn("⏸ Pause",()=>{a.playing=!a.playing;pl.textContent=a.playing?"⏸ Pause":"▶ Los"});
+ const sp=btn("Tempo 1×",()=>{a.speed=a.speed===1?.5:a.speed===.5?2:1;sp.textContent="Tempo "+String(a.speed).replace(".",",")+"×"});
+ c.append(pl,sp,btn("↺",()=>a.reset()));
+ if(min){const k={left:min*60,on:false};const out=h("span","clock");const fmt=()=>out.textContent=Math.floor(k.left/60)+":"+String(Math.floor(k.left%60)).padStart(2,"0");
+  const sb=btn("⏱ Start",()=>{if(k.left<=0)k.left=min*60;k.on=!k.on;sb.textContent=k.on?"⏱ Stopp":"⏱ Start";fmt()});
+  k.tick=dt=>{if(!k.on)return;k.left=Math.max(0,k.left-dt);fmt();if(!k.left){k.on=false;sb.textContent="⏱ Neu";out.textContent="Zeit!";beep()}};
+  fmt();clocks.push(k);c.append(out,sb)}
+ card.append(c)}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.6)}catch(e){}}
+const framed=window.self!==window.top;
+function printBtn(){return framed?h("span","noprint legend","Zum Drucken die HTML-Datei direkt im Browser öffnen."):Object.assign(btn("🖨 Diese Seite drucken",()=>window.print()),{className:"noprint"})}
+function legend(){const p=h("p","legend");p.innerHTML='<span class="dot" style="background:#1f5fbf;margin-left:0"></span>Angriff / Spieler<span class="dot" style="background:#e8730c"></span>Verteidigung / Fänger<span class="dot" style="background:#c8540f"></span>Ball · gestrichelt = Laufweg · T = Turm';return p}
+
+function viewStart(){
+ main.append(h("h2",null,"Sequenzplan"),h("p",null,"Jede Doppelstunde: Aufwärmen, Üben, Spielen, Abschluss. Antippen zum Öffnen."));
+ const g=h("div","grid");DS.forEach((d,i)=>{const b=btn("",()=>go("ds"+(i+1)));b.className="overview";b.append(h("strong",null,`${i+1}. ${d[0]}`),h("span",null,d[1]));g.append(b)});main.append(g);
+ const c=h("div","card");c.style.marginTop="14px";c.innerHTML="<h3>Sicherheit in jeder Stunde</h3><ol><li>Schmuck und Uhren ab, Haare zusammenbinden, Sportbrille.</li><li>Lose Bälle sofort in den Ballwagen.</li><li>Abstand zu Wänden und Geräten, nicht an Ring oder Netz hängen.</li><li>Beim Pfiff: Ball festhalten, stehen, zuhören.</li></ol><p class='lv'><b>Material:</b> Bälle Größe 5, Hütchen, Leibchen, Reifen, Pfeife, Stoppuhr; Körbe möglichst auf etwa 2,60 m.</p><p class='lv'><b>Verletzt oder befreit:</b> Schiedsrichter, Zeitnehmer, Punkte zählen, Beobachtungsbogen.</p>";main.append(c)}
+
+function viewDS(i){
+ const[t,goal,ex]=DS[i];
+ main.append(h("h2",null,`Doppelstunde ${i+1}: ${t}`));const z=h("p","merke","Stundenziel: "+goal);main.append(z,printBtn(),legend());
+ const g=h("div","grid");
+ ex.forEach(x=>{const c=h("article","card");c.append(h("span","tag",`${x.art} · ${x.min} min`),h("h3",null,x.name));
+  const a=animCourt(c,x.anim);running.add(a);controls(c,a,x.min);
+  const ol=h("ol");x.steps.forEach(s=>ol.append(h("li",null,s)));c.append(ol);
+  for(const[k,v]of[["Leichter",x.leicht],["Schwerer",x.schwer]]){const p=h("p","lv");p.append(h("b",null,k+": "),v);c.append(p)}
+  c.append(h("p","merke","Merke: "+x.merke));g.append(c)});
+ const c=h("article","card");c.append(h("span","tag","Abschluss · 10 min"),h("h3",null,"Kurz besprechen"));
+ const ol=h("ol");["Daumenprobe: Habe ich das Stundenziel erreicht?","Was hat gut geklappt? Was übe ich noch?","Gemeinsam aufräumen."].forEach(s=>ol.append(h("li",null,s)));c.append(ol);g.append(c);main.append(g);
+ const f=h("p","ctl");if(i>0)f.append(btn("← vorige Stunde",()=>go("ds"+i)));if(i<9)f.append(btn("nächste Stunde →",()=>go("ds"+(i+2))));main.append(f)}
+
+function viewTech(){
+ main.append(h("h2",null,"Technikbilder"),h("p",null,"Zum Zeigen an der Tafel oder am Tablet. Mit „Tempo“ als Zeitlupe."),printBtn());
+ const g=h("div","grid");TECH.forEach(t=>{const c=h("article","card");c.append(h("h3",null,t[0]));const a=animFig(c,t);running.add(a);controls(c,a);const ol=h("ol");t[1].forEach(s=>ol.append(h("li",null,s)));c.append(ol);g.append(c)});main.append(g)}
+
+const CRIT=["Dribbling","Passen","Korbleger","Wurf","Spiel","Fairness"];
+let marks=Array.from({length:30},()=>["","","","","","",""]);
+try{const s=JSON.parse(localStorage.getItem("bb56"));if(Array.isArray(s)&&s.length===30)marks=s}catch(e){}
+const note=p=>p>=16?1:p>=13?2:p>=10?3:p>=7?4:p>=4?5:6;
+function viewMarks(){
+ main.append(h("h2",null,"Bewertungsbogen"),h("p",null,"Je Kriterium 0 bis 3 Punkte (3 sicher, 2 meist, 1 mit Mühe, 0 noch nicht). Die Note wird berechnet, sobald alle sechs Felder gefüllt sind."),h("p","legend","18–16 = 1 · 15–13 = 2 · 12–10 = 3 · 9–7 = 4 · 6–4 = 5 · 3–0 = 6. Die Eintragungen bleiben nur auf diesem Gerät."),printBtn());
+ const w=h("div","scroll"),tb=h("table"),hr=h("tr");["Name",...CRIT,"Summe","Note"].forEach(x=>hr.append(h("th",null,x)));tb.append(hr);
+ marks.forEach((row,r)=>{const tr=h("tr"),sum=h("td"),nt=h("td");
+  const calc=()=>{const v=row.slice(1),full=v.every(x=>x!=="");const s=v.reduce((a,x)=>a+Number(x||0),0);sum.textContent=full?s:"";nt.textContent=full?note(s):""};
+  row.forEach((val,c)=>{const td=h("td"),i=h("input",c?"p":"n");i.value=val;i.id=`m${r}_${c}`;i.setAttribute("aria-label",(c?CRIT[c-1]:"Name")+", Zeile "+(r+1));if(c){i.inputMode="numeric";i.maxLength=1}
+   i.oninput=()=>{if(c)i.value=i.value.replace(/[^0-3]/g,"");row[c]=i.value;calc();try{localStorage.setItem("bb56",JSON.stringify(marks))}catch(e){}};td.append(i);tr.append(td)});
+  calc();tr.append(sum,nt);tb.append(tr)});
+ w.append(tb);main.append(w);
+ let armed=false;const del=btn("Alle Einträge löschen",()=>{if(!armed){armed=true;del.textContent="Wirklich löschen? Nochmal antippen";return}marks=marks.map(()=>["","","","","","",""]);try{localStorage.removeItem("bb56")}catch(e){}render()});del.className="noprint";main.append(del)}
+
+const PAGES=[["start","Übersicht"],...DS.map((d,i)=>["ds"+(i+1),"DS "+(i+1)]),["technik","Technik"],["noten","Bewertung"]];
+let page="start";
+function go(p){page=p;try{history.replaceState(null,"","#"+p)}catch(e){}render();scrollTo(0,0)}
+function render(){
+ running.clear();clocks=[];main.textContent="";nav.textContent="";
+ PAGES.forEach(([id,l])=>{const b=btn(l,()=>go(id));if(id===page)b.setAttribute("aria-current","true");nav.append(b)});
+ if(page==="technik")viewTech();else if(page==="noten")viewMarks();else if(page.startsWith("ds"))viewDS(Number(page.slice(2))-1);else viewStart()}
+function fromHash(){const p=location.hash.slice(1);page=PAGES.some(x=>x[0]===p)?p:"start";render()}
+addEventListener("hashchange",fromHash);
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){const add=running.add.bind(running);running.add=a=>{a.playing=false;const r=add(a);queueMicrotask(()=>{const b=a.svg.parentNode.querySelector(".ctl button");if(b)b.textContent="▶ Los"});return r}}
+fromHash();
+let last=performance.now();
+(function loop(now){const dt=Math.max(0,(now-last)/1000);last=now;running.forEach(a=>a.tick(Math.min(dt,.1)));clocks.forEach(k=>k.tick(dt));requestAnimationFrame(loop)})(last);
+</script>
+</body>
+</html>
