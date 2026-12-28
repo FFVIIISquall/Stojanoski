@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="de" data-id="orig">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Lerntheke Prozentrechnung M7, aufgebaut nach lerntheken/vorlage/vorlage.html -->
+<title>Lerntheke Prozentrechnung – Mathematik Klasse 7</title>
+<style>
+/*SCHRIFTEN*/
+/* ===== Farben (Standard: grün-orange) ===== */
+:root{--b:#1C6B5C;--b2:#124c41;--o:#C2571A;--o2:#8A3A0E;--y:#FFF3CC;--y2:#E6C65C;--lb:#E2F2ED;--lb2:#F1F8F5;--bd:#CFE3DC;--line:#9AA3B2;--hand:#1D2F6F;--ink:#1b1b1b}
+*{box-sizing:border-box}
+html{background:#dde6e3}
+body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+[hidden]{display:none!important}
+/* ===== Werkzeugleiste ===== */
+.bar{position:sticky;top:0;z-index:30;background:var(--b);color:#fff;display:flex;flex-direction:column;gap:6px;padding:8px 16px 9px;box-shadow:0 3px 10px rgba(10,40,30,.18)}
+.bar .bl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:960px;width:100%;margin:0 auto}
+.bar .bl>b{font-size:16px;margin-right:auto}
+.bar .here{font-size:13.5px;opacity:.95}.bar .here b{color:var(--y)}
+.bar button{font:700 13px Nunito,sans-serif;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}
+.bar button:hover,.bar button[aria-pressed=true]{background:#fff;color:var(--b)}
+.bar button:focus-visible{outline:3px solid var(--y2);outline-offset:2px}
+.bar nav{display:flex;gap:6px;overflow-x:auto;max-width:960px;width:100%;margin:0 auto;padding-bottom:2px;scrollbar-width:thin}
+.bar nav a{flex:none;white-space:nowrap;font-weight:800;font-size:13px;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:14px;padding:3px 11px;text-decoration:none}
+.bar nav a:hover{background:rgba(255,255,255,.15)}
+.bar nav a.on{background:#fff;color:var(--b)}
+.bar nav a:focus-visible{outline:3px solid var(--y2);outline-offset:1px}
+body.edit .page{outline:3px dashed var(--o);outline-offset:-3px}
+body.nosol .sol{display:none}
+/* ===== A4-Blätter ===== */
+.page{width:794px;min-height:1123px;margin:24px auto;background:#fff;box-shadow:0 2px 12px #0002;padding:40px 52px 34px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative;scroll-margin-top:110px}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--b);padding-bottom:9px;gap:12px}
+.hd .k{font-size:12px;white-space:nowrap;font-weight:800;color:var(--b);letter-spacing:.05em}
+.hd .nm{font-size:13px;color:#333;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:#555}
+h1{margin:0;font-size:36px;font-weight:900;color:var(--b);line-height:1.02}
+h2{margin:0;font-size:24px;font-weight:900;color:var(--b);line-height:1.1}
+h3{margin:0;font-size:16px;font-weight:900;color:var(--b)}
+p{margin:0}
+.lead{font-size:15px;line-height:1.45}
+.st{display:flex;align-items:center;gap:12px}
+.st .badge{background:var(--o);color:#fff;font-weight:900;font-size:15px;padding:6px 14px;border-radius:16px;white-space:nowrap}
+.st .tag{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.06em;border:2px solid var(--b);color:var(--b);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st .tag.w{border-color:var(--o);color:var(--o2)}
+.info{background:var(--lb2);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.42}
+.info .ih{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--b)}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.mini{background:#fff;border:1.5px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.35}
+.mini b{color:var(--b);font-size:13.5px}
+.mini svg{display:block;margin:0 auto 3px}
+.merke{background:var(--y);border:2px solid var(--y2);border-radius:10px;padding:8px 14px;font-size:13.5px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.merke .mh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:var(--o2)}
+.task{display:flex;align-items:center;gap:10px;margin-top:3px}
+.task .tp{background:var(--b);color:#fff;font-weight:900;font-size:14px;padding:4px 11px;border-radius:16px;white-space:nowrap}
+.task .tt{font-size:17px;font-weight:900;color:var(--b)}
+.kz{margin-left:auto;font-size:11px;font-weight:800;color:var(--b2);background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.q{font-size:14px;line-height:1.4}
+.q .n,td .n{color:var(--b);font-weight:900;margin-right:4px}
+/* ===== Eingabefelder in Handschrift ===== */
+input.f,textarea.f{font:19px/26px "Patrick Hand",cursive;color:var(--hand);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:0 4px;border-radius:0}
+input.f{height:26px;min-width:40px}
+input.f:focus,textarea.f:focus{outline:2px solid #9DD0C2;outline-offset:1px;background:#F6FBF9}
+input.box{width:34px;height:30px;border:2px solid var(--b);border-radius:5px;text-align:center;padding:0;background:#fff}
+textarea.f{display:block;width:100%;resize:none;border:0;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,var(--line) 25px,var(--line) 26.5px);background-attachment:local;padding-top:0}
+textarea.r1{height:26.5px}textarea.r2{height:52.5px}textarea.r3{height:78.5px}
+select.f{font:17px/24px "Patrick Hand",cursive;height:28px;border:0;border-bottom:1.5px solid var(--line);background:transparent;color:var(--hand);width:100%;border-radius:0;padding:0 2px;cursor:pointer}
+input.c{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:2px solid var(--b);border-radius:4px;margin:0;background:#fff;cursor:pointer;flex-shrink:0;vertical-align:-3px}
+input.c:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231D2F6F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+input.r{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:2px solid var(--b);border-radius:50%;margin:0;background:#fff;cursor:pointer;vertical-align:-4px}
+input.r:checked{background:radial-gradient(circle,#1D2F6F 0 4.5px,#fff 5.5px)}
+input.c:focus-visible,input.r:focus-visible{outline:2px solid #9DD0C2;outline-offset:2px}
+.nm input.f{font-size:16px;height:22px;line-height:22px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--b);color:#fff;font-weight:800;text-align:left;padding:5px 8px;font-size:13px}
+td{border-bottom:1.5px solid var(--bd);padding:4px 8px;vertical-align:middle;line-height:1.35}
+td.cc,th.cc{text-align:center}
+tr:nth-child(even) td{background:var(--lb2)}
+.draw{border:2px dashed var(--line);border-radius:10px;position:relative;background:#fff}
+.rfrow.ch{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 4px}
+.rfrow.ch label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--bd);border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}
+table.glos td{font-size:13px;line-height:1.35;padding-top:3px;padding-bottom:3px}
+/* ===== Prüfen und Rückmeldung ===== */
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1.5px dashed var(--bd);padding-top:10px;margin-top:6px}
+.b{font:800 14px Nunito,"Segoe UI",sans-serif;border:2px solid var(--b);background:#fff;color:var(--b);border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.b.pri{background:var(--b);color:#fff}
+.b:hover{filter:brightness(1.08)}
+.b:focus-visible{outline:3px solid #9DD0C2;outline-offset:2px}
+.res{font-weight:900;font-size:15px;margin-left:auto}
+.res.good{color:#1d7a46}.res.mid{color:#b45f00}
+.fbk{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.fbk:empty{display:none}
+.fbk div{padding:5px 10px;border-radius:6px}
+.fbk .y{background:#e3f5ea;color:#145c33}.fbk .z{background:#FFF3CC;color:#6b4a00}.fbk .x{background:#fde7e7;color:#8f1d1d}
+.f.ok{background:#e3f5ea!important;border-bottom-color:#1d7a46!important}
+.f.bad{background:#fde7e7!important;border-bottom-color:#c62828!important}
+.f.sol{background:#e3f5ea!important;font-style:italic}
+input.box.ok{border-color:#1d7a46}input.box.bad{border-color:#c62828}
+td.ok,label.ok{background:#e3f5ea!important;border-color:#1d7a46!important}
+td.bad,label.bad{background:#fde7e7!important;border-color:#c62828!important}
+.muster{font-size:12.5px;line-height:1.4;background:#eef6f3;border-left:3px solid var(--b);padding:4px 8px;border-radius:4px;color:#1d3b33}
+.muster::before{content:"Muster: ";font-weight:800}
+.sol .hand{font-family:"Patrick Hand",cursive;color:#B0261B;font-size:16px}
+.sol .q{font-size:13px}
+/* ===== Themenübersicht (Blatt 1) ===== */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.tc{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;background:#fff;border:1.5px solid var(--bd);border-left:6px solid var(--b);border-radius:10px;padding:9px 12px;align-items:start}
+.tc.w{border-left-color:var(--o)}
+.tc .nr{grid-row:span 3;width:46px;height:46px;border-radius:50%;background:var(--lb);display:grid;place-items:center}
+.tc .nr svg{width:40px;height:31px}
+.tc a{font-size:16px;font-weight:900;color:var(--b);text-decoration:none;line-height:1.2}
+.tc p{font-size:12.5px;line-height:1.38;color:#333}
+.tc .meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:11.5px;font-weight:800;color:var(--b2)}
+.tc .meta span{background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:0 7px}
+.tc .meta .sc{margin-left:auto;background:#fff;border-color:var(--o);color:var(--o2)}
+.tc .meta label{display:flex;gap:4px;align-items:center;cursor:pointer}
+/* ===== Dashboard (Startseite am Bildschirm) ===== */
+.dash{max-width:1100px;margin:22px auto 40px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.dh{background:var(--b);color:#fff;border-radius:16px;padding:24px 28px;display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;background-image:radial-gradient(circle at 90% 0,rgba(255,255,255,.14) 0 120px,transparent 121px)}
+.dh-t{flex:1 1 420px;min-width:0}
+.dh-k{font-size:13px;font-weight:800;opacity:.85}
+.dh h1{color:#fff;font-size:clamp(30px,4.6vw,46px);margin:4px 0 6px;text-wrap:balance}
+.dh p{margin:0;font-size:16px;line-height:1.5;max-width:62ch;opacity:.95}
+.dh-n{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800}
+.dh-n input{font:20px "Patrick Hand",cursive;color:var(--hand);background:#fff;border:0;border-radius:8px;padding:6px 12px;width:220px;min-height:44px}
+.dh-n input:focus-visible{outline:3px solid var(--y2)}
+.dstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ds1{background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.ds1 b{display:block;font-size:20px;color:var(--b);font-weight:900}
+.ds1 span{font-size:14px;color:#445}
+.dbig{font-size:38px;font-weight:900;color:var(--b);min-width:64px;text-align:center;line-height:1}
+.dfig{margin:0;background:#fff;border:1.5px solid var(--bd);border-radius:16px;padding:10px 12px 8px;overflow:hidden}
+.dfig svg{display:block;width:100%;height:auto}
+.dfig figcaption{font-size:13px;color:#556;padding:2px 6px 0}
+.dfig a{cursor:pointer}
+.dfig a circle{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.dfig a:hover circle,.dfig a:focus-visible circle{transform:scale(1.18)}
+.dh2{font-size:24px;margin:6px 0 0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.dc{background:#fff;border:1.5px solid var(--bd);border-top:6px solid var(--b);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.dc.w{border-top-color:var(--o)}
+.dc.done{border-color:#8fcfac;border-top-color:#1d7a46}
+.dc-h{display:flex;gap:12px;align-items:center}
+.dc-i{width:56px;height:56px;border-radius:50%;background:var(--lb);display:grid;place-items:center;flex:none}
+.dc-i svg{width:46px;height:36px}
+.dc-h small{display:block;font-size:12.5px;font-weight:800;color:var(--o2)}
+.dc-h b{font-size:18px;color:var(--b);line-height:1.2}
+.dc p{margin:0;font-size:14.5px;line-height:1.45;color:#333}
+.dc .chips{display:flex;flex-wrap:wrap;gap:5px}
+.dc .chips span{font-size:12px;font-weight:800;color:var(--b2);background:var(--lb2);border:1px solid var(--bd);border-radius:999px;padding:1px 9px}
+.dc .pb{height:10px;border-radius:5px;background:#e8efec;overflow:hidden}
+.dc .pb i{display:block;height:100%;background:var(--b);border-radius:5px;transition:width .4s}
+.dc .pl{display:flex;justify-content:space-between;font-size:13px;color:#445;font-weight:700}
+.dc .ft2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.dc .ft2 label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:800;color:#1d7a46;cursor:pointer;min-height:40px}
+.snav{max-width:810px;margin:0 auto 40px;padding:0 8px;display:flex;justify-content:space-between;gap:10px}
+@media screen{.vh{display:none!important}.prt{display:none}}
+@media(max-width:700px){.dstats{grid-template-columns:minmax(0,1fr)}.dh{padding:18px}.dh-n input{width:100%}}
+@media(prefers-reduced-motion:reduce){.dfig animate{display:none}}
+/* ===== Video-Player (Erklär- und Klick-Videos) ===== */
+.cpx{width:794px;max-width:100%;margin:24px auto;background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(20,35,70,.16);padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;font-family:"Segoe UI",system-ui,sans-serif;color:#132033}
+.cpx-h{display:flex;flex-direction:column;gap:2px}
+.cpx-h b{font-size:18px;color:var(--b)}
+.cpx-h span{font-size:14px;color:#566476}
+.cpx-g{display:flex;flex-direction:column;gap:16px}
+.cp{--line:#D3DAE3;--c:#1C6B5C;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.cp button{font:inherit;color:inherit;cursor:pointer}
+.cp-head{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cp-head b{font-size:.95rem}
+.cp-app{font-family:ui-monospace,Consolas,monospace;font-size:.7rem;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap;background:#0067c0}
+.cp-path{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;padding:8px 12px;background:#EEF1F5;border-bottom:1px solid var(--line)}
+.cp-stage{position:relative;width:100%;aspect-ratio:880/500;overflow:hidden;background:#d9dde3}
+.cp-win{position:absolute;left:0;top:0;width:880px;height:500px;transform-origin:0 0;font:12px/1.3 "Segoe UI",Arial,sans-serif;color:#1f1f1f;overflow:hidden;user-select:none}
+.cp-win [hidden]{display:none!important}
+.cp-cur{position:absolute;left:0;top:0;z-index:20;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.cp-cur.down{transform:scale(.88)}
+.cp-rip{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #f5a623;opacity:0;z-index:19;pointer-events:none}
+.cp-rip.go{animation:cprip .5s ease-out}
+@keyframes cprip{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.cp-key{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,20,20,.82);color:#fff;padding:14px 22px;border-radius:10px;font-size:22px;z-index:21}
+.cp-key kbd{display:inline-block;background:#fff;color:#111;border-radius:6px;padding:4px 12px;font:600 18px/1.2 "Segoe UI",Arial,sans-serif;box-shadow:0 3px 0 #999}
+.cp-hot{background:#cde6f7!important;outline:1px solid #64a8e0}
+.cp-mark{background:#fff36b!important;color:#000!important;outline:2px solid #f5a623}
+.cp-cap{display:flex;gap:10px;align-items:baseline;padding:10px 12px;min-height:58px;border-top:1px solid var(--line);font-size:.98rem}
+.cp-cap .cp-t b{font:700 1em 'Segoe UI',system-ui,sans-serif!important;color:inherit;white-space:normal}
+.cp-cap b{font-family:ui-monospace,Consolas,monospace;font-size:.74rem;color:var(--c);white-space:nowrap}
+.cp-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 12px 12px}
+.cp-ctl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:.85rem;min-height:32px}
+.cp-ctl button.cp-play{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.cp-ctl button:disabled{opacity:.45;cursor:default}
+.cp-tempo{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cp-ctl .cp-tempo button{border:0;border-radius:0}
+.cp-ctl .cp-tempo button+button{border-left:1px solid var(--line)}
+.cp-ctl .cp-tempo button[aria-pressed="true"]{background:var(--c);color:#fff;font-weight:700}
+.cp-note{font-size:.78rem;color:#566476;margin:0;padding:0 12px 10px}
+/* Erklär-Video: Szene mit Geräten/Objekten, Datenpaketen und Untertitel */
+.nz{position:absolute;inset:0;background:#f7f9fc;background-image:radial-gradient(#dde3ec 1px,transparent 1px);background-size:22px 22px;font-family:"Segoe UI",Arial,sans-serif}
+.nz-svg{position:absolute;left:0;top:0;overflow:visible}
+.nz-l{stroke:#4a5568;stroke-width:3;transition:opacity .5s,stroke .3s}
+.nz-l.wl{stroke-dasharray:7 6;stroke:#7a3db8}
+.nz-l.bad{stroke:#d33;stroke-dasharray:4 6;opacity:.6}
+.nz .off{opacity:0!important}
+.nz-d{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:opacity .5s,filter .3s;z-index:2}
+.nz-d>span{font-size:12px;font-weight:600;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px;line-height:1.25;color:#132033}
+.nz-d small{font-weight:400;color:#555}
+.nz-d em{font-style:normal;font-size:11px;font-family:Consolas,monospace;background:#fff36b;padding:0 4px;border-radius:3px;display:none;color:#000}
+.nz-d em.on{display:block}
+.nz-d.bad{filter:grayscale(1);opacity:.4}
+.nz-d.glow>i{animation:nzg 1s ease-out 2}
+.nz-d.glow-bad>i{animation:nzb .9s ease-out 2}
+@keyframes nzg{0%{box-shadow:0 0 0 0 rgba(31,111,235,.75)}100%{box-shadow:0 0 0 20px rgba(31,111,235,0)}}
+@keyframes nzb{0%{box-shadow:0 0 0 0 rgba(221,51,51,.8)}100%{box-shadow:0 0 0 20px rgba(221,51,51,0)}}
+.nz-o{display:block;width:64px;height:48px;border:3px solid #2d3748;border-radius:8px;background:#cfe3fb}
+.nz-o.g{background:#E2F2ED;border-color:#1C6B5C}.nz-o.y{background:#FFF3CC;border-color:#C2571A}.nz-o.r{border-radius:50%}
+.nz-pk{position:absolute;transform:translate(-50%,-50%);z-index:5;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.nz-cap{position:absolute;right:16px;bottom:14px;background:#132033;color:#fff;font-size:15px;font-weight:700;padding:6px 12px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:6}
+.nz-cap.on{opacity:1}
+/* Klick-Video: nachgebauter Windows-11-Desktop */
+.ds{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,#cfe3f7,#9ec3ea 60%,#7fa9d9)}
+.tb{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(243,243,243,.94);border-top:1px solid #d6d6d6;display:flex;justify-content:center;align-items:center;gap:6px}
+.tb .ti{width:32px;height:32px;border-radius:5px;display:grid;place-items:center}
+.tb .clock{position:absolute;right:12px;font-size:11px;text-align:right;line-height:1.25}
+.win4{width:18px;height:18px;display:grid;grid-template-columns:1fr 1fr;gap:1.5px}.win4 i{background:#0a74d8;border-radius:1px}
+.appw{position:absolute;left:90px;top:30px;width:700px;height:390px;background:#fff;border:1px solid #888;border-radius:8px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.appw-t{height:32px;background:#f3f3f3;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:12px}
+.appw-t .wb{margin-left:auto;display:flex}.appw-t .wb span{width:42px;text-align:center}
+.appw-b{padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.appw-btn{align-self:flex-start;background:#0067c0;color:#fff;border-radius:6px;padding:6px 14px}
+.appw-in{border:1px solid #bbb;border-radius:4px;height:28px;padding:4px 8px;min-width:260px}
+/* ===== Drei Niveaus ===== */
+.auf{display:flex;flex-direction:column;gap:5px}
+.lv{display:none;flex-direction:column;gap:5px}.lv.on{display:flex}
+.lvh{display:flex;align-items:center;gap:8px}
+.lvn{font-weight:900;font-size:12.5px;color:var(--o2);border:1.5px solid var(--o);border-radius:999px;padding:0 9px}
+.lvbar{margin-left:auto;display:inline-flex;gap:3px}
+.lvbar button{font:900 13px Nunito,sans-serif;border:1.5px solid var(--o);background:#fff;color:var(--o2);border-radius:8px;min-width:44px;min-height:30px;cursor:pointer}
+.lvbar button[aria-pressed=true]{background:var(--o2);color:#fff}
+.lvbar button:focus-visible{outline:3px solid var(--y2)}
+.hilfe{background:var(--y);border:1.5px dashed var(--o);border-radius:8px;padding:5px 10px;font-size:13.5px;line-height:1.45}
+.hilfe b:first-child{color:var(--o2)}
+.stn .q{font-size:14.5px;line-height:1.5;letter-spacing:.01em}
+table.lt td{font-size:14.5px;line-height:1.3;vertical-align:top;padding:5px 6px}
+.sol table.lt td.hand{font-size:15px}
+/* ===== Druck ===== */
+@media print{
+  .lvbar{display:none!important}
+  .lvn{color:#000;border-color:#000}
+  html,body{background:#fff}
+  .bar,.cpx,.dash,.snav,.ctl,.fbk,.muster,.scr{display:none!important}
+  .prt{display:block!important}
+  .page{margin:0;box-shadow:none;break-after:page;outline:none!important;height:1123px}
+  @page{size:A4;margin:0}
+  input.f:focus,textarea.f:focus{outline:none;background:transparent}
+  select.f{appearance:none;-webkit-appearance:none;color:transparent}
+  .f.ok,.f.bad,.f.sol,td.ok,td.bad,label.ok,label.bad{background:transparent!important}
+}
+</style>
+</head>
+<body>
+<!-- ===== Symbole: eigene, einfache Grafiken in Grün/Orange  ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#1C6B5C" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="#1C6B5C" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-warn" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#C2571A"/><path d="M28 13v20" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="28" cy="43" r="3.8" fill="#fff"/></symbol>
+<symbol id="i-book" viewBox="0 0 60 46"><path d="M8 8h18a4 4 0 0 1 4 4v28a4 4 0 0 0-4-4H8zM52 8H34a4 4 0 0 0-4 4v28a4 4 0 0 1 4-4h18z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 16h11M13 22h11M36 16h11M36 22h11" stroke="#1C6B5C" stroke-width="2"/></symbol>
+<symbol id="i-route" viewBox="0 0 60 46"><path d="M8 36C20 36 16 10 30 10s12 26 22 26" fill="none" stroke="#C2571A" stroke-width="3" stroke-dasharray="5 4"/><circle cx="8" cy="36" r="5" fill="#1C6B5C"/><circle cx="52" cy="36" r="5" fill="#1C6B5C"/></symbol>
+<symbol id="i-pc" viewBox="0 0 60 46"><rect x="8" y="4" width="44" height="28" rx="3" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5"/><path d="M30 32v7M20 41h20" stroke="#1C6B5C" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 60 46"><path d="M30 5a13 13 0 0 0-8 23c2 2 3 4 3 7h10c0-3 1-5 3-7a13 13 0 0 0-8-23z" fill="#FFF3CC" stroke="#C2571A" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 39h10M26 43h8" stroke="#1C6B5C" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="i-grid" viewBox="0 0 60 46"><rect x="12" y="4" width="36" height="36" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2"/><path d="M24 4v36M36 4v36M12 16h36M12 28h36" stroke="#1C6B5C"/><rect x="12" y="4" width="12" height="12" fill="#C2571A"/></symbol>
+<symbol id="i-half" viewBox="0 0 60 46"><circle cx="30" cy="23" r="19" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5"/><path d="M30 4a19 19 0 0 1 0 38z" fill="#C2571A"/></symbol>
+<symbol id="i-quarter" viewBox="0 0 60 46"><circle cx="30" cy="23" r="19" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="2.5"/><path d="M30 23V4a19 19 0 0 1 19 19z" fill="#C2571A"/></symbol>
+<symbol id="i-tag" viewBox="0 0 60 46"><path d="M6 8h24l24 16-18 18L6 24z" fill="#FFF3CC" stroke="#C2571A" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="17" r="3.5" fill="#1C6B5C"/><path d="M24 30l14-12" stroke="#1C6B5C" stroke-width="2.5"/></symbol>
+</defs></svg>
+
+<div class="bar" role="toolbar" aria-label="Werkzeuge und Seiten">
+  <div class="bl"><b id="ltTitel">Lerntheke Prozentrechnung</b><span class="here">Du bist hier: <b id="here">Übersicht</b></span>
+  <span class="alle" role="group" aria-label="Niveau für alle Aufgaben">Alle Aufgaben: <button type="button" data-all="1" aria-label="Alle Aufgaben Niveau 1">★</button> <button type="button" data-all="2" aria-label="Alle Aufgaben Niveau 2">★★</button> <button type="button" data-all="3" aria-label="Alle Aufgaben Niveau 3">★★★</button></span>
+  <button type="button" id="bEdit" aria-pressed="false">Texte bearbeiten</button>
+  <button type="button" id="bSol" aria-pressed="false">Lösungsblätter einblenden</button>
+  <button type="button" id="bSave">Als HTML speichern</button>
+  <button type="button" id="bPrint">Drucken / PDF</button>
+  <button type="button" id="bReset">Alle Eingaben löschen</button></div>
+  <nav aria-label="Seiten" id="ltNav"></nav><!-- wird aus LT.themen erzeugt -->
+</div>
+
+<!-- ============ DASHBOARD (Startseite, nur Bildschirm) ============ -->
+<div id="dash" class="dash">
+<div class="dh">
+ <div class="dh-t"><span class="dh-k">Mathematik 7 · Prozentrechnung</span><h1>Prozente im Schlussverkauf</h1><p>Deine Lerntheke mit 5 Themen. Jede Aufgabe gibt es in drei Niveaus: ★, ★★ und ★★★. Klicke auf eine Nummer oder eine Kachel.</p></div>
+ <label class="dh-n">Mein Name<input id="dName" autocomplete="off"></label>
+</div>
+<div class="dstats">
+ <div class="ds1"><svg viewBox="0 0 44 44" width="64" height="64" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="#d6e8e1" stroke-width="6"/><circle id="dRing" cx="22" cy="22" r="18" fill="none" stroke="#1C6B5C" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 113.1" transform="rotate(-90 22 22)"/></svg><div><b id="dDone">0 / 0</b><span>Pflichtthemen fertig</span></div></div>
+ <div class="ds1"><div class="dbig" id="dPts">0</div><div><b id="dPtsOf">von 0</b><span>richtigen Antworten (geprüft)</span></div></div>
+ <div class="ds1"><div class="dbig" id="dExp" style="color:var(--o)">–</div><div><b>Expertenstation</b><span id="dExpT">noch offen</span></div></div>
+</div>
+<figure class="dfig">
+<svg viewBox="0 0 1000 400" role="img" aria-label="Eine Einkaufsstraße mit vier Läden und Prozent-Schildern. Die Nummern führen zu den Themen.">
+<defs><pattern id="dgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cfe0d9"/></pattern></defs>
+<rect width="1000" height="400" fill="url(#dgrid)"/>
+<text x="30" y="40" font-family="Nunito,Arial" font-weight="900" font-size="17" fill="#1C6B5C">Die Prozent-Straße</text>
+<text x="878" y="40" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="15" fill="#8A3A0E">Für Expertinnen und Experten</text>
+<path d="M20 355H980" stroke="#9AA3B2" stroke-width="4"/>
+<path d="M40 210h150v120H40z" fill="#fff" stroke="#1C6B5C" stroke-width="3"/><path d="M32 210l14-40h138l14 40z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="3" stroke-linejoin="round"/><rect x="60" y="260" width="45" height="70" fill="#F1F8F5" stroke="#1C6B5C" stroke-width="2"/><rect x="120" y="235" width="55" height="40" fill="#FFF3CC" stroke="#C2571A" stroke-width="2"/><text x="147" y="261" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="17" fill="#8A3A0E">50 %</text><path d="M230 210h150v120H230z" fill="#fff" stroke="#1C6B5C" stroke-width="3"/><path d="M222 210l14-40h138l14 40z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="260" width="45" height="70" fill="#F1F8F5" stroke="#1C6B5C" stroke-width="2"/><rect x="310" y="235" width="55" height="40" fill="#FFF3CC" stroke="#C2571A" stroke-width="2"/><text x="337" y="261" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="17" fill="#8A3A0E">−20 %</text><path d="M420 210h150v120H420z" fill="#fff" stroke="#1C6B5C" stroke-width="3"/><path d="M412 210l14-40h138l14 40z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="3" stroke-linejoin="round"/><rect x="440" y="260" width="45" height="70" fill="#F1F8F5" stroke="#1C6B5C" stroke-width="2"/><rect x="500" y="235" width="55" height="40" fill="#FFF3CC" stroke="#C2571A" stroke-width="2"/><text x="527" y="261" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="17" fill="#8A3A0E">25 %</text><path d="M610 210h150v120H610z" fill="#fff" stroke="#1C6B5C" stroke-width="3"/><path d="M602 210l14-40h138l14 40z" fill="#E2F2ED" stroke="#1C6B5C" stroke-width="3" stroke-linejoin="round"/><rect x="630" y="260" width="45" height="70" fill="#F1F8F5" stroke="#1C6B5C" stroke-width="2"/><rect x="690" y="235" width="55" height="40" fill="#FFF3CC" stroke="#C2571A" stroke-width="2"/><text x="717" y="261" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="17" fill="#8A3A0E">10 %</text>
+<path d="M115 120C200 40 250 180 305 130S440 60 495 120S630 180 685 110S800 60 885 130" fill="none" stroke="#C2571A" stroke-width="3.5" stroke-dasharray="9 7"><animate attributeName="stroke-dashoffset" from="64" to="0" dur="1.6s" repeatCount="indefinite"/></path>
+<use href="#i-tag" x="830" y="190" width="120" height="92"/>
+<g id="dHot" font-family="Nunito,Arial" font-weight="900" font-size="18" text-anchor="middle"></g>
+</svg>
+<figcaption>Die Nummern führen zu den Themen. Grüner Haken: Thema als fertig markiert.</figcaption>
+</figure>
+<h2 class="dh2">Deine Themen</h2>
+<div class="dgrid" id="dGrid"></div>
+</div>
+
+<main id="book">
+<section class="page" id="ueb">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div style="display:flex;align-items:center;gap:18px">
+<div style="flex:1;display:flex;flex-direction:column;gap:7px">
+<h1>Lerntheke<br>Prozentrechnung</h1>
+<p class="lead">Du arbeitest am Bildschirm oder auf Papier. Mit <b>Prüfen</b> siehst du, was stimmt: <span style="background:#e3f5ea;padding:0 4px;border-radius:3px">grün</span> ist richtig, <span style="background:#fde7e7;padding:0 4px;border-radius:3px">rot</span> verbesserst du.</p>
+</div>
+<svg width="150" height="118" viewBox="0 0 150 118" aria-hidden="true" style="flex-shrink:0"><use href="#i-tag" x="0" y="40" width="90" height="70"/><use href="#i-quarter" x="70" y="0" width="80" height="62"/></svg>
+</div>
+<div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>So arbeitest du an der Lerntheke</div>
+<div>• Station 1 bis 4 sind <b>Pflicht</b>. Station 5 ist zum Wählen.</div>
+<div>• Jede Aufgabe gibt es dreimal: <b>★</b> mit Hilfekarte, <b>★★</b> normal, <b>★★★</b> schwer. Du wählst.</div>
+<div>• Lies den grünen Kasten und schau das <b>Video</b> an.</div>
+<div>• Klicke auf <b>Prüfen</b>. Verbessere rote Felder. Erst dann: <b>Lösung zeigen</b>.</div>
+</div>
+<h3>Übersicht der Themen</h3>
+<div class="tgrid" id="ltTgrid"></div>
+<div class="info" style="flex-direction:row;align-items:center;gap:12px"><div>Zeit: etwa <b>5 Unterrichtsstunden</b>. Deine Eingaben bleiben in diesem Browser gespeichert. Bis heute fertig: Thema <input class="f" style="width:60px" aria-label="Bis heute fertig: Thema"></div></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Themenübersicht</span><span>Seite 1</span></div>
+</section>
+<section class="page stn" id="st1" data-st="1">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 1</div><h2>Anteile in Prozent</h2><span class="tag">PFLICHT</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Info: Was heißt Prozent?</div><div><b>Prozent</b> heißt „von Hundert“. 1 % ist ein Hundertstel: <b>1 % = 1/100 = 0,01</b>. Das Ganze ist immer <b>100 %</b>.</div><div class="cols4"><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-grid" width="60" height="46"/></svg><b>1 %</b><br>1 von 100 Kästchen</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-half" width="60" height="46"/></svg><b>50 %</b><br>die Hälfte</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-quarter" width="60" height="46"/></svg><b>25 %</b><br>ein Viertel</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-book" width="60" height="46"/></svg><b>100 %</b><br>das Ganze</div></div></div><div class="auf" data-auf="1.1"><div class="task"><div class="tp">Aufgabe 1.1</div><div class="tt">Wer bin ich?</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 1.1: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 1.1: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 1.1: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Wiedergeben</span></div><div class="hilfe"><b>Hilfekarte</b><div>Wortkasten: <b>Grundwert · Prozentwert · Prozentsatz</b></div></div><div class="q"><span class="n">a</span>Ich bin das Ganze. Ich bin 100 %. <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 1 a" data-a="Grundwert" data-mode="loose" data-show="Grundwert" data-h="1.1a: Das Ganze ist der Grund von allem."></div><div class="q"><span class="n">b</span>Ich bin ein Teil vom Ganzen, zum Beispiel 12 Kinder. <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 1 b" data-a="Prozentwert" data-mode="loose" data-show="Prozentwert" data-h="1.1b: Ich habe einen Wert, z. B. Kinder oder Euro."></div><div class="q"><span class="n">c</span>Ich stehe vor dem Zeichen %. <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 1 c" data-a="Prozentsatz" data-mode="loose" data-show="Prozentsatz" data-h="1.1c: Die Zahl mit dem %-Zeichen."></div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB I · Wiedergeben</span></div><div class="q"><span class="n">a</span>Die ganze Klasse, also 100 %: <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 2 a" data-a="Grundwert" data-mode="loose" data-show="Grundwert" data-h="1.1a: Das Ganze."></div><div class="q"><span class="n">b</span>Die Zahl der Kinder, die eine Brille tragen: <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 2 b" data-a="Prozentwert" data-mode="loose" data-show="Prozentwert" data-h="1.1b: Es ist ein Teil vom Ganzen, als Anzahl."></div><div class="q"><span class="n">c</span>Die Angabe „40 %“: <input class="f" style="width:170px" aria-label="Aufgabe 1.1 Niveau 2 c" data-a="Prozentsatz" data-mode="loose" data-show="Prozentsatz" data-h="1.1c: Sie sagt, wie viele Hundertstel."></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n"></span>Satz: <b>„30 % von 50 € sind 15 €.“</b> Wie heißen die Zahlen?</div><table><thead><tr><th>Zahl</th><th style="width:220px">Fachbegriff</th></tr></thead><tbody><tr><td><span class="n">a</span>50 €</td><td><select class="f" aria-label="Aufgabe 1.1 Niveau 3 a" data-a="g" data-mode="sel" data-h="1.1a: Was ist hier das Ganze?"><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">b</span>15 €</td><td><select class="f" aria-label="Aufgabe 1.1 Niveau 3 b" data-a="w" data-mode="sel" data-h="1.1b: Welcher Teil vom Ganzen ist das?"><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">c</span>30 %</td><td><select class="f" aria-label="Aufgabe 1.1 Niveau 3 c" data-a="p" data-mode="sel" data-h="1.1c: Schau auf das Zeichen %."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr></tbody></table></div></div><div class="auf" data-auf="1.2"><div class="task"><div class="tp">Aufgabe 1.2</div><div class="tt">Bruch und Prozent</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 1.2: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 1.2: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 1.2: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Rechnen</span></div><div class="hilfe"><b>Hilfekarte</b><div>Prozent heißt „von Hundert“. Mache unten eine 100: <b>1/2 = 50/100 = 50 %</b>.</div></div><table><thead><tr><th>Anteil</th><th style="width:150px">In Prozent</th></tr></thead><tbody><tr><td><span class="n">a</span>1/2 (ein Halbes)</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 1 a" data-a="50" data-mode="zahl" data-h="1.2a: Die Hälfte von 100."> %</td></tr><tr><td><span class="n">b</span>1/4 (ein Viertel)</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 1 b" data-a="25" data-mode="zahl" data-h="1.2b: 100 : 4"> %</td></tr><tr><td><span class="n">c</span>1/10 (ein Zehntel)</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 1 c" data-a="10" data-mode="zahl" data-h="1.2c: 100 : 10"> %</td></tr></tbody></table></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><table><thead><tr><th>Anteil</th><th style="width:150px">In Prozent</th></tr></thead><tbody><tr><td><span class="n">a</span>3/4</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 2 a" data-a="75" data-mode="zahl" data-h="1.2a: Erst 1/4, dann mal 3."> %</td></tr><tr><td><span class="n">b</span>2/5</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 2 b" data-a="40" data-mode="zahl" data-h="1.2b: Erweitere mit 20."> %</td></tr><tr><td><span class="n">c</span>7/20</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 2 c" data-a="35" data-mode="zahl" data-h="1.2c: Erweitere mit 5."> %</td></tr></tbody></table></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><table><thead><tr><th>Anteil</th><th style="width:150px">In Prozent</th></tr></thead><tbody><tr><td><span class="n">a</span>3/8</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 3 a" data-a="37,5" data-mode="zahl" data-h="1.2a: Rechne 3 : 8 und dann mal 100."> %</td></tr><tr><td><span class="n">b</span>0,06</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 3 b" data-a="6" data-mode="zahl" data-h="1.2b: Mal 100."> %</td></tr><tr><td><span class="n">c</span>18/24</td><td><input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.2 Niveau 3 c" data-a="75" data-mode="zahl" data-h="1.2c: Kürze zuerst."> %</td></tr></tbody></table></div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 1</span><span>Seite 2</span></div>
+</section>
+<section class="page stn" id="st1b" data-st="1">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 1 · Teil 2</div><h2>Anteile vergleichen</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Vergleichen</div><div>Verschieden große Gruppen vergleichst du mit <b>Prozenten</b>. So rechnest du: <b>Teil : Ganzes · 100</b>.</div></div><div class="auf" data-auf="1.3"><div class="task"><div class="tp">Aufgabe 1.3</div><div class="tt">Anteile im Alltag</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 1.3: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 1.3: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 1.3: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Erweitere auf 100: <b>20 von 50</b> = 40 von 100 = 40 %.</div></div><div class="q"><span class="n">a</span>Von 100 Kindern fahren 40 mit dem Bus. Das sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 1 a" data-a="40" data-mode="zahl" data-h="1.3a: Von 100 – die Zahl bleibt."> %</div><div class="q"><span class="n">b</span>Von 50 Kindern spielen 20 Fußball. Das sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 1 b" data-a="40" data-mode="zahl" data-h="1.3b: Verdopple beide Zahlen."> %</div><div class="q"><span class="n">c</span>Von 10 Losen gewinnen 3. Das sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 1 c" data-a="30" data-mode="zahl" data-h="1.3c: Nimm beide Zahlen mal 10."> %</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n">a</span>9 von 25 Kindern sind im Sportverein: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 2 a" data-a="36" data-mode="zahl" data-h="1.3a: Erweitere mit 4."> %</div><div class="q"><span class="n">b</span>Lena trifft 17 von 20 Würfen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 2 b" data-a="85" data-mode="zahl" data-h="1.3b: Erweitere mit 5."> %</div><div class="q"><span class="n">c</span>Wer trifft besser? Ben: 12 von 20. Mia: 15 von 30.</div><div class="rfrow ch" data-a="b" data-h="1.3c: Rechne beide in Prozent um."><label><input type="radio" class="r" name="a13c2" value="b">Ben</label><label><input type="radio" class="r" name="a13c2" value="m">Mia</label></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n">a</span>Verein A: 18 von 40 sind Mädchen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 3 a" data-a="45" data-mode="zahl" data-h="1.3a: 18 : 40 · 100"> %</div><div class="q"><span class="n">b</span>Verein B: 27 von 75 sind Mädchen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.3 Niveau 3 b" data-a="36" data-mode="zahl" data-h="1.3b: 27 : 75 · 100"> %</div><div class="q"><span class="n">c</span>Welcher Verein hat den größeren Mädchen-Anteil?</div><div class="rfrow ch" data-a="a" data-h="1.3c: Vergleiche die Prozente, nicht die Anzahl."><label><input type="radio" class="r" name="a13c3" value="a">Verein A</label><label><input type="radio" class="r" name="a13c3" value="b">Verein B</label></div><div class="q"><span class="n">d</span>Warum reicht es nicht, nur die Anzahl zu vergleichen?</div><textarea class="f r2 open" aria-label="Aufgabe 1.3 Niveau 3 d"></textarea><div class="muster" hidden>Die Vereine sind verschieden groß. Erst Prozente machen die Anteile vergleichbar.</div></div></div><div class="auf" data-auf="1.4"><div class="task"><div class="tp">Aufgabe 1.4</div><div class="tt">Knobeln (für Schnelle)</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 1.4: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 1.4: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 1.4: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Alles zusammen ist <b>100 %</b>. Ziehe die bekannten Teile ab.</div></div><div class="q"><span class="n">a</span>Von 100 Kästchen sind 30 bunt. Bunt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.4 Niveau 1 a" data-a="30" data-mode="zahl" data-h="1.4a: 30 von 100."> %</div><div class="q"><span class="n">b</span>Weiß sind dann: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.4 Niveau 1 b" data-a="70" data-mode="zahl" data-h="1.4b: 100 % minus der bunte Teil."> %</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Modellieren</span></div><div class="q"><span class="n"></span>Eine Pizza: 25 % mit Salami, 1/5 mit Pilzen, der Rest nur mit Käse. Nur Käse: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.4 Niveau 2" data-a="55" data-mode="zahl" data-h="1.4: 1/5 sind 20 %."> %</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>Klasse mit 20 Kindern: 35 % kommen mit dem Bus, 2/5 zu Fuß, 1/10 mit dem Rad, der Rest mit dem Auto.</div><div class="q"><span class="n">a</span>Auto: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.4 Niveau 3 a" data-a="15" data-mode="zahl" data-h="1.4a: Erst alles in Prozent umrechnen."> %</div><div class="q"><span class="n">b</span>Das sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 1.4 Niveau 3 b" data-a="3" data-mode="zahl" data-h="1.4b: Wie viel ist dieser Anteil von 20 Kindern?"> Kinder</div></div></div><div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>Prozent = von Hundert. Das Ganze ist 100 %.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 1 · Teil 2</span><span>Seite 3</span></div>
+</section>
+<section class="page stn" id="st2" data-st="2">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 2</div><h2>Der Prozentwert</h2><span class="tag">PFLICHT</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Info: Wie viel ist der Teil?</div><div>Gegeben sind <b>Grundwert G</b> (das Ganze) und <b>Prozentsatz p</b>. Gesucht ist der <b>Prozentwert W</b>: <b>W = G : 100 · p</b>.</div><div class="cols4"><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-book" width="60" height="46"/></svg><b>Grundwert G</b><br>das Ganze</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-quarter" width="60" height="46"/></svg><b>Prozentsatz p</b><br>wie viel %</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-half" width="60" height="46"/></svg><b>Prozentwert W</b><br>der Teil</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-route" width="60" height="46"/></svg><b>Dreisatz</b><br>über 1 %</div></div></div><div class="auf" data-auf="2.1"><div class="task"><div class="tp">Aufgabe 2.1</div><div class="tt">Prozentwert ausrechnen</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 2.1: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 2.1: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 2.1: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Rechnen</span></div><div class="hilfe"><b>Hilfekarte</b><div>Dreisatz: <b>100 %</b> → geteilt durch 100 → <b>1 %</b> → mal Prozentsatz.</div></div><div class="q"><span class="n">a</span>100 % = 200 €. Dann ist 1 % = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 1 a" data-a="2" data-mode="zahl" data-h="2.1a: 200 : 100"> €</div><div class="q"><span class="n">b</span>Also sind 5 % = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 1 b" data-a="10" data-mode="zahl" data-h="2.1b: 1 % mal 5"> €</div><div class="q"><span class="n">c</span>10 % von 300 g = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 1 c" data-a="30" data-mode="zahl" data-h="2.1c: 10 % ist ein Zehntel."> g</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n">a</span>15 % von 80 € = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 2 a" data-a="12" data-mode="zahl" data-h="2.1a: 80 : 100 · 15"> €</div><div class="q"><span class="n">b</span>35 % von 260 m = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 2 b" data-a="91" data-mode="zahl" data-h="2.1b: Erst 1 % ausrechnen."> m</div><div class="q"><span class="n">c</span>4 % von 650 kg = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 2 c" data-a="26" data-mode="zahl" data-h="2.1c: 650 : 100 · 4"> kg</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n">a</span>12,5 % von 640 € = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 3 a" data-a="80" data-mode="zahl" data-h="2.1a: 12,5 % ist ein Achtel."> €</div><div class="q"><span class="n">b</span>2,5 % von 1200 l = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 3 b" data-a="30" data-mode="zahl" data-h="2.1b: 1200 · 0,025"> l</div><div class="q"><span class="n">c</span>120 % von 45 min = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.1 Niveau 3 c" data-a="54" data-mode="zahl" data-h="2.1c: Mehr als 100 % ist mehr als das Ganze."> min</div></div></div><div class="auf" data-auf="2.2"><div class="task"><div class="tp">Aufgabe 2.2</div><div class="tt">Welche Rechnung passt?</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 2.2: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 2.2: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 2.2: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Wiedergeben</span></div><div class="hilfe"><b>Hilfekarte</b><div>25 % ist ein Viertel.</div></div><div class="q"><span class="n"></span>25 % von 60 €. Welche Rechnung passt?</div><div class="rfrow ch" data-a="a" data-h="2.2: Ein Viertel: teile durch 4."><label><input type="radio" class="r" name="a22n1" value="a">60 : 4</label><label><input type="radio" class="r" name="a22n1" value="b">60 · 25</label><label><input type="radio" class="r" name="a22n1" value="c">60 − 25</label></div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n"></span>40 % von 90 €. Welche Rechnung passt?</div><div class="rfrow ch" data-a="b" data-h="2.2: 40 % = 0,40"><label><input type="radio" class="r" name="a22n2" value="a">90 : 40</label><label><input type="radio" class="r" name="a22n2" value="b">90 · 0,4</label><label><input type="radio" class="r" name="a22n2" value="c">90 · 40</label></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>Der Preis 90 € wird um 19 % <b>höher</b>. Neuer Preis? Welche Rechnung passt?</div><div class="rfrow ch" data-a="c" data-h="2.2: 100 % + 19 % = 119 %"><label><input type="radio" class="r" name="a22n3" value="a">90 · 0,19</label><label><input type="radio" class="r" name="a22n3" value="b">90 · 19</label><label><input type="radio" class="r" name="a22n3" value="c">90 · 1,19</label></div></div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 2</span><span>Seite 4</span></div>
+</section>
+<section class="page stn" id="st2b" data-st="2">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 2 · Teil 2</div><h2>Rabatt und Aufschlag</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Preise ändern sich</div><div>Bei <b>Rabatt</b> wird abgezogen. Bei <b>Aufschlag</b> (Preiserhöhung) wird dazugezählt. Kurzweg: 20 % Rabatt → du zahlst <b>80 %</b>.</div></div><div class="auf" data-auf="2.3"><div class="task"><div class="tp">Aufgabe 2.3</div><div class="tt">Rabatt im Laden</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 2.3: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 2.3: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 2.3: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div><b>Rabatt</b> heißt: Der Preis wird kleiner. 1. Rabatt ausrechnen. 2. Vom alten Preis abziehen.</div></div><div class="q"><span class="n"></span>Eine Jacke kostet 40 €. Es gibt 10 % Rabatt.</div><div class="q"><span class="n">a</span>Rabatt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 1 a" data-a="4" data-mode="zahl" data-h="2.3a: 10 % ist ein Zehntel."> €</div><div class="q"><span class="n">b</span>Neuer Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 1 b" data-a="36" data-mode="zahl" data-h="2.3b: 40 minus Rabatt."> €</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Modellieren</span></div><div class="q"><span class="n"></span>Schuhe kosten 75 €. Es gibt 20 % Rabatt.</div><div class="q"><span class="n">a</span>Rabatt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 2 a" data-a="15" data-mode="zahl" data-h="2.3a: 75 : 100 · 20"> €</div><div class="q"><span class="n">b</span>Neuer Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 2 b" data-a="60" data-mode="zahl" data-h="2.3b: Alter Preis minus Rabatt."> €</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>Ein Rad kostet 480 €. Es gibt 15 % Rabatt. Wer sofort zahlt, bekommt vom neuen Preis noch 2 % <b>Skonto</b> (Nachlass für schnelles Zahlen).</div><div class="q"><span class="n">a</span>Preis nach Rabatt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 3 a" data-a="408" data-mode="zahl" data-h="2.3a: 85 % von 480 €."> €</div><div class="q"><span class="n">b</span>Preis nach Skonto: <input class="f" style="width:90px" inputmode="decimal" aria-label="Aufgabe 2.3 Niveau 3 b" data-a="399,84" data-mode="zahl" data-h="2.3b: 98 % vom neuen Preis."> €</div></div></div><div class="auf" data-auf="2.4"><div class="task"><div class="tp">Aufgabe 2.4</div><div class="tt">Knobeln (für Schnelle)</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 2.4: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 2.4: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 2.4: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>50 % = die Hälfte. 25 % = ein Viertel.</div></div><div class="q"><span class="n">a</span>50 % von 18 Kindern = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 1 a" data-a="9" data-mode="zahl" data-h="2.4a: Die Hälfte."> Kinder</div><div class="q"><span class="n">b</span>25 % von 24 Kindern = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 1 b" data-a="6" data-mode="zahl" data-h="2.4b: 24 : 4"> Kinder</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n"></span>Von 28 Kindern haben 75 % ein Schwimmabzeichen.</div><div class="q"><span class="n">a</span>Mit Abzeichen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 2 a" data-a="21" data-mode="zahl" data-h="2.4a: 75 % sind drei Viertel."> Kinder</div><div class="q"><span class="n">b</span>Ohne Abzeichen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 2 b" data-a="7" data-mode="zahl" data-h="2.4b: Der Rest bis 28."> Kinder</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>Eine Schule hat 240 Kinder. 45 % sind Mädchen. 25 % der Mädchen singen im Chor.</div><div class="q"><span class="n">a</span>Mädchen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 3 a" data-a="108" data-mode="zahl" data-h="2.4a: 45 % von 240."></div><div class="q"><span class="n">b</span>Mädchen im Chor: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 2.4 Niveau 3 b" data-a="27" data-mode="zahl" data-h="2.4b: Jetzt sind die Mädchen der Grundwert."></div></div></div><div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>W = G : 100 · p. Zuerst 1 % ausrechnen, dann mal p.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 2 · Teil 2</span><span>Seite 5</span></div>
+</section>
+<section class="page stn" id="st3" data-st="3">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 3</div><h2>Der Prozentsatz</h2><span class="tag">PFLICHT</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Info: Wie viel Prozent sind das?</div><div>Gegeben sind <b>Teil W</b> und <b>Ganzes G</b>. Gesucht ist der <b>Prozentsatz p</b>: <b>p = W : G · 100</b>.</div><div class="cols4"><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-book" width="60" height="46"/></svg><b>G</b><br>das Ganze</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-half" width="60" height="46"/></svg><b>W</b><br>der Teil</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-quarter" width="60" height="46"/></svg><b>p %</b><br>gesucht</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-bulb" width="60" height="46"/></svg><b>Probe</b><br>p % von G = W?</div></div></div><div class="auf" data-auf="3.1"><div class="task"><div class="tp">Aufgabe 3.1</div><div class="tt">Prozentsatz ausrechnen</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 3.1: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 3.1: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 3.1: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Rechnen</span></div><div class="hilfe"><b>Hilfekarte</b><div>1. Wie viel ist 1 %? Ganzes : 100. 2. Wie oft passt 1 % in den Teil?</div></div><div class="q"><span class="n"></span>Von 50 € gibst du 10 € aus.</div><div class="q"><span class="n">a</span>1 % von 50 € = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 1 a" data-a="0,5|0,50" data-mode="zahl" data-h="3.1a: 50 : 100"> €</div><div class="q"><span class="n">b</span>10 € sind dann <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 1 b" data-a="20" data-mode="zahl" data-h="3.1b: 10 : 0,5"> %</div><div class="q"><span class="n">c</span>30 von 200 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 1 c" data-a="15" data-mode="zahl" data-h="3.1c: 1 % von 200 ist 2."> %</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n">a</span>18 von 72 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 2 a" data-a="25" data-mode="zahl" data-h="3.1a: 18 : 72 · 100"> %</div><div class="q"><span class="n">b</span>42 von 120 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 2 b" data-a="35" data-mode="zahl" data-h="3.1b: 42 : 120 · 100"> %</div><div class="q"><span class="n">c</span>9 € von 60 € sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 2 c" data-a="15" data-mode="zahl" data-h="3.1c: 9 : 60 · 100"> %</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n">a</span>17 von 68 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 3 a" data-a="25" data-mode="zahl" data-h="3.1a: Kürze den Bruch."> %</div><div class="q"><span class="n">b</span>57 von 150 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 3 b" data-a="38" data-mode="zahl" data-h="3.1b: 57 : 150 · 100"> %</div><div class="q"><span class="n">c</span>210 von 168 sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.1 Niveau 3 c" data-a="125" data-mode="zahl" data-h="3.1c: Der Teil ist größer als das Ganze."> %</div></div></div><div class="auf" data-auf="3.2"><div class="task"><div class="tp">Aufgabe 3.2</div><div class="tt">Richtig oder falsch?</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 3.2: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 3.2: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 3.2: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Wiedergeben</span></div><div class="hilfe"><b>Hilfekarte</b><div>Die Hälfte sind 50 %.</div></div><div class="q"><span class="n">a</span>10 von 20 sind 50 %.</div><div class="rfrow ch" data-a="r" data-h="3.2a: 10 ist die Hälfte von 20."><label><input type="radio" class="r" name="a32a1" value="r">richtig</label><label><input type="radio" class="r" name="a32a1" value="f">falsch</label></div><div class="q"><span class="n">b</span>5 von 100 sind 50 %.</div><div class="rfrow ch" data-a="f" data-h="3.2b: Von 100: Die Zahl ist der Prozentsatz."><label><input type="radio" class="r" name="a32b1" value="r">richtig</label><label><input type="radio" class="r" name="a32b1" value="f">falsch</label></div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n">a</span>12 von 48 sind 25 %.</div><div class="rfrow ch" data-a="r" data-h="3.2a: 12 · 4 = 48"><label><input type="radio" class="r" name="a32a2" value="r">richtig</label><label><input type="radio" class="r" name="a32a2" value="f">falsch</label></div><div class="q"><span class="n">b</span>30 von 40 sind 70 %.</div><div class="rfrow ch" data-a="f" data-h="3.2b: 30 : 40 · 100"><label><input type="radio" class="r" name="a32b2" value="r">richtig</label><label><input type="radio" class="r" name="a32b2" value="f">falsch</label></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n">a</span>Von 80 € auf 100 € sind es 20 % mehr.</div><div class="rfrow ch" data-a="f" data-h="3.2a: Der Grundwert ist der alte Wert."><label><input type="radio" class="r" name="a32a3" value="r">richtig</label><label><input type="radio" class="r" name="a32a3" value="f">falsch</label></div><div class="q"><span class="n">b</span>Von 100 € auf 80 € sind es 20 % weniger.</div><div class="rfrow ch" data-a="r" data-h="3.2b: 20 € von 100 €."><label><input type="radio" class="r" name="a32b3" value="r">richtig</label><label><input type="radio" class="r" name="a32b3" value="f">falsch</label></div></div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 3</span><span>Seite 6</span></div>
+</section>
+<section class="page stn" id="st3b" data-st="3">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 3 · Teil 2</div><h2>Mehr oder weniger Prozent</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Preis vorher und nachher</div><div>Bei Änderungen ist der <b>alte Wert</b> immer das Ganze (100 %). Rechne zuerst den Unterschied aus.</div></div><div class="auf" data-auf="3.3"><div class="task"><div class="tp">Aufgabe 3.3</div><div class="tt">Aus dem Alltag</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 3.3: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 3.3: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 3.3: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Das <b>Ganze</b> steht meist nach dem Wort „von“.</div></div><div class="q"><span class="n">a</span>4 Tore bei 10 Schüssen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 1 a" data-a="40" data-mode="zahl" data-h="3.3a: 4 von 10."> %</div><div class="q"><span class="n">b</span>40 von 50 Punkten: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 1 b" data-a="80" data-mode="zahl" data-h="3.3b: Verdopple beide Zahlen."> %</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Modellieren</span></div><div class="q"><span class="n">a</span>Der Akku hat 4000 mAh (Ladung). Noch 1400 mAh sind da: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 2 a" data-a="35" data-mode="zahl" data-h="3.3a: 1400 : 4000 · 100"> %</div><div class="q"><span class="n">b</span>Ein Spiel kostet statt 80 € nur noch 60 €. Rabatt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 2 b" data-a="25" data-mode="zahl" data-h="3.3b: Wie viel sparst du? Teile durch den alten Preis."> %</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n">a</span>Ein Trikot kostet statt 45 € nur 36 €. Rabatt: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 3 a" data-a="20" data-mode="zahl" data-h="3.3a: Ersparnis durch alten Preis."> %</div><div class="q"><span class="n">b</span>Die Miete steigt von 640 € auf 672 €. Erhöhung: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.3 Niveau 3 b" data-a="5" data-mode="zahl" data-h="3.3b: Unterschied durch alte Miete."> %</div></div></div><div class="auf" data-auf="3.4"><div class="task"><div class="tp">Aufgabe 3.4</div><div class="tt">Knobeln (für Schnelle)</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 3.4: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 3.4: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 3.4: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Ein Kuchen hat 8 Stücke. 8 Stücke sind 100 %.</div></div><div class="q"><span class="n"></span>2 von 8 Stücken sind gegessen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.4 Niveau 1" data-a="25" data-mode="zahl" data-h="3.4: 2 von 8 ist ein Viertel."> %</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n"></span>Ein Team gewinnt 9 von 12 Spielen.</div><div class="q"><span class="n">a</span>Gewonnen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.4 Niveau 2 a" data-a="75" data-mode="zahl" data-h="3.4a: 9 : 12 · 100"> %</div><div class="q"><span class="n">b</span>Nicht gewonnen: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.4 Niveau 2 b" data-a="25" data-mode="zahl" data-h="3.4b: Rest bis 100 %."> %</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n"></span>Ein Preis (100 €) steigt um 20 % und sinkt dann um 20 %.</div><div class="q"><span class="n">a</span>Am Ende ist er um so viel Prozent billiger als am Anfang: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 3.4 Niveau 3 a" data-a="4" data-mode="zahl" data-h="3.4a: Rechne Schritt für Schritt."> %</div><div class="q"><span class="n">b</span>Warum kommt nicht wieder 100 € heraus?</div><textarea class="f r2 open" aria-label="Aufgabe 3.4 Niveau 3 b"></textarea><div class="muster" hidden>Die 20 % Rabatt werden von 120 € berechnet, nicht von 100 €. Der Grundwert ist ein anderer.</div></div></div><div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>p = W : G · 100. Das Ganze ist der alte Wert.</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 3 · Teil 2</span><span>Seite 7</span></div>
+</section>
+<section class="page stn" id="st4" data-st="4">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 4</div><h2>Der Grundwert</h2><span class="tag">PFLICHT</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Info: Wie groß ist das Ganze?</div><div>Gegeben sind <b>Teil W</b> und <b>Prozentsatz p</b>. Gesucht ist der <b>Grundwert G</b>: <b>G = W : p · 100</b>.</div><div class="cols4"><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-half" width="60" height="46"/></svg><b>W</b><br>der Teil</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-quarter" width="60" height="46"/></svg><b>p %</b><br>sein Anteil</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-route" width="60" height="46"/></svg><b>1 %</b><br>W : p</div><div class="mini"><svg width="60" height="40" viewBox="0 0 60 46" aria-hidden="true"><use href="#i-book" width="60" height="46"/></svg><b>G</b><br>1 % mal 100</div></div></div><div class="auf" data-auf="4.1"><div class="task"><div class="tp">Aufgabe 4.1</div><div class="tt">Grundwert ausrechnen</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 4.1: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 4.1: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 4.1: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Rechnen</span></div><div class="hilfe"><b>Hilfekarte</b><div>Rechne auf <b>100 %</b> hoch: 10 % mal 10 = 100 %. 50 % mal 2 = 100 %. 25 % mal 4 = 100 %.</div></div><div class="q"><span class="n">a</span>10 % sind 8 €. 100 % sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 1 a" data-a="80" data-mode="zahl" data-h="4.1a: 8 · 10"> €</div><div class="q"><span class="n">b</span>50 % sind 35 m. 100 % sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 1 b" data-a="70" data-mode="zahl" data-h="4.1b: 35 · 2"> m</div><div class="q"><span class="n">c</span>25 % sind 15 kg. 100 % sind <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 1 c" data-a="60" data-mode="zahl" data-h="4.1c: 15 · 4"> kg</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><div class="q"><span class="n">a</span>20 % sind 14 €. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 2 a" data-a="70" data-mode="zahl" data-h="4.1a: 14 : 20 · 100"> €</div><div class="q"><span class="n">b</span>15 % sind 36 m. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 2 b" data-a="240" data-mode="zahl" data-h="4.1b: Erst 1 % ausrechnen."> m</div><div class="q"><span class="n">c</span>8 % sind 24 kg. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 2 c" data-a="300" data-mode="zahl" data-h="4.1c: 24 : 8 · 100"> kg</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n">a</span>37,5 % sind 45 l. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 3 a" data-a="120" data-mode="zahl" data-h="4.1a: 45 : 37,5 · 100"> l</div><div class="q"><span class="n">b</span>4 % sind 5,60 €. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 3 b" data-a="140" data-mode="zahl" data-h="4.1b: 5,60 : 4 · 100"> €</div><div class="q"><span class="n">c</span>120 % sind 84 min. G = <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.1 Niveau 3 c" data-a="70" data-mode="zahl" data-h="4.1c: 84 : 120 · 100"> min</div></div></div><div class="auf" data-auf="4.2"><div class="task"><div class="tp">Aufgabe 4.2</div><div class="tt">Was ist gesucht?</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 4.2: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 4.2: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 4.2: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB I · Wiedergeben</span></div><div class="hilfe"><b>Hilfekarte</b><div>Ganzes = <b>Grundwert</b>. Teil = <b>Prozentwert</b>. Zahl mit % = <b>Prozentsatz</b>.</div></div><table><thead><tr><th>Situation</th><th style="width:170px">Gesucht ist der …</th></tr></thead><tbody><tr><td><span class="n">a</span>20 % von 50 € sind wie viel?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 1 a" data-a="w" data-mode="sel" data-h="4.2a: Gesucht ist ein Teil in Euro."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">b</span>10 % sind 3 €. Wie viel ist alles?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 1 b" data-a="g" data-mode="sel" data-h="4.2b: „Alles“ = das Ganze."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">c</span>5 von 10: Wie viel %?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 1 c" data-a="p" data-mode="sel" data-h="4.2c: Gefragt ist eine %-Zahl."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr></tbody></table></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Anwenden</span></div><table><thead><tr><th>Situation</th><th style="width:170px">Gesucht ist der …</th></tr></thead><tbody><tr><td><span class="n">a</span>Von 300 Losen sind 60 Gewinne. Wie hoch ist der Anteil in %?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 2 a" data-a="p" data-mode="sel" data-h="4.2a: Gefragt ist eine %-Zahl."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">b</span>Ida hat 12 € gespart, das sind 30 % vom Preis. Preis?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 2 b" data-a="g" data-mode="sel" data-h="4.2b: Der Preis ist das Ganze."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">c</span>19 % Steuer auf 200 €. Wie viel Euro?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 2 c" data-a="w" data-mode="sel" data-h="4.2c: Ein Teil in Euro."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr></tbody></table></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><table><thead><tr><th>Situation</th><th style="width:170px">Gesucht ist der …</th></tr></thead><tbody><tr><td><span class="n">a</span>Nach 25 % Rabatt zahlst du 48 €. Alter Preis?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 3 a" data-a="g" data-mode="sel" data-h="4.2a: Der alte Preis ist 100 %."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">b</span>Ein Zug ist 8 min später als die 40 min laut Plan. Um wie viel % länger?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 3 b" data-a="p" data-mode="sel" data-h="4.2b: Gefragt ist eine %-Zahl."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr><tr><td><span class="n">c</span>Ein Verein wächst auf 110 %. Vorher 80 Mitglieder. Jetzt?</td><td><select class="f" aria-label="Aufgabe 4.2 Niveau 3 c" data-a="w" data-mode="sel" data-h="4.2c: Der neue Wert gehört zu 110 %."><option value="">– wählen –</option><option value="g">Grundwert</option><option value="w">Prozentwert</option><option value="p">Prozentsatz</option></select></td></tr></tbody></table></div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 4</span><span>Seite 8</span></div>
+</section>
+<section class="page stn" id="st4b" data-st="4">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 4 · Teil 2</div><h2>Vom Teil zum Ganzen</h2><span class="tag">VERTIEFUNG</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Vertiefung: Vorsicht Falle!</div><div>Nach 25 % Rabatt ist der neue Preis nur noch <b>75 %</b> vom alten Preis. Teile also durch 75, nicht durch 25.</div></div><div class="auf" data-auf="4.3"><div class="task"><div class="tp">Aufgabe 4.3</div><div class="tt">Alten Preis finden</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 4.3: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 4.3: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 4.3: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Frage zuerst: Zu wie viel Prozent gehört der Geldbetrag?</div></div><div class="q"><span class="n">a</span>Die Anzahlung (erster Teilbetrag) ist 30 €. Das sind 10 %. Ganzer Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 1 a" data-a="300" data-mode="zahl" data-h="4.3a: 30 · 10"> €</div><div class="q"><span class="n">b</span>12 Kinder sind 50 % der Klasse. Ganze Klasse: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 1 b" data-a="24" data-mode="zahl" data-h="4.3b: 12 · 2"> Kinder</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Modellieren</span></div><div class="q"><span class="n"></span>Du sparst 27 €. Das sind 30 % Rabatt.</div><div class="q"><span class="n">a</span>Alter Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 2 a" data-a="90" data-mode="zahl" data-h="4.3a: 27 : 30 · 100"> €</div><div class="q"><span class="n">b</span>Neuer Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 2 b" data-a="63" data-mode="zahl" data-h="4.3b: Alter Preis minus Ersparnis."> €</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>Kopfhörer kosten nach 25 % Rabatt noch 48 €.</div><div class="q"><span class="n">a</span>Alter Preis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 3 a" data-a="64" data-mode="zahl" data-h="4.3a: 48 € sind 75 %, nicht 25 %."> €</div><div class="q"><span class="n">b</span>Du sparst: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.3 Niveau 3 b" data-a="16" data-mode="zahl" data-h="4.3b: Alter minus neuer Preis."> €</div></div></div><div class="auf" data-auf="4.4"><div class="task"><div class="tp">Aufgabe 4.4</div><div class="tt">Knobeln (für Schnelle)</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 4.4: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 4.4: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 4.4: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Gesucht: 100 %. Weg: erst 1 %, dann mal 100.</div></div><div class="q"><span class="n"></span>„5 % sind 4 €.“ Schreibe 1, 2 und 3 vor die Schritte.</div><div class="q"><input class="f box" style="width:34px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 1 1" data-a="3" data-mode="zahl" data-h="4.4: Was brauchst du zuerst?"> Mal 100: 80 €.</div><div class="q"><input class="f box" style="width:34px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 1 2" data-a="1" data-mode="zahl" data-h="4.4: Was brauchst du zuerst?"> Lesen: 5 % sind 4 €.</div><div class="q"><input class="f box" style="width:34px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 1 3" data-a="2" data-mode="zahl" data-h="4.4: Was brauchst du zuerst?"> 1 % ausrechnen: 4 : 5 = 0,80 €.</div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB III · Übertragen</span></div><div class="q"><span class="n"></span>40 % eines Weges sind 18 km. Der ganze Weg: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 2" data-a="45" data-mode="zahl" data-h="4.4: 18 : 40 · 100"> km</div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n"></span>Ein Ball kostet mit 19 % <b>Mehrwertsteuer</b> (Steuer beim Kaufen) 59,50 €.</div><div class="q"><span class="n">a</span>Preis ohne Steuer: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 3 a" data-a="50|50,00" data-mode="zahl" data-h="4.4a: 59,50 € sind 119 %."> €</div><div class="q"><span class="n">b</span>Steuer in Euro: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 4.4 Niveau 3 b" data-a="9,5|9,50" data-mode="zahl" data-h="4.4b: Unterschied der beiden Preise."> €</div></div></div><div class="merke"><div class="mh"><svg width="22" height="22" aria-hidden="true"><use href="#i-warn"/></svg>Merke</div><div>G = W : p · 100. Prüfe: Passt p wirklich zu W?</div></div>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Station 4 · Teil 2</span><span>Seite 9</span></div>
+</section>
+<section class="page stn" id="st5" data-st="5">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Station 5</div><h2>Expertenstation: Sale-Detektiv</h2><span class="tag w">WAHL</span></div>
+<div class="info"><div class="ih"><svg width="22" height="22" aria-hidden="true"><use href="#i-info"/></svg>Alles zusammen</div><div>Mia und Ben suchen Sachen im Schlussverkauf. Nicht jedes Schild sagt die Wahrheit. Rechne nach!</div></div><div class="auf" data-auf="5.1"><div class="task"><div class="tp">Aufgabe 5.1</div><div class="tt">Angebote vergleichen</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 5.1: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 5.1: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 5.1: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Rechne für jeden Shop: alter Preis minus Rabatt.</div></div><div class="q"><span class="n"></span><b>Shop A:</b> 50 € mit 20 % Rabatt<br><b>Shop B:</b> 45 € mit 10 % Rabatt</div><div class="q"><span class="n">a</span>Preis bei A: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 1 a" data-a="40" data-mode="zahl" data-h="5.1a: 50 minus 20 %."> €</div><div class="q"><span class="n">b</span>Preis bei B: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 1 b" data-a="40,5|40,50" data-mode="zahl" data-h="5.1b: 45 minus 10 %."> €</div><div class="q"><span class="n">c</span>Wo ist es billiger?</div><div class="rfrow ch" data-a="a" data-h="5.1c: Vergleiche 40 € und 40,50 €."><label><input type="radio" class="r" name="a51n1" value="a">Shop A</label><label><input type="radio" class="r" name="a51n1" value="b">Shop B</label></div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB II · Modellieren</span></div><div class="q"><span class="n"></span><b>Shop A:</b> 80 € mit 25 % Rabatt<br><b>Shop B:</b> 70 € mit 10 % Rabatt</div><div class="q"><span class="n">a</span>Preis bei A: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 2 a" data-a="60" data-mode="zahl" data-h="5.1a: 75 % von 80 €."> €</div><div class="q"><span class="n">b</span>Preis bei B: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 2 b" data-a="63" data-mode="zahl" data-h="5.1b: 90 % von 70 €."> €</div><div class="q"><span class="n">c</span>Wo ist es billiger?</div><div class="rfrow ch" data-a="a" data-h="5.1c: Der kleinere Preis gewinnt."><label><input type="radio" class="r" name="a51n2" value="a">Shop A</label><label><input type="radio" class="r" name="a51n2" value="b">Shop B</label></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n"></span><b>Shop A:</b> 120 € mit 30 % Rabatt<br><b>Shop B:</b> 110 € mit 20 % Rabatt, an der Kasse noch 5 % auf den neuen Preis</div><div class="q"><span class="n">a</span>Preis bei A: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 3 a" data-a="84" data-mode="zahl" data-h="5.1a: 70 % von 120 €."> €</div><div class="q"><span class="n">b</span>Preis bei B: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.1 Niveau 3 b" data-a="83,6|83,60" data-mode="zahl" data-h="5.1b: Erst 80 %, davon 95 %."> €</div><div class="q"><span class="n">c</span>Wo ist es billiger?</div><div class="rfrow ch" data-a="b" data-h="5.1c: Rechne B in zwei Schritten."><label><input type="radio" class="r" name="a51n3" value="a">Shop A</label><label><input type="radio" class="r" name="a51n3" value="b">Shop B</label></div></div></div><div class="auf" data-auf="5.2"><div class="task"><div class="tp">Aufgabe 5.2</div><div class="tt">Schild-Detektiv</div><span class="lvbar" contenteditable="false" role="group" aria-label="Niveau wählen"><button type="button" data-lvb="1" aria-pressed="false" aria-label="Aufgabe 5.2: Niveau ★ Grundlagen">★</button><button type="button" data-lvb="2" aria-pressed="true" aria-label="Aufgabe 5.2: Niveau ★★ Standard">★★</button><button type="button" data-lvb="3" aria-pressed="false" aria-label="Aufgabe 5.2: Niveau ★★★ Transfer">★★★</button></span></div><div class="lv lv1"><div class="lvh"><span class="lvn">★ Grundlagen</span><span class="kz">AB II · Anwenden</span></div><div class="hilfe"><b>Hilfekarte</b><div>Ersparnis = alt minus neu. Prozent = Ersparnis : alter Preis · 100.</div></div><div class="q"><span class="n"></span>Schild: „Vorher 60 €, jetzt 48 €. <b>25 %</b> Rabatt!“</div><div class="q"><span class="n">a</span>Ersparnis: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.2 Niveau 1 a" data-a="12" data-mode="zahl" data-h="5.2a: 60 − 48"> €</div><div class="q"><span class="n">b</span>Rabatt wirklich: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.2 Niveau 1 b" data-a="20" data-mode="zahl" data-h="5.2b: 12 : 60 · 100"> %</div><div class="rfrow ch" data-a="n" data-h="5.2c: Vergleiche mit 25 %."><label><input type="radio" class="r" name="a52n1" value="j">Das stimmt.</label><label><input type="radio" class="r" name="a52n1" value="n">Das stimmt nicht.</label></div></div><div class="lv lv2 on"><div class="lvh"><span class="lvn">★★ Standard</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n"></span>Schild: „Vorher 90 €, jetzt 63 €. <b>40 %</b> Rabatt!“</div><div class="q"><span class="n">a</span>Rabatt wirklich: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.2 Niveau 2 a" data-a="30" data-mode="zahl" data-h="5.2a: Ersparnis : 90 · 100"> %</div><div class="q"><span class="n">b</span>Stimmt das Schild?</div><div class="rfrow ch" data-a="n" data-h="5.2b: Vergleiche mit 40 %."><label><input type="radio" class="r" name="a52n2" value="j">Das stimmt.</label><label><input type="radio" class="r" name="a52n2" value="n">Das stimmt nicht.</label></div></div><div class="lv lv3"><div class="lvh"><span class="lvn">★★★ Transfer</span><span class="kz">AB III · Beurteilen</span></div><div class="q"><span class="n"></span>Ein Shop erhöht den Preis von 50 € zuerst um 20 %. Dann wirbt er: „20 % Rabatt!“</div><div class="q"><span class="n">a</span>Preis nach beiden Schritten: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.2 Niveau 3 a" data-a="48" data-mode="zahl" data-h="5.2a: 50 · 1,2 · 0,8"> €</div><div class="q"><span class="n">b</span>Echter Rabatt gegenüber 50 €: <input class="f" style="width:80px" inputmode="decimal" aria-label="Aufgabe 5.2 Niveau 3 b" data-a="4" data-mode="zahl" data-h="5.2b: 2 € von 50 €."> %</div><div class="q"><span class="n">c</span>Ist die Werbung fair? Begründe.</div><textarea class="f r2 open" aria-label="Aufgabe 5.2 Niveau 3 c"></textarea><div class="muster" hidden>Nein, sie täuscht. Man denkt, man spart 20 %. Gegenüber dem ersten Preis spart man nur 4 %.</div></div></div><h3>Selbsteinschätzung</h3><table><thead><tr><th>Ich kann …</th><th class="cc">😀 sicher</th><th class="cc">🙂 meistens</th><th class="cc">😕 noch nicht</th></tr></thead><tbody><tr><td>… Anteile in Prozent umrechnen.</td><td class="cc"><input type="radio" class="r" name="se0" aria-label="Anteile in Prozent umrechnen: sicher"></td><td class="cc"><input type="radio" class="r" name="se0" aria-label="Anteile in Prozent umrechnen: meistens"></td><td class="cc"><input type="radio" class="r" name="se0" aria-label="Anteile in Prozent umrechnen: noch nicht"></td></tr><tr><td>… den Prozentwert berechnen.</td><td class="cc"><input type="radio" class="r" name="se1" aria-label="den Prozentwert berechnen: sicher"></td><td class="cc"><input type="radio" class="r" name="se1" aria-label="den Prozentwert berechnen: meistens"></td><td class="cc"><input type="radio" class="r" name="se1" aria-label="den Prozentwert berechnen: noch nicht"></td></tr><tr><td>… den Prozentsatz berechnen.</td><td class="cc"><input type="radio" class="r" name="se2" aria-label="den Prozentsatz berechnen: sicher"></td><td class="cc"><input type="radio" class="r" name="se2" aria-label="den Prozentsatz berechnen: meistens"></td><td class="cc"><input type="radio" class="r" name="se2" aria-label="den Prozentsatz berechnen: noch nicht"></td></tr><tr><td>… den Grundwert berechnen.</td><td class="cc"><input type="radio" class="r" name="se3" aria-label="den Grundwert berechnen: sicher"></td><td class="cc"><input type="radio" class="r" name="se3" aria-label="den Grundwert berechnen: meistens"></td><td class="cc"><input type="radio" class="r" name="se3" aria-label="den Grundwert berechnen: noch nicht"></td></tr><tr><td>… Angebote prüfen.</td><td class="cc"><input type="radio" class="r" name="se4" aria-label="Angebote prüfen: sicher"></td><td class="cc"><input type="radio" class="r" name="se4" aria-label="Angebote prüfen: meistens"></td><td class="cc"><input type="radio" class="r" name="se4" aria-label="Angebote prüfen: noch nicht"></td></tr></tbody></table>
+<div class="ctl"><button class="b pri" data-check type="button">Prüfen</button><button class="b" data-solve type="button" hidden>Lösung zeigen</button><button class="b" data-reset type="button">Zurücksetzen</button><span class="res"></span></div>
+<div class="fbk"></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Expertenstation</span><span>Seite 10</span></div>
+</section>
+<section class="page" id="glos">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Name: <input class="f" style="width:130px" aria-label="Name"> Datum: <input class="f" style="width:70px" aria-label="Datum"></div></div>
+<div class="st"><div class="badge">Glossar</div><h2>Wichtige Begriffe</h2></div>
+<table class="glos"><thead><tr><th style="width:160px">Begriff</th><th>Erklärung</th></tr></thead><tbody><tr><td><b>Prozent (%)</b></td><td>„Von Hundert“. 1 % = 1/100.</td></tr><tr><td><b>Grundwert (G)</b></td><td>Das Ganze. Er ist 100 %.</td></tr><tr><td><b>Prozentwert (W)</b></td><td>Der Teil vom Ganzen, z. B. Euro oder Kinder.</td></tr><tr><td><b>Prozentsatz (p %)</b></td><td>Sagt, wie viele Hundertstel der Teil ist.</td></tr><tr><td><b>Anteil</b></td><td>Ein Teil vom Ganzen, als Bruch oder Prozent.</td></tr><tr><td><b>Dreisatz</b></td><td>Rechenweg in drei Schritten: gegeben → 1 % → gesucht.</td></tr><tr><td><b>Rabatt</b></td><td>Der Preis wird kleiner.</td></tr><tr><td><b>Aufschlag</b></td><td>Der Preis wird größer.</td></tr><tr><td><b>Skonto</b></td><td>Kleiner Nachlass, wenn man schnell zahlt.</td></tr><tr><td><b>Mehrwertsteuer</b></td><td>Steuer, die im Preis mit drin ist.</td></tr><tr><td><b>Anzahlung</b></td><td>Erster Teil des Preises, den man vorher zahlt.</td></tr></tbody></table>
+<div class="ft"><span>Lerntheke Prozentrechnung · Glossar</span><span>Seite 11</span></div>
+</section>
+<section class="page sol" id="loes1">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Station 1 · Anteile in Prozent</h2></div>
+<table class="lt"><thead><tr><th style="width:44px">Nr.</th><th>★ Grundlagen</th><th>★★ Standard</th><th>★★★ Transfer</th></tr></thead><tbody><tr><td><b>1.1</b></td><td class="hand">a Grundwert · b Prozentwert · c Prozentsatz</td><td class="hand">a Grundwert · b Prozentwert · c Prozentsatz</td><td class="hand">50 € = Grundwert · 15 € = Prozentwert · 30 % = Prozentsatz</td></tr><tr><td><b>1.2</b></td><td class="hand">a 1/2 = 50/100 = 50 %<br>b 1/4 = 25/100 = 25 %<br>c 1/10 = 10/100 = 10 %</td><td class="hand">a 3/4 = 75/100 = 75 %<br>b 2/5 = 40/100 = 40 %<br>c 7/20 = 35/100 = 35 %</td><td class="hand">a 3 : 8 = 0,375 = 37,5 %<br>b 0,06 = 6 %<br>c 18/24 = 3/4 = 75 %</td></tr><tr><td><b>1.3</b></td><td class="hand">a 40/100 = 40 %<br>b 20/50 = 40/100 = 40 %<br>c 3/10 = 30/100 = 30 %</td><td class="hand">a 9/25 = 36/100 = 36 %<br>b 17/20 = 85/100 = 85 %<br>c Ben (60 % &gt; 50 %)</td><td class="hand">a 18 : 40 = 45 %<br>b 27 : 75 = 36 %<br>c Verein A<br>d verschieden große Gruppen</td></tr><tr><td><b>1.4</b></td><td class="hand">a 30 %<br>b 100 % − 30 % = 70 %</td><td class="hand">100 − 25 − 20 = 55 %</td><td class="hand">a 100 − 35 − 40 − 10 = 15 %<br>b 20 · 0,15 = 3 Kinder</td></tr></tbody></table>
+<div class="ft"><span>Lerntheke Prozentrechnung · Lösungen</span><span>Seite 12</span></div>
+</section>
+<section class="page sol" id="loes2">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Station 2 · Prozentwert</h2></div>
+<table class="lt"><thead><tr><th style="width:44px">Nr.</th><th>★ Grundlagen</th><th>★★ Standard</th><th>★★★ Transfer</th></tr></thead><tbody><tr><td><b>2.1</b></td><td class="hand">a 200 : 100 = 2 €<br>b 2 · 5 = 10 €<br>c 300 : 10 = 30 g</td><td class="hand">a 80 : 100 · 15 = 12 €<br>b 260 : 100 · 35 = 91 m<br>c 650 : 100 · 4 = 26 kg</td><td class="hand">a 640 : 8 = 80 €<br>b 1200 · 0,025 = 30 l<br>c 45 · 1,2 = 54 min</td></tr><tr><td><b>2.2</b></td><td class="hand">60 : 4<br>(25 % = 1/4)<br>= 15 €</td><td class="hand">90 · 0,4<br>(40 % = 0,4)<br>= 36 €</td><td class="hand">90 · 1,19<br>(119 %)<br>= 107,10 €</td></tr><tr><td><b>2.3</b></td><td class="hand">a 40 : 10 = 4 €<br>b 40 − 4 = 36 €</td><td class="hand">a 75 : 100 · 20 = 15 €<br>b 75 − 15 = 60 €</td><td class="hand">a 480 · 0,85 = 408 €<br>b 408 · 0,98 = 399,84 €</td></tr><tr><td><b>2.4</b></td><td class="hand">a 18 : 2 = 9<br>b 24 : 4 = 6</td><td class="hand">a 28 : 4 · 3 = 21<br>b 28 − 21 = 7</td><td class="hand">a 240 · 0,45 = 108<br>b 108 · 0,25 = 27</td></tr></tbody></table>
+<div class="ft"><span>Lerntheke Prozentrechnung · Lösungen</span><span>Seite 13</span></div>
+</section>
+<section class="page sol" id="loes3">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Station 3 · Prozentsatz</h2></div>
+<table class="lt"><thead><tr><th style="width:44px">Nr.</th><th>★ Grundlagen</th><th>★★ Standard</th><th>★★★ Transfer</th></tr></thead><tbody><tr><td><b>3.1</b></td><td class="hand">a 50 : 100 = 0,50 €<br>b 10 : 0,50 = 20 %<br>c 30 : 2 = 15 %</td><td class="hand">a 18 : 72 = 25 %<br>b 42 : 120 = 35 %<br>c 9 : 60 = 15 %</td><td class="hand">a 17 : 68 = 25 %<br>b 57 : 150 = 38 %<br>c 210 : 168 = 125 %</td></tr><tr><td><b>3.2</b></td><td class="hand">a richtig (10 : 20 = 50 %)<br>b falsch (5 %)</td><td class="hand">a richtig (12 : 48 = 25 %)<br>b falsch (75 %)</td><td class="hand">a falsch (20 : 80 = 25 %)<br>b richtig (20 : 100 = 20 %)</td></tr><tr><td><b>3.3</b></td><td class="hand">a 4 : 10 = 40 %<br>b 40 : 50 = 80 %</td><td class="hand">a 1400 : 4000 = 35 %<br>b 20 : 80 = 25 %</td><td class="hand">a 9 : 45 = 20 %<br>b 32 : 640 = 5 %</td></tr><tr><td><b>3.4</b></td><td class="hand">2 : 8 = 25 %</td><td class="hand">a 9 : 12 = 75 %<br>b 100 − 75 = 25 %</td><td class="hand">a 100 · 1,2 · 0,8 = 96 €, also 4 % billiger<br>b anderer Grundwert (120 €)</td></tr></tbody></table>
+<div class="ft"><span>Lerntheke Prozentrechnung · Lösungen</span><span>Seite 14</span></div>
+</section>
+<section class="page sol" id="loes4">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Station 4 · Grundwert</h2></div>
+<table class="lt"><thead><tr><th style="width:44px">Nr.</th><th>★ Grundlagen</th><th>★★ Standard</th><th>★★★ Transfer</th></tr></thead><tbody><tr><td><b>4.1</b></td><td class="hand">a 8 · 10 = 80 €<br>b 35 · 2 = 70 m<br>c 15 · 4 = 60 kg</td><td class="hand">a 14 : 20 · 100 = 70 €<br>b 36 : 15 · 100 = 240 m<br>c 24 : 8 · 100 = 300 kg</td><td class="hand">a 45 : 37,5 · 100 = 120 l<br>b 5,60 : 4 · 100 = 140 €<br>c 84 : 120 · 100 = 70 min</td></tr><tr><td><b>4.2</b></td><td class="hand">a Prozentwert<br>b Grundwert<br>c Prozentsatz</td><td class="hand">a Prozentsatz<br>b Grundwert<br>c Prozentwert</td><td class="hand">a Grundwert<br>b Prozentsatz<br>c Prozentwert</td></tr><tr><td><b>4.3</b></td><td class="hand">a 30 · 10 = 300 €<br>b 12 · 2 = 24</td><td class="hand">a 27 : 30 · 100 = 90 €<br>b 90 − 27 = 63 €</td><td class="hand">a 48 : 75 · 100 = 64 €<br>b 64 − 48 = 16 €</td></tr><tr><td><b>4.4</b></td><td class="hand">Reihenfolge von oben: 3, 1, 2</td><td class="hand">18 : 40 · 100 = 45 km</td><td class="hand">a 59,50 : 119 · 100 = 50 €<br>b 59,50 − 50 = 9,50 €</td></tr></tbody></table>
+<div class="ft"><span>Lerntheke Prozentrechnung · Lösungen</span><span>Seite 15</span></div>
+</section>
+<section class="page sol" id="loes5">
+<div class="hd"><div class="k">MATHEMATIK 7 · PROZENTRECHNUNG</div><div class="nm">Lösungen</div></div>
+<div class="st"><div class="badge">Lösungen</div><h2>Station 5 · Expertenstation</h2></div>
+<table class="lt"><thead><tr><th style="width:44px">Nr.</th><th>★ Grundlagen</th><th>★★ Standard</th><th>★★★ Transfer</th></tr></thead><tbody><tr><td><b>5.1</b></td><td class="hand">a 50 · 0,8 = 40 €<br>b 45 · 0,9 = 40,50 €<br>c Shop A</td><td class="hand">a 80 · 0,75 = 60 €<br>b 70 · 0,9 = 63 €<br>c Shop A</td><td class="hand">a 120 · 0,7 = 84 €<br>b 110 · 0,8 · 0,95 = 83,60 €<br>c Shop B</td></tr><tr><td><b>5.2</b></td><td class="hand">a 60 − 48 = 12 €<br>b 12 : 60 = 20 %<br>Schild stimmt nicht</td><td class="hand">a 27 : 90 = 30 %<br>b Schild stimmt nicht</td><td class="hand">a 50 · 1,2 · 0,8 = 48 €<br>b 2 : 50 = 4 %<br>c nicht fair</td></tr></tbody></table><div class="merke"><div class="mh">Hinweis für die Lehrkraft</div><div>LehrplanPLUS Mittelschule, Mathematik 7 (Regelklasse), Themenfeld Prozentrechnung: Anteile in Prozent, Grundwert, Prozentwert, Prozentsatz, Anwendungen (Rabatt, Steuer). Bitte Lernbereichsnummer und Wortlaut der Kompetenzerwartungen selbst abgleichen. Zeit: etwa 5 Unterrichtsstunden. Geräte: PC oder Tablet (oder Ausdruck), Taschenrechner für ★★★. Niveau je Aufgabe frei wählbar; empfohlen: mit ★★ beginnen, bei Schwierigkeiten ★, wenn sicher ★★★. Vor dem Drucken Niveau in der Leiste wählen. Freie Antworten selbst kontrollieren. Alle Namen sind erfunden.</div></div>
+<div class="ft"><span>Lerntheke Prozentrechnung · Lösungen</span><span>Seite 16</span></div>
+</section>
+</main>
+<div id="snav" class="snav" hidden><a class="b" href="#ueb">← Zur Übersicht</a><a class="b pri" id="snNext" href="#st2">Weiter →</a></div>
+
+<!-- ===== Einstellungen der Lerntheke ===== -->
+<script>
+var LT={
+ key:'lerntheke-mathe7-prozent-v1',
+ titel:'Lerntheke Prozentrechnung',
+ datei:'Lerntheke_Prozentrechnung_M7.html',
+ themen:[
+  {n:1,t:'Anteile in Prozent',d:'Was heißt „von Hundert“?',i:'i-grid',k:'Pflicht',s:'★ bis ★★★',v:'Erklär-Video',x:115,y:120},
+  {n:2,t:'Der Prozentwert',d:'Wie viel Euro sind 20 %?',i:'i-half',k:'Pflicht',s:'★ bis ★★★',v:'Erklär-Video',x:305,y:130},
+  {n:3,t:'Der Prozentsatz',d:'Wie viel Prozent sind das?',i:'i-quarter',k:'Pflicht',s:'★ bis ★★★',v:'Erklär-Video',x:495,y:120},
+  {n:4,t:'Der Grundwert',d:'Wie groß ist das Ganze?',i:'i-book',k:'Pflicht',s:'★ bis ★★★',v:'Erklär-Video',x:685,y:110},
+  {n:5,t:'Expertenstation: Sale-Detektiv',d:'Angebote und Schilder prüfen, mit Selbsteinschätzung.',i:'i-tag',k:'Wahl',s:'★ bis ★★★',v:'Klick-Video',x:885,y:130,w:true}
+ ],
+ videos:[
+  [1,['v1'],'Erklär-Video','Schau zu. Mit „Langsam“ oder „Nächster Schritt“ gehst du in deinem Tempo.'],
+  [2,['v2'],'Erklär-Video','Vom Ganzen über 1 % zum Teil.'],
+  [3,['v3'],'Erklär-Video','Vom Teil zum Prozentsatz.'],
+  [4,['v4'],'Erklär-Video','Vom Teil zurück zum Ganzen.'],
+  [5,['v5'],'Klick-Video','Schau zu, dann rechne selbst mit dem Taschenrechner.']
+ ]
+};
+</script>
+
+<!-- ===== Speichern, Prüfen, Werkzeugleiste (nicht ändern) ===== -->
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var book=$('#book');
+/* Navigation und Themen-Kacheln aus LT erzeugen */
+$('#ltTitel').textContent=LT.titel;
+$('#ltNav').innerHTML='<a href="#ueb">Übersicht</a>'+LT.themen.map(function(o){return '<a href="#st'+o.n+'">'+o.n+' '+o.t.replace(/^Expertenstation: ?/,'Experten: ')+'</a>';}).join('')+'<a href="#glos">Glossar</a><a href="#loes1" class="lnav" hidden>Lösungen</a>';
+$('#ltTgrid').innerHTML=LT.themen.map(function(o){return '<div class="tc'+(o.w?' w':'')+'"'+(o.w?' style="grid-column:1/-1"':'')+'><div class="nr"><svg aria-hidden="true"><use href="#'+o.i+'"/></svg></div><a href="#st'+o.n+'"'+(o.w?' style="color:var(--o2)"':'')+'>'+o.n+' · '+o.t+'</a><p>'+o.d+'</p><div class="meta"><span>'+o.k+'</span><span>'+o.s+'</span>'+(o.v?'<span>'+o.v+'</span>':'')+'<span class="sc" data-score="'+o.n+'">–</span><label><input type="checkbox" class="c" aria-label="Thema '+o.n+' fertig">fertig</label></div></div>';}).join('');
+var KEY=LT.key+'-'+document.documentElement.getAttribute('data-id');
+document.body.classList.add('nosol');
+function sync(root){
+  $$('input',root).forEach(function(el){ if(el.type==='checkbox'||el.type==='radio'){ if(el.checked) el.setAttribute('checked',''); else el.removeAttribute('checked'); } else el.setAttribute('value', el.value); });
+  $$('textarea',root).forEach(function(el){ el.textContent=el.value; });
+  $$('select',root).forEach(function(el){ $$('option',el).forEach(function(o){ if(o.selected) o.setAttribute('selected',''); else o.removeAttribute('selected'); }); });
+}
+var t;
+function store(){ clearTimeout(t); t=setTimeout(function(){ sync(book); var c=book.cloneNode(true);$$('.cpx',c).forEach(function(x){x.parentNode.removeChild(x);}); try{ localStorage.setItem(KEY, JSON.stringify({html:c.innerHTML, sol:!document.body.classList.contains('nosol')})); }catch(e){} },400); }
+try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.html){ book.innerHTML=s.html; if(s.sol) document.body.classList.remove('nosol'); } }catch(e){}
+$$('.cpx',book).forEach(function(e){e.remove();});
+book.addEventListener('input',store); book.addEventListener('change',store);
+book.addEventListener('input',function(e){var l=e.target.getAttribute&&e.target.getAttribute('aria-label');
+  if(l==='Name'||l==='Datum'){$$('.hd input[aria-label="'+l+'"]',book).forEach(function(x){if(x!==e.target)x.value=e.target.value;});}});
+/* Prüfen */
+function norm(s,mode){s=String(s||'').toLowerCase().replace(/[„“"‚‘'’]/g,'').replace(/\s+/g,' ').trim(); if(mode==='loose')s=s.replace(/[^a-z0-9äöüß]/g,''); return s;}
+function zahl(x){x=String(x).replace(/[\s%€]/g,'').replace(/^(\d{1,3})\.(\d{3})(?=,|$)/,'$1$2').replace(',','.');return /^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN;}
+function aktiv(el){return !el.closest('.lv:not(.on)');}
+function okField(el){var mode=el.dataset.mode,v=el.value,alts=(el.dataset.a||'').split('|');
+  if(mode==='zahl'){var z=zahl(v);return alts.some(function(a){return Math.abs(zahl(a)-z)<1e-9;});}
+  if(mode==='sel')return v!==''&&alts.indexOf(v)>=0;
+  if(mode==='num')return alts.some(function(a){return String(v).trim()===a;});
+  var nv=norm(v,mode);return nv!==''&&alts.some(function(a){return norm(a,mode)===nv;});}
+function fb(sec,items){var f=$('.fbk',sec);f.innerHTML='';items.forEach(function(it){var d=document.createElement('div');d.className=it[0];d.textContent=it[1];f.appendChild(d);});}
+function setScore(st){var c=$('[data-score="'+st+'"]',book);if(!c)return;var o=0,tt=0,n=0;$$('.stn[data-st="'+st+'"]',book).forEach(function(s){if(s.dataset.tot){o+=+s.dataset.ok;tt+=+s.dataset.tot;n++;}});c.textContent=n?o+' / '+tt+' richtig':'–';}
+function fields(sec){return $$('[data-mode]',sec).filter(aktiv);}
+function check(sec){
+  var ok=0,tot=0,msgs=[];
+  fields(sec).forEach(function(el){tot++;var g=okField(el);el.classList.remove('ok','bad','sol');el.classList.add(g?'ok':'bad');if(g)ok++;else msgs.push(['x',el.dataset.h||'Das stimmt noch nicht.']);});
+  $$('.rfrow',sec).filter(aktiv).forEach(function(row){tot++;var sel=$('input:checked',row),g=!!sel&&sel.value===row.dataset.a;
+    $$('td,label',row).forEach(function(c){c.classList.remove('ok','bad');});
+    if(sel)sel.closest('td,label').classList.add(g?'ok':'bad');if(g)ok++;else msgs.push(['x',sel?row.dataset.h:row.dataset.h.split(':')[0]+': Kreuze eine Antwort an.']);});
+  $$('.muster',sec).filter(aktiv).forEach(function(m){m.hidden=false;});
+  var res=$('.res',sec);res.textContent=ok+' / '+tot+' richtig'+(ok===tot?' · Alles richtig!':'');res.className='res '+(ok===tot?'good':'mid');
+  if(ok===tot)msgs.unshift(['y',$('#'+sec.id+'b')?'Klasse! Alles richtig. Weiter geht es mit Teil 2 dieser Station.':'Klasse! Alles richtig. Hake das Thema in der Übersicht als fertig ab.']);
+  else{msgs=msgs.slice(0,6);msgs.unshift(['z','Verbessere die rot markierten Felder und klicke noch einmal auf „Prüfen“.']);}
+  if($$('textarea.open',sec).filter(aktiv).length)msgs.push(['y','Vergleiche deine freien Antworten mit dem Muster unter dem Feld.']);
+  fb(sec,msgs);$('[data-solve]',sec).hidden=ok===tot;sec.dataset.ok=ok;sec.dataset.tot=tot;setScore(sec.dataset.st);store();
+}
+function solve(sec){
+  fields(sec).forEach(function(el){if(el.classList.contains('ok'))return;el.value=el.dataset.show!==undefined?el.dataset.show:(el.dataset.a||'').split('|')[0];el.classList.remove('bad');el.classList.add('sol');});
+  $$('.rfrow',sec).filter(aktiv).forEach(function(row){var r=$('input[value="'+row.dataset.a+'"]',row);if(r){r.checked=true;$$('td,label',row).forEach(function(c){c.classList.remove('bad');});r.closest('td,label').classList.add('ok');}});
+  fb(sec,[['z','Die Lösung ist eingetragen (grün, kursiv). Lies sie genau durch und präge sie dir ein.']]);store();
+}
+function reset(sec){
+  $$('input,select,textarea',sec).forEach(function(el){var l=el.getAttribute('aria-label');if(l==='Name'||l==='Datum')return;
+    if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value='';el.classList.remove('ok','bad','sol');});
+  $$('td,label',sec).forEach(function(c){c.classList.remove('ok','bad');});$$('.muster',sec).forEach(function(m){m.hidden=true;});
+  $('.fbk',sec).innerHTML='';var r=$('.res',sec);r.textContent='';r.className='res';$('[data-solve]',sec).hidden=true;delete sec.dataset.ok;delete sec.dataset.tot;setScore(sec.dataset.st);store();
+}
+book.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-check],[data-solve],[data-reset]');if(!b)return;var sec=b.closest('.stn');
+  if(b.hasAttribute('data-check'))check(sec);else if(b.hasAttribute('data-solve'))solve(sec);else reset(sec);});
+book.addEventListener('input',function(e){var el=e.target;if(el.classList)el.classList.remove('ok','bad','sol');});
+book.addEventListener('change',function(e){var row=e.target.closest&&e.target.closest('.rfrow');if(row)$$('td,label',row).forEach(function(c){c.classList.remove('ok','bad');});if(e.target.tagName==='SELECT')e.target.classList.remove('ok','bad','sol');});
+/* Niveaus: je Aufgabe oder für alle; das Ergebnis der Seite wird dabei neu geöffnet */
+function niveau(auf,l){
+  $$('.lv',auf).forEach(function(v){v.classList.toggle('on',v.classList.contains('lv'+l));});
+  $$('[data-lvb]',auf).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lvb===String(l));});
+  var sec=auf.closest('.stn');delete sec.dataset.ok;delete sec.dataset.tot;var r=$('.res',sec);r.textContent='';r.className='res';$('.fbk',sec).innerHTML='';$('[data-solve]',sec).hidden=true;setScore(sec.dataset.st);
+}
+book.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lvb]');if(!b)return;niveau(b.closest('.auf'),b.dataset.lvb);store();});
+$$('[data-all]').forEach(function(b){b.onclick=function(){$$('.auf',book).forEach(function(a){niveau(a,b.dataset.all);});$$('[data-all]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});store();book.dispatchEvent(new Event('change'));};});
+/* Werkzeugleiste */
+var bEdit=$('#bEdit'), bSol=$('#bSol'), lnav=$('.lnav');
+function setSol(){var on=!document.body.classList.contains('nosol');bSol.setAttribute('aria-pressed',on);bSol.textContent=on?'Lösungsblätter ausblenden':'Lösungsblätter einblenden';lnav.hidden=!on;}
+setSol();
+bSol.onclick=function(){document.body.classList.toggle('nosol');setSol();store();if(document.body.classList.contains('nosol')&&/^#loes/.test(location.hash))location.hash='#ueb';};
+bEdit.onclick=function(){var on=!document.body.classList.contains('edit');document.body.classList.toggle('edit',on);bEdit.setAttribute('aria-pressed',on);
+  $$('.page',book).forEach(function(p){ if(on) p.setAttribute('contenteditable','true'); else p.removeAttribute('contenteditable'); });store();};
+$('#bPrint').onclick=function(){ try{window.print();}catch(e){} };
+var bR=$('#bReset'),armed=0;
+bR.onclick=function(){ if(!armed){ armed=setTimeout(function(){armed=0;bR.textContent='Alle Eingaben löschen';},4000); bR.textContent='Wirklich alles löschen? Nochmal klicken'; return; }
+  clearTimeout(armed); try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); };
+var framed=false; try{ framed=window.top!==window; }catch(e){ framed=true; }
+if(framed){ $('#bSave').hidden=true; $('#bPrint').hidden=true; }
+$('#bSave').onclick=function(){ sync(book); var doc=document.documentElement.cloneNode(true);
+  doc.setAttribute('data-id', Date.now().toString(36)+Math.random().toString(36).slice(2,7));
+  $$('[contenteditable]',doc).forEach(function(el){ el.removeAttribute('contenteditable'); }); $$('.cpx',doc).forEach(function(el){ el.remove(); });
+  doc.querySelector('body').classList.remove('edit');
+  var blob=new Blob(['<!DOCTYPE html>\n'+doc.outerHTML],{type:'text/html'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=LT.datei;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); };
+function fit(){var w=document.documentElement.clientWidth-16;book.style.zoom=Math.min(1,w/810).toFixed(3);}
+addEventListener('resize',fit);fit();
+})();
+</script>
+
+<!-- ===== Video-Player und Videos ===== -->
+<script>
+(function(){
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* --- Bausteine für Erklär-Videos (Animation mit Objekten, Verbindungen, Datenpaketen) --- */
+const NP={};
+const dev=(k,x,y,cls,label,off)=>{NP[k]=[x,y];return `<div class="nz-d${off===false?"":" off"}" data-k="${k}" style="left:${x}px;top:${y}px"><i class="nz-o ${cls||""}"></i><span>${label}</span><em data-k="${k}-ip"></em></div>`};
+const ln=(k,a,b,cls,off)=>{const[x1,y1]=NP[a],[x2,y2]=NP[b];return `<line data-k="${k}" class="nz-l ${cls||""}${off===false?"":" off"}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`};
+const scene=(devs,lines,extra)=>`<div class="nz"><svg class="nz-svg" width="880" height="500">${lines}</svg>${devs}${extra||""}<div class="nz-pk" data-k="pk" hidden></div><div class="nz-pk" data-k="pk2" hidden></div><div class="nz-cap" data-k="cap"></div></div>`;
+/* --- Bausteine für Klick-Videos (nachgebauter Windows-11-Desktop) --- */
+const WIN4='<span class="win4"><i></i><i></i><i></i><i></i></span>';
+const desk=(extra)=>`<div class="ds"></div>${extra||""}<div class="tb"><span class="ti" data-k="start">${WIN4}</span><span class="clock">10:15<br>07.12.2026</span></div>`;
+
+/* ===== CLIPS =====
+   Jeder Clip: title, app, path (Klickweg), kind ("Erklär-Video" oder leer = Klick-Video), nocur (true = kein Mauszeiger),
+   note (Hinweis unter dem Video), init() liefert die Szene, steps = Schritte mit say (Untertitel) und run (Animation).
+   Befehle im run: p.click(k), p.move(k), p.type(k,text), p.key("Enter"), p.show(k), p.hide(k), p.set(k,html), p.mark(k),
+   p.on(k…), p.cap(text), p.send([k1,k2,…],label,farbe), p.glow(k), p.broken(k…), p.ip(k,text), p.w(ms). */
+const CLIPS={
+v1:{kind:"Erklär-Video",title:"Was ist ein Prozent?",app:"Animation",path:"100 Teile › 1 Teil › 25 Teile",nocur:true,note:"Vereinfachte Darstellung.",
+ init:()=>{const d=dev("a",170,230,"g","Das Ganze: 100 Lose")+dev("b",440,230,"y","1 Los = 1 %")+dev("c",710,230,"g","25 Lose = 25 %");return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+ steps:[
+  {say:"Das <b>Ganze</b> sind 100 Lose. Das sind 100 %.",run:async p=>{p.on("a");p.cap("100 Lose = 100 %");await p.w(900)}},
+  {say:"Ein Los von 100 ist <b>1 %</b>.",run:async p=>{p.on("b","ab");await p.send(["a","b"],"1 Los","#C2571A");p.glow("b");p.cap("1 von 100 = 1 %")}},
+  {say:"25 Lose sind <b>25 %</b>.",run:async p=>{p.on("c","bc");await p.send(["b","c"],"25 Lose","#1C6B5C");p.glow("c");p.cap("25 von 100 = 25 %")}},
+  {say:"25 % ist dasselbe wie <b>ein Viertel</b>.",run:async p=>{p.ip("c","1/4");p.cap("25 % = 25/100 = 1/4");await p.w(900)}},
+  {say:"Merke: <b>Prozent heißt „von Hundert“</b>.",run:async p=>{p.glow("a");p.cap("Prozent = von Hundert");await p.w(900)}}
+ ]},
+v2:{kind:"Erklär-Video",title:"Der Dreisatz zum Prozentwert",app:"Animation",path:"100 % › 1 % › 20 %",nocur:true,note:"Beispielzahlen.",
+ init:()=>{const d=dev("a",170,230,"g","100 % = 60 €")+dev("b",440,230,"y","1 %")+dev("c",710,230,"g","20 %");return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+ steps:[
+  {say:"Eine Tasche kostet <b>60 €</b>. Gesucht: 20 % davon.",run:async p=>{p.on("a");p.cap("Grundwert: 60 €");await p.w(900)}},
+  {say:"Teile durch 100. So bekommst du <b>1 %</b>.",run:async p=>{p.on("b","ab");await p.send(["a","b"],": 100","#1f6feb");p.ip("b","0,60 €");p.glow("b")}},
+  {say:"Nimm 1 % <b>mal 20</b>.",run:async p=>{p.on("c","bc");await p.send(["b","c"],"· 20","#C2571A");p.ip("c","12 €");p.glow("c")}},
+  {say:"20 % von 60 € sind <b>12 €</b>.",run:async p=>{p.cap("Prozentwert: 12 €");await p.w(900)}},
+  {say:"Bei 20 % Rabatt zahlst du <b>48 €</b>.",run:async p=>{p.cap("60 € − 12 € = 48 €");p.glow("a");await p.w(900)}}
+ ]},
+v3:{kind:"Erklär-Video",title:"Wie viel Prozent sind das?",app:"Animation",path:"Ganzes › 1 % › Teil",nocur:true,note:"Beispielzahlen.",
+ init:()=>{const d=dev("a",170,230,"g","Ganzes: 40 Fragen")+dev("b",440,230,"y","1 %")+dev("c",710,230,"g","Teil: 30 richtig");return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+ steps:[
+  {say:"Ein Quiz hat <b>40 Fragen</b>. Das ist das Ganze.",run:async p=>{p.on("a");p.cap("Grundwert: 40");await p.w(900)}},
+  {say:"Mia hat <b>30 richtig</b>. Das ist der Teil.",run:async p=>{p.on("c");p.cap("Prozentwert: 30");await p.w(900)}},
+  {say:"1 % von 40 ist <b>0,4</b>.",run:async p=>{p.on("b","ab");await p.send(["a","b"],": 100","#1f6feb");p.ip("b","0,4");p.glow("b")}},
+  {say:"Wie oft passt 0,4 in 30? <b>75-mal</b>.",run:async p=>{p.on("bc");await p.send(["c","b"],"30 : 0,4","#C2571A");p.ip("c","75 %")}},
+  {say:"Mia hat <b>75 %</b> richtig.",run:async p=>{p.cap("Prozentsatz: 75 %");p.glow("c");await p.w(900)}}
+ ]},
+v4:{kind:"Erklär-Video",title:"Vom Teil zum Ganzen",app:"Animation",path:"30 % › 1 % › 100 %",nocur:true,note:"Beispielzahlen.",
+ init:()=>{const d=dev("a",170,230,"y","30 % = 27 €")+dev("b",440,230,"y","1 %")+dev("c",710,230,"g","100 %");return scene(d,ln("ab","a","b")+ln("bc","b","c"))},
+ steps:[
+  {say:"Du sparst <b>27 €</b>. Das sind 30 %.",run:async p=>{p.on("a");p.cap("Prozentwert: 27 €");await p.w(900)}},
+  {say:"Teile durch 30. Das ist <b>1 %</b>.",run:async p=>{p.on("b","ab");await p.send(["a","b"],": 30","#1f6feb");p.ip("b","0,90 €");p.glow("b")}},
+  {say:"Nimm <b>mal 100</b>. Das ist das Ganze.",run:async p=>{p.on("c","bc");await p.send(["b","c"],"· 100","#C2571A");p.ip("c","90 €");p.glow("c")}},
+  {say:"Der alte Preis war <b>90 €</b>.",run:async p=>{p.cap("Grundwert: 90 €");await p.w(900)}},
+  {say:"Probe: 30 % von 90 € sind wieder <b>27 €</b>.",run:async p=>{p.cap("Probe stimmt!");p.glow("a");await p.w(900)}}
+ ]},
+v5:{title:"15 % von 80 € mit dem Taschenrechner",app:"Windows 11",path:"Start › Rechner › 80 × 15 ÷ 100",
+ init:()=>desk(`<div class="appw" data-k="app" hidden style="left:250px;width:380px"><div class="appw-t">Rechner<span class="wb"><span>–</span><span>▢</span><span>✕</span></span></div><div class="appw-b"><div class="appw-in" data-k="in" style="font-size:24px;height:42px;text-align:right"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><span class="appw-btn" data-k="k8" style="align-self:auto;text-align:center;font-size:18px">8</span><span class="appw-btn" data-k="k0" style="align-self:auto;text-align:center;font-size:18px">0</span><span class="appw-btn" data-k="kmal" style="align-self:auto;text-align:center;font-size:18px">×</span><span class="appw-btn" data-k="k1" style="align-self:auto;text-align:center;font-size:18px">1</span><span class="appw-btn" data-k="k5" style="align-self:auto;text-align:center;font-size:18px">5</span><span class="appw-btn" data-k="kgl" style="align-self:auto;text-align:center;font-size:18px">=</span><span class="appw-btn" data-k="kdiv" style="align-self:auto;text-align:center;font-size:18px">÷</span></div></div></div>`),
+ steps:[
+  {say:"Öffne unten mit dem <b>Windows-Symbol</b> den Rechner.",run:async p=>{await p.click("start");p.show("app")}},
+  {say:"Tippe den <b>Grundwert 80</b>.",run:async p=>{await p.click("k8");await p.click("k0");p.set("in","80")}},
+  {say:"Drücke <b>×</b> und tippe den <b>Prozentsatz 15</b>.",run:async p=>{await p.click("kmal");await p.click("k1");await p.click("k5");p.set("in","80 × 15")}},
+  {say:"Drücke <b>÷</b> und tippe <b>100</b>.",run:async p=>{await p.click("kdiv");await p.click("k1");await p.click("k0");await p.click("k0");p.set("in","80 × 15 ÷ 100")}},
+  {say:"Drücke <b>=</b>. Ergebnis: <b>12 €</b>.",run:async p=>{await p.click("kgl");p.set("in","12");p.mark("in")}}
+ ]}
+};
+
+class Player{
+ constructor(fig,c){this.f=fig;this.c=c;this.speed=1;this.busy=false;this.playing=false;
+  fig.innerHTML=`<div class="cp-head"><b>${c.kind||"Klick-Video"}: ${c.title}</b><span class="cp-app">${c.app}</span></div><div class="cp-path">${c.path}</div>
+<div class="cp-stage"><div class="cp-win"></div></div>
+<div class="cp-cap" aria-live="polite"><b class="cp-n"></b><span class="cp-t"></span></div>
+<div class="cp-ctl"><button type="button" class="cp-play">▶ Abspielen</button><button type="button" class="cp-next" title="Genau einen Schritt weiter">Nächster Schritt ▶|</button><button type="button" class="cp-rst">↺ Von vorn</button>
+<span class="cp-tempo" role="group" aria-label="Tempo"><button type="button" class="cp-sp" data-sp="0.5" aria-pressed="false">🐢 Langsam</button><button type="button" class="cp-sp" data-sp="1" aria-pressed="true">Normal</button></span></div>
+<p class="cp-note">${c.note||"Nachgebildete Oberfläche. Bei dir kann es kleine Unterschiede geben, Zahlen und Namen sind Beispiele."}</p>`;
+  this.stage=fig.querySelector(".cp-stage");this.win=fig.querySelector(".cp-win");this.bp=fig.querySelector(".cp-play");this.bn=fig.querySelector(".cp-next");
+  this.bp.onclick=()=>this.playing?this.pause():this.play();this.bn.onclick=()=>this.step1();fig.querySelector(".cp-rst").onclick=()=>this.reset();
+  fig.querySelectorAll(".cp-sp").forEach(b=>b.onclick=()=>{this.speed=+b.dataset.sp;fig.querySelectorAll(".cp-sp").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  const fit=()=>{this.s=this.stage.clientWidth/880||1;this.win.style.transform=`scale(${this.s})`};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(this.stage);fit();this.reset();}
+ reset(){this.token=(this.token||0)+1;this.playing=false;this.busy=false;this.i=0;
+  this.win.innerHTML=this.c.init()+`<svg class="cp-cur" width="20" height="26" viewBox="0 0 20 26"><path d="M2 2v19l5-4.5 3.4 7.3 3.2-1.5-3.3-7.1H17z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg><div class="cp-rip"></div><div class="cp-key" hidden></div>`;
+  this.cur=this.win.querySelector(".cp-cur");if(this.c.nocur)this.cur.style.display="none";this.rip=this.win.querySelector(".cp-rip");this.x=640;this.y=300;this.place(true);
+  this.say(0,"Drücke auf „Abspielen“ oder gehe mit „Nächster Schritt“ in deinem Tempo vor.");this.ui()}
+ ui(){const done=this.i>=this.c.steps.length;this.bp.textContent=this.playing?"⏸ Pause":done?"↺ Nochmal":"▶ Abspielen";this.bn.disabled=done||this.busy&&!this.playing}
+ say(n,t){this.f.querySelector(".cp-n").textContent=n?`Schritt ${n}/${this.c.steps.length}`:"Start";this.f.querySelector(".cp-t").innerHTML=t}
+ q(k){return this.win.querySelector(`[data-k="${k}"]`)}
+ show(k){this.q(k).hidden=false}hide(k){this.q(k).hidden=true}set(k,h){this.q(k).innerHTML=h}mark(k){this.q(k).classList.add("cp-mark")}
+ w(ms){return sleep(ms/this.speed)}
+ place(fast){this.cur.style.transition=fast?"none":`left ${520/this.speed}ms cubic-bezier(.4,.1,.2,1),top ${520/this.speed}ms cubic-bezier(.4,.1,.2,1)`;this.cur.style.left=this.x+"px";this.cur.style.top=this.y+"px"}
+ async move(k){const el=this.q(k);if(!el)return;const r=el.getBoundingClientRect(),W=this.win.getBoundingClientRect();
+  this.x=(r.left-W.left)/this.s+Math.min(r.width/this.s/2,40);this.y=(r.top-W.top)/this.s+r.height/this.s/2;this.place(false);await this.w(620)}
+ async click(k){await this.move(k);const el=this.q(k);this.cur.classList.add("down");this.rip.style.left=this.x+"px";this.rip.style.top=this.y+"px";this.rip.classList.remove("go");void this.rip.offsetWidth;this.rip.classList.add("go");el.classList.add("cp-hot");await this.w(300);this.cur.classList.remove("down");el.classList.remove("cp-hot");await this.w(150)}
+ async type(k,txt){const el=this.q(k);for(const ch of txt){el.textContent+=ch;await this.w(85)}await this.w(200)}
+ async key(label){const k=this.win.querySelector(".cp-key");k.innerHTML=`<kbd>${label}</kbd>`;k.hidden=false;await this.w(1000);k.hidden=true}
+ async step1(){if(this.busy||this.i>=this.c.steps.length)return;this.busy=true;this.ui();const tok=this.token;const st=this.c.steps[this.i];
+  this.say(this.i+1,st.say);await st.run(this);if(tok!==this.token)return;this.i++;this.busy=false;
+  if(this.i>=this.c.steps.length){this.playing=false;this.f.querySelector(".cp-t").innerHTML+=this.c.kind?" <b style=\"font-family:inherit;color:#1C6B5C\">Fertig!</b>":" <b style=\"font-family:inherit;color:#1C6B5C\">Fertig! Jetzt du am PC.</b>"}this.ui()}
+ async play(){if(this.i>=this.c.steps.length)this.reset();this.playing=true;this.ui();const tok=this.token;
+  while(this.playing&&tok===this.token&&this.i<this.c.steps.length){if(this.busy){await sleep(100);continue}await this.step1();if(!this.playing||tok!==this.token)break;await this.w(1500)}
+  if(tok===this.token){this.playing=false;this.ui()}}
+ pause(){this.playing=false;this.ui()}
+ on(...ks){ks.forEach(k=>{const e=this.q(k);if(e)e.classList.remove("off")})}
+ cap(t){const e=this.q("cap");e.innerHTML=t;e.classList.toggle("on",!!t)}
+ glow(k,cls){const e=this.q(k);if(!e)return;const c="glow"+(cls?"-"+cls:"");e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+ ip(k,t){const e=this.q(k+"-ip");if(e){e.textContent=t;e.classList.add("on")}}
+ broken(...ks){ks.forEach(k=>{const e=this.q(k);if(e)e.classList.add("bad")})}
+ async send(path,label,color,pk){const e=this.q(pk||"pk"),pts=path.map(k=>NP[k]),tok=this.token;e.textContent=label;e.style.background=color;e.style.transition="none";e.style.left=pts[0][0]+"px";e.style.top=pts[0][1]+"px";e.hidden=false;void e.offsetWidth;await this.w(250);
+  for(let i=1;i<pts.length;i++){if(tok!==this.token)return;const a=pts[i-1],b=pts[i],ms=Math.max(350,Math.hypot(b[0]-a[0],b[1]-a[1])*3.2)/this.speed;e.style.transition=`left ${ms}ms linear,top ${ms}ms linear`;e.style.left=b[0]+"px";e.style.top=b[1]+"px";await sleep(ms)}
+  await this.w(450);e.hidden=true}
+}
+function run(){document.querySelectorAll(".cpx").forEach(e=>e.remove());
+ LT.videos.forEach(([n,ids,lab,sub])=>{const p=document.getElementById("st"+n);if(!p)return;
+  const s=document.createElement("section");s.className="cpx";s.setAttribute("contenteditable","false");s.setAttribute("aria-label","Videos Station "+n);
+  s.innerHTML=`<div class="cpx-h"><b>▶ ${lab||"Klick-Videos"} · Station ${n}</b><span>${sub||"Schau erst zu, dann mach es am PC nach. Mit „Langsam“ oder „Nächster Schritt“ gehst du in deinem Tempo."}</span></div><div class="cpx-g"></div>`;
+  ids.forEach(id=>{const f=document.createElement("figure");f.className="cp";f.style.margin="0";s.querySelector(".cpx-g").appendChild(f);new Player(f,CLIPS[id])});
+  p.after(s)})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();
+</script>
+
+<!-- ===== Startseite und Seitenwechsel (nicht ändern) ===== -->
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var book=$('#book'),T=LT.themen,PF=T.filter(function(o){return !o.w;}).length,EX=T.filter(function(o){return o.w;})[0];
+function sc(n){var c=$('#ueb [data-score="'+n+'"]',book),m=c&&/^(\d+) \/ (\d+)/.exec(c.textContent);return m?[+m[1],+m[2]]:null;}
+function fz(n){return $('#ueb input[aria-label="Thema '+n+' fertig"]',book);}
+function render(){
+ var done=0,pts=0,of=0;
+ $('#dGrid').innerHTML=T.map(function(o){var s=sc(o.n),f=fz(o.n),isDone=f&&f.checked;if(!o.w&&isDone)done++;if(s){pts+=s[0];of+=s[1];}
+  var pct=s?Math.round(100*s[0]/s[1]):0;
+  return '<div class="dc'+(o.w?' w':'')+(isDone?' done':'')+'"><div class="dc-h"><span class="dc-i"><svg aria-hidden="true"><use href="#'+o.i+'"/></svg></span><div><small>Thema '+o.n+'</small><b>'+o.t+'</b></div></div>'
+  +'<p>'+o.d+'</p><div class="chips"><span>'+o.k+'</span><span>'+o.s+'</span>'+(o.v?'<span>'+o.v+'</span>':'')+'</div>'
+  +'<div class="pb" aria-hidden="true"><i style="width:'+pct+'%"></i></div><div class="pl"><span>'+(s?s[0]+' / '+s[1]+' richtig':'noch nicht geprüft')+'</span><span>'+(s?pct+' %':'')+'</span></div>'
+  +'<div class="ft2"><label><input type="checkbox" class="c" data-fz="'+o.n+'"'+(isDone?' checked':'')+'> fertig</label><a class="b pri" href="#st'+o.n+'">Lerntheke öffnen →</a></div></div>';}).join('');
+ $('#dHot').innerHTML=T.map(function(o){var f=fz(o.n),isDone=f&&f.checked,c=o.w?'#C2571A':'#1C6B5C';
+  return '<a href="#st'+o.n+'" aria-label="Thema '+o.n+': '+o.t+'"><title>Thema '+o.n+': '+o.t+'</title><circle cx="'+o.x+'" cy="'+o.y+'" r="18" fill="'+(isDone?'#1d7a46':c)+'" stroke="#fff" stroke-width="3"/><text x="'+o.x+'" y="'+(o.y+6)+'" fill="#fff">'+(isDone?'✓':o.n)+'</text></a>';}).join('');
+ $('#dDone').textContent=done+' / '+PF;$('#dRing').setAttribute('stroke-dasharray',(113.1*done/Math.max(PF,1)).toFixed(1)+' 113.1');
+ $('#dPts').textContent=pts;$('#dPtsOf').textContent='von '+of;
+ if(EX){var e=sc(EX.n),ef=fz(EX.n);$('#dExp').textContent=e?e[0]+'/'+e[1]:'–';$('#dExpT').textContent=ef&&ef.checked?'geschafft':(e?'geprüft':'noch offen');}
+ var nm=$('.hd input[aria-label="Name"]',book);$('#dName').value=nm?nm.value:'';
+}
+$('#dGrid').addEventListener('change',function(e){var n=e.target.dataset.fz;if(!n)return;var f=fz(n);if(f){f.checked=e.target.checked;f.dispatchEvent(new Event('change',{bubbles:true}));}render();});
+$('#dName').addEventListener('input',function(e){$$('.hd input[aria-label="Name"]',book).forEach(function(x){x.value=e.target.value;});book.dispatchEvent(new Event('input'));});
+var NAMES={ueb:'Übersicht',glos:'Glossar',loes1:'Lösungsblätter'};T.forEach(function(o){NAMES['st'+o.n]='Thema '+o.n+' · '+o.t;});
+function route(){
+ var h=location.hash.slice(1);if(/^loes\d+$/.test(h))h='loes1';var m=/^(st\d+)b$/.exec(h);if(m)h=m[1];
+ if(!NAMES[h]||(h==='loes1'&&document.body.classList.contains('nosol')))h='ueb';
+ var show=[];
+ if(h==='loes1')show=$$('.page.sol',book);
+ else if(h!=='ueb'){var p=$('#'+h);show=[p];var nx=p&&p.nextElementSibling;if(nx&&nx.classList.contains('cpx'))show.push(nx);var pb=$('#'+h+'b');if(pb)show.push(pb);}
+ Array.prototype.slice.call(book.children).forEach(function(k){k.classList.toggle('vh',show.indexOf(k)<0);});
+ $('#dash').classList.toggle('vh',h!=='ueb');
+ var isSt=/^st\d+$/.test(h);$('#snav').hidden=!isSt;
+ if(isSt){var i=T.map(function(o){return 'st'+o.n;}).indexOf(h),nxt=$('#snNext'),o=T[i+1];if(o){nxt.hidden=false;nxt.href='#st'+o.n;nxt.textContent='Weiter: '+NAMES['st'+o.n]+' →';}else nxt.hidden=true;}
+ $('#here').textContent=NAMES[h];
+ $$('.bar nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h);});
+ if(h==='ueb')render();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+book.addEventListener('change',function(e){if(e.target===book&&!$('#dash').classList.contains('vh'))render();});
+book.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-check],[data-solve],[data-reset],[data-lvb]'))setTimeout(render,50);});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(route,0);});else setTimeout(route,0);
+})();
+</script>
+</body>
+</html>
