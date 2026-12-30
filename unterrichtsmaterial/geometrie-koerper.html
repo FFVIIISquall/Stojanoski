@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Körper-Werkstatt: Umfang, Fläche, Volumen</title>
+<meta name="claude:search" content="Körper-Werkstatt für den Geometrie-Unterricht: Würfel, Quader, Prisma, Zylinder, Pyramide und Kegel lassen sich drehen und zum Netz auf- und zufalten, die Kugel wird gezeigt. Dazu Rechenwege für Umfang, Fläche und Volumen, ein Formelblatt und Übungsaufgaben.">
+<style>
+:root{--bg:#f4f7f6;--karte:#fff;--text:#1d2b2a;--leise:#566866;--gruen:#1c6b5c;--orange:#c2571a;--rand:#d5e4df;--gelb:#fff3cc;--grund:#f2a65a;--deck:#f6cf6b;--mantel:#5bb6a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Nunito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--gruen);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:1.8rem}header p{margin:4px 0 0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:var(--karte);border-bottom:1px solid var(--rand)}
+nav .wrap,.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}
+button{font:inherit;border:1.5px solid var(--rand);background:var(--karte);color:var(--text);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--gruen)}
+button.an{background:var(--gruen);border-color:var(--gruen);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+section{display:none;padding:16px 0 32px}section.an{display:block}
+h2{color:var(--gruen);margin:8px 0}h3{margin:0 0 8px;color:var(--gruen)}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:16px;margin-bottom:16px;min-width:0}
+.zwei{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.zwei{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(#cfe0da 1px,transparent 1px) 0 0/18px 18px}
+.regler{display:flex;align-items:center;gap:10px;margin:6px 0}
+.regler label{min-width:150px}.regler input{flex:1;min-width:0;accent-color:var(--gruen)}
+.regler output{min-width:64px;text-align:right;font-weight:700}
+.legende{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--leise)}
+.legende i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.formel{border-left:5px solid var(--gruen);background:#f1f8f5;border-radius:8px;padding:8px 12px;margin:10px 0}
+.formel b{display:block}
+.formel div{font-variant-numeric:tabular-nums}
+.erg{font-weight:800;color:var(--orange)}
+.merk{background:var(--gelb);border:1px solid #e6c65c;border-radius:12px;padding:10px 14px}
+.formen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.formen svg{width:100%;height:150px}
+.formen .regler label{min-width:80px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:top}th{background:#e2f2ed}
+.scroll{overflow-x:auto}
+input[type=text]{font:inherit;padding:6px 10px;border:1.5px solid var(--rand);border-radius:8px;width:160px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>📐 Körper-Werkstatt</h1><p>Falte Körper auf und zu und berechne Umfang, Fläche und Volumen.</p></div></header>
+<nav><div class="wrap">
+<button data-s="koerper" class="an">🧊 Körper falten</button>
+<button data-s="flaechen">🔺 Umfang &amp; Fläche</button>
+<button data-s="formeln">📋 Formelblatt</button>
+<button data-s="ueben">✏️ Üben</button>
+</div></nav>
+
+<main class="wrap">
+<section id="koerper" class="an">
+  <div class="tabs" id="wahl"></div>
+  <div class="zwei">
+    <div>
+      <div class="karte">
+        <canvas id="bild" role="img" aria-label="3D-Bild des Körpers, mit der Maus oder dem Finger drehbar"></canvas>
+        <div class="tabs">
+          <button id="auf">📦 Auffalten</button>
+          <button id="zu">🎁 Zusammenfalten</button>
+          <button id="schleife">🔁 Dauer-Animation</button>
+          <button id="blick">↺ Blick zurücksetzen</button>
+        </div>
+        <div class="regler"><label for="falt">Aufgeklappt</label><input id="falt" type="range" min="0" max="100" value="0"><output id="faltw">0 %</output></div>
+        <div class="legende" id="legende"></div>
+        <small>Tipp: Ziehe mit Maus oder Finger am Bild, um den Körper zu drehen.</small>
+      </div>
+      <div class="karte"><h3>Maße verändern</h3><div id="masse"></div></div>
+    </div>
+    <div class="karte" id="info" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="flaechen">
+  <div class="merk"><b>Merke:</b> Der <b>Umfang u</b> ist die Länge des Randes (Einheit: cm). Der <b>Flächeninhalt A</b> sagt, wie viel Platz innen ist (Einheit: cm²).</div>
+  <p></p><div class="formen" id="formen"></div>
+</section>
+
+<section id="formeln">
+  <div class="karte scroll"><h2>Ebene Figuren</h2><table>
+  <tr><th>Figur</th><th>Umfang u</th><th>Flächeninhalt A</th></tr>
+  <tr><td>Quadrat</td><td>u = 4 · a</td><td>A = a · a</td></tr>
+  <tr><td>Rechteck</td><td>u = 2 · a + 2 · b</td><td>A = a · b</td></tr>
+  <tr><td>Parallelogramm</td><td>u = 2 · a + 2 · b</td><td>A = a · h</td></tr>
+  <tr><td>Dreieck</td><td>u = a + b + c</td><td>A = g · h : 2</td></tr>
+  <tr><td>Trapez</td><td>u = a + b + c + d</td><td>A = (a + c) · h : 2</td></tr>
+  <tr><td>Kreis</td><td>u = 2 · π · r</td><td>A = π · r²</td></tr></table></div>
+  <div class="karte scroll"><h2>Körper</h2><table>
+  <tr><th>Körper</th><th>Oberfläche O</th><th>Volumen V</th></tr>
+  <tr><td>Würfel</td><td>O = 6 · a²</td><td>V = a³</td></tr>
+  <tr><td>Quader</td><td>O = 2 · (a·b + a·c + b·c)</td><td>V = a · b · c</td></tr>
+  <tr><td>Prisma</td><td>O = 2 · G + M &nbsp;(M = u · h)</td><td>V = G · h</td></tr>
+  <tr><td>Zylinder</td><td>O = 2 · π · r² + 2 · π · r · h</td><td>V = π · r² · h</td></tr>
+  <tr><td>Pyramide (quadratisch)</td><td>O = a² + 2 · a · hₛ</td><td>V = a² · h : 3</td></tr>
+  <tr><td>Kegel</td><td>O = π · r² + π · r · s</td><td>V = π · r² · h : 3</td></tr>
+  <tr><td>Kugel</td><td>O = 4 · π · r²</td><td>V = 4 · π · r³ : 3</td></tr></table></div>
+  <div class="karte scroll"><h2>Einheiten umrechnen</h2><table>
+  <tr><th>Länge</th><td>1 m = 10 dm = 100 cm = 1000 mm</td></tr>
+  <tr><th>Fläche (immer · 100)</th><td>1 m² = 100 dm² &nbsp;·&nbsp; 1 dm² = 100 cm² &nbsp;·&nbsp; 1 cm² = 100 mm²</td></tr>
+  <tr><th>Volumen (immer · 1000)</th><td>1 m³ = 1000 dm³ &nbsp;·&nbsp; 1 dm³ = 1000 cm³ = 1 Liter</td></tr></table></div>
+  <button onclick="print()">🖨️ Formelblatt drucken</button>
+</section>
+
+<section id="ueben">
+  <div class="karte"><h2>Übungsaufgaben</h2>
+  <p>Rechne im Heft. Runde auf <b>zwei Stellen</b> nach dem Komma. Für π nimmst du die π-Taste.</p>
+  <p id="frage" style="font-size:1.2rem"></p>
+  <label>Ergebnis: <input type="text" id="antwort" inputmode="decimal" autocomplete="off"></label> <span id="einheit"></span>
+  <p><button id="pruefen" class="an">Prüfen</button> <button id="loesung">Lösung zeigen</button> <button id="neu">Neue Aufgabe</button></p>
+  <p id="rueck" aria-live="polite"></p>
+  <p>Richtig gelöst: <b id="punkte">0</b></p></div>
+</section>
+</main>
+<style>@media print{header,nav,#formeln button{display:none}section{display:none!important}#formeln{display:block!important}}</style>
+
+<script>
+"use strict";
+const PI=Math.PI, $=id=>document.getElementById(id);
+const z=v=>(Math.round(v*100)/100).toLocaleString("de-DE",{maximumFractionDigits:2,useGrouping:false});
+const fm=(titel,formel,einsetzen,erg)=>`<div class="formel"><b>${titel}</b><div>${formel}</div><div>${einsetzen}</div><div class="erg">${erg}</div></div>`;
+
+/* ---------- Vektoren ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/Math.hypot(...a));
+const mitte=p=>mul(p.reduce(add),1/p.length);
+function drehe(p,o,k,w){const v=sub(p,o),c=Math.cos(w),s=Math.sin(w);
+  return add(o,add(add(mul(v,c),mul(kreuz(k,v),s)),mul(k,dot(k,v)*(1-c))))}
+
+/* ---------- Netze: jede Fläche hängt mit einer Kante an einer Elternfläche ---------- */
+function flaeche(pts,art,eltern,i,j,winkel){return{pts:pts.map(p=>[p[0],p[1],0]),art,eltern,kante:eltern==null?null:[i,j],winkel}}
+function falte(netz,t){ // t = 0 zusammen, 1 offen
+  const ketten=[];
+  return netz.map((f,n)=>{
+    let kette=[];
+    if(f.eltern!=null){
+      const [a,b]=f.kante,o=[a[0],a[1],0];let k=norm(sub([b[0],b[1],0],o));
+      if(kreuz(k,sub(mitte(f.pts),o))[2]<0)k=mul(k,-1);
+      kette=[[o,k,f.winkel*(1-t)],...ketten[f.eltern]];
+    }
+    ketten[n]=kette;
+    return {art:f.art,pts:f.pts.map(p=>kette.reduce((q,[o,k,w])=>drehe(q,o,k,w),p))};
+  });
+}
+const rechteck=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+function quaderNetz(a,b,c){const r=PI/2;return[
+  flaeche(rechteck(0,0,a,b),"grund"),
+  flaeche(rechteck(0,-c,a,c),"mantel",0,[0,0],[a,0],r),
+  flaeche(rechteck(0,b,a,c),"mantel",0,[0,b],[a,b],r),
+  flaeche(rechteck(-c,0,c,b),"mantel",0,[0,0],[0,b],r),
+  flaeche(rechteck(a,0,c,b),"mantel",0,[a,0],[a,b],r),
+  flaeche(rechteck(0,b+c,a,b),"deck",2,[0,b+c],[a,b+c],r)]}
+function prismaNetz(a,b,h){ // Grundfläche: rechtwinkliges Dreieck mit a, b und c
+  const c=Math.hypot(a,b),al=Math.atan2(a,b),be=PI/2-al,r=PI/2;
+  return[
+  flaeche(rechteck(0,0,c,h),"mantel"),
+  flaeche(rechteck(-b,0,b,h),"mantel",0,[0,0],[0,h],PI-al),
+  flaeche(rechteck(c,0,a,h),"mantel",0,[c,0],[c,h],PI-be),
+  flaeche([[0,0],[c,0],[b*Math.cos(al),-b*Math.sin(al)]],"grund",0,[0,0],[c,0],r),
+  flaeche([[0,h],[c,h],[b*Math.cos(al),h+b*Math.sin(al)]],"deck",0,[0,h],[c,h],r)]}
+const N=36;
+function zylinderNetz(r,h){
+  const s=2*r*Math.sin(PI/N),w=2*PI/N,m=N/2;
+  const ap=r*Math.cos(PI/N);
+  const kreis=cy=>Array.from({length:N},(_,i)=>{const p=-PI/2-PI/N+i*w;return[s/2+r*Math.cos(p),cy+r*Math.sin(p)]});
+  const netz=[flaeche(kreis(-ap),"grund")];
+  netz.push(flaeche(rechteck(0,0,s,h),"mantel",0,[0,0],[s,0],PI/2));
+  let vor=1;
+  for(let i=1;i<m;i++){netz.push(flaeche(rechteck(i*s,0,s,h),"mantel",vor,[i*s,0],[i*s,h],w));vor=netz.length-1}
+  vor=1;
+  for(let i=1;i<=N-m;i++){netz.push(flaeche(rechteck(-i*s,0,s,h),"mantel",vor,[-(i-1)*s,0],[-(i-1)*s,h],w));vor=netz.length-1}
+  const oben=Array.from({length:N},(_,i)=>{const p=PI/2+PI/N+i*w;return[s/2+r*Math.cos(p),h+ap+r*Math.sin(p)]});
+  netz.push(flaeche(oben,"deck",1,[0,h],[s,h],PI/2));
+  return netz}
+function pyramidenNetz(a,h){
+  const hs=Math.hypot(h,a/2),w=PI-Math.atan2(h,a/2),m=a/2;
+  return[flaeche(rechteck(0,0,a,a),"grund"),
+  flaeche([[0,0],[a,0],[m,-hs]],"mantel",0,[0,0],[a,0],w),
+  flaeche([[0,a],[a,a],[m,a+hs]],"mantel",0,[0,a],[a,a],w),
+  flaeche([[0,0],[0,a],[-hs,m]],"mantel",0,[0,0],[0,a],w),
+  flaeche([[a,0],[a,a],[a+hs,m]],"mantel",0,[a,0],[a,a],w)]}
+function kegelNetz(r,h){
+  const s=2*r*Math.sin(PI/N),ap=r*Math.cos(PI/N),sl=Math.hypot(h,ap),m=N/2;
+  const delta=Math.atan2(h,ap),zw=Math.acos(Math.sin(delta)**2*Math.cos(2*PI/N)+Math.cos(delta)**2);
+  const R=Math.hypot(sl,s/2),oe=2*Math.asin(s/2/R),sp=[0,sl];
+  const eck=i=>{const p=-PI/2-oe/2+i*oe;return[R*Math.cos(p),sl+R*Math.sin(p)]};
+  const kreis=Array.from({length:N},(_,i)=>{const p=PI/2+PI/N+i*2*PI/N;return[r*Math.cos(p),-ap+r*Math.sin(p)]});
+  const netz=[flaeche(kreis,"grund"),flaeche([eck(0),eck(1),sp],"mantel",0,eck(0),eck(1),PI-delta)];
+  let vor=1;
+  for(let i=1;i<m;i++){netz.push(flaeche([eck(i),eck(i+1),sp],"mantel",vor,eck(i),sp,zw));vor=netz.length-1}
+  vor=1;
+  for(let i=1;i<=N-m;i++){netz.push(flaeche([eck(-i),eck(1-i),sp],"mantel",vor,eck(1-i),sp,zw));vor=netz.length-1}
+  return netz}
+
+/* ---------- Körper ---------- */
+const K={
+ wuerfel:{name:"Würfel",m:[["a","Kante a",1,8,4]],netz:v=>quaderNetz(v.a,v.a,v.a),
+  masse:v=>[["a",[0,0,0],[v.a,0,0]]],
+  text:"6 gleich große Quadrate · 12 gleich lange Kanten · 8 Ecken",
+  alltag:"Spielwürfel, Zauberwürfel, Eiswürfel",
+  rechne:({a})=>fm("Umfang einer Seitenfläche","u = 4 · a",`u = 4 · ${z(a)} cm`,`u = ${z(4*a)} cm`)
+   +fm("Gesamte Kantenlänge","K = 12 · a",`K = 12 · ${z(a)} cm`,`K = ${z(12*a)} cm`)
+   +fm("Fläche einer Seite","A = a · a",`A = ${z(a)} cm · ${z(a)} cm`,`A = ${z(a*a)} cm²`)
+   +fm("Oberfläche","O = 6 · a · a",`O = 6 · ${z(a*a)} cm²`,`O = ${z(6*a*a)} cm²`)
+   +fm("Volumen","V = a · a · a",`V = ${z(a)} cm · ${z(a)} cm · ${z(a)} cm`,`V = ${z(a**3)} cm³`)},
+ quader:{name:"Quader",m:[["a","Länge a",1,8,6],["b","Breite b",1,8,4],["c","Höhe c",1,8,3]],netz:v=>quaderNetz(v.a,v.b,v.c),
+  masse:v=>[["a",[0,0,0],[v.a,0,0]],["b",[v.a,0,0],[v.a,v.b,0]],["c",[0,0,0],[0,0,v.c]]],
+  text:"6 Rechtecke, gegenüberliegende sind gleich groß · 12 Kanten · 8 Ecken",
+  alltag:"Schuhkarton, Milchpackung, Ziegelstein",
+  rechne:({a,b,c})=>fm("Umfang der Grundfläche","u = 2 · a + 2 · b",`u = 2 · ${z(a)} cm + 2 · ${z(b)} cm`,`u = ${z(2*a+2*b)} cm`)
+   +fm("Grundfläche","G = a · b",`G = ${z(a)} cm · ${z(b)} cm`,`G = ${z(a*b)} cm²`)
+   +fm("Oberfläche","O = 2 · (a·b + a·c + b·c)",`O = 2 · (${z(a*b)} + ${z(a*c)} + ${z(b*c)}) cm²`,`O = ${z(2*(a*b+a*c+b*c))} cm²`)
+   +fm("Volumen","V = a · b · c",`V = ${z(a)} cm · ${z(b)} cm · ${z(c)} cm`,`V = ${z(a*b*c)} cm³`)},
+ prisma:{name:"Dreiecksprisma",m:[["a","Seite a",1,8,3],["b","Seite b",1,8,4],["h","Höhe h",1,10,6]],netz:v=>prismaNetz(v.a,v.b,v.h),
+  masse:v=>{const c=Math.hypot(v.a,v.b),S=[v.b*v.b/c,0,v.a*v.b/c];return[["c",[0,0,0],[c,0,0]],["b",[0,0,0],S],["a",S,[c,0,0]],["h",[c,0,0],[c,v.h,0]]]},
+  text:"2 deckungsgleiche Dreiecke (Grund- und Deckfläche) · 3 Rechtecke (Mantel). Hier hat das Dreieck einen rechten Winkel zwischen a und b.",
+  alltag:"Zelt, Dachboden, dreieckige Schokoladenschachtel",
+  rechne:({a,b,h})=>{const c=Math.hypot(a,b),G=a*b/2,u=a+b+c;return fm("Dritte Seite (Satz des Pythagoras)","c = √(a² + b²)",`c = √(${z(a*a)} + ${z(b*b)}) cm`,`c = ${z(c)} cm`)
+   +fm("Umfang der Grundfläche","u = a + b + c",`u = ${z(a)} + ${z(b)} + ${z(c)} cm`,`u = ${z(u)} cm`)
+   +fm("Grundfläche (Dreieck)","G = a · b : 2",`G = ${z(a)} cm · ${z(b)} cm : 2`,`G = ${z(G)} cm²`)
+   +fm("Mantel","M = u · h",`M = ${z(u)} cm · ${z(h)} cm`,`M = ${z(u*h)} cm²`)
+   +fm("Oberfläche","O = 2 · G + M",`O = 2 · ${z(G)} + ${z(u*h)} cm²`,`O = ${z(2*G+u*h)} cm²`)
+   +fm("Volumen","V = G · h",`V = ${z(G)} cm² · ${z(h)} cm`,`V = ${z(G*h)} cm³`)}},
+ zylinder:{name:"Zylinder",m:[["r","Radius r",1,5,2],["h","Höhe h",1,10,5]],netz:v=>zylinderNetz(v.r,v.h),
+  masse:v=>{const s=v.r*Math.sin(PI/N),ap=v.r*Math.cos(PI/N),M=[s,-ap,v.h];return[["r",M,[s+v.r,-ap,v.h]],["h",[s-v.r,-ap,0],[s-v.r,-ap,v.h]]]},
+  text:"2 Kreise (Grund- und Deckfläche) · 1 gebogener Mantel, der abgerollt ein Rechteck ist. Seine Länge ist der Kreisumfang!",
+  alltag:"Konservendose, Trinkglas, Kerze",
+  rechne:({r,h})=>{const u=2*PI*r,G=PI*r*r;return fm("Umfang des Kreises","u = 2 · π · r",`u = 2 · π · ${z(r)} cm`,`u ≈ ${z(u)} cm`)
+   +fm("Grundfläche","G = π · r²",`G = π · ${z(r)}² cm²`,`G ≈ ${z(G)} cm²`)
+   +fm("Mantel","M = u · h",`M ≈ ${z(u)} cm · ${z(h)} cm`,`M ≈ ${z(u*h)} cm²`)
+   +fm("Oberfläche","O = 2 · G + M",`O ≈ 2 · ${z(G)} + ${z(u*h)} cm²`,`O ≈ ${z(2*G+u*h)} cm²`)
+   +fm("Volumen","V = G · h",`V ≈ ${z(G)} cm² · ${z(h)} cm`,`V ≈ ${z(G*h)} cm³`)}},
+ pyramide:{name:"Pyramide",m:[["a","Grundkante a",2,8,5],["h","Höhe h",1,10,5]],netz:v=>pyramidenNetz(v.a,v.h),
+  masse:v=>{const m=v.a/2;return[["a",[0,0,0],[v.a,0,0]],["h",[m,m,0],[m,m,v.h]],["hₛ",[m,0,0],[m,m,v.h]]]},
+  text:"1 Quadrat als Grundfläche · 4 gleiche Dreiecke als Mantel · 1 Spitze",
+  alltag:"Pyramiden in Ägypten, Kirchturmdach, Zeltdach",
+  rechne:({a,h})=>{const hs=Math.hypot(h,a/2),G=a*a,M=2*a*hs;return fm("Umfang der Grundfläche","u = 4 · a",`u = 4 · ${z(a)} cm`,`u = ${z(4*a)} cm`)
+   +fm("Höhe der Seitendreiecke","hₛ = √(h² + (a : 2)²)",`hₛ = √(${z(h*h)} + ${z(a*a/4)}) cm`,`hₛ ≈ ${z(hs)} cm`)
+   +fm("Grundfläche","G = a²",`G = ${z(a)}² cm²`,`G = ${z(G)} cm²`)
+   +fm("Mantel (4 Dreiecke)","M = 4 · a · hₛ : 2",`M ≈ 4 · ${z(a)} · ${z(hs)} : 2 cm²`,`M ≈ ${z(M)} cm²`)
+   +fm("Oberfläche","O = G + M",`O ≈ ${z(G)} + ${z(M)} cm²`,`O ≈ ${z(G+M)} cm²`)
+   +fm("Volumen (ein Drittel vom Prisma)","V = G · h : 3",`V = ${z(G)} cm² · ${z(h)} cm : 3`,`V ≈ ${z(G*h/3)} cm³`)}},
+ kegel:{name:"Kegel",m:[["r","Radius r",1,5,3],["h","Höhe h",1,10,4]],netz:v=>kegelNetz(v.r,v.h),
+  masse:v=>{const ap=v.r*Math.cos(PI/N),M=[0,-ap,0],S=[0,-ap,v.h];return[["r",M,[v.r,-ap,0]],["h",M,S],["s",[-v.r,-ap,0],S]]},
+  text:"1 Kreis als Grundfläche · 1 gebogener Mantel, der abgerollt ein Kreisausschnitt ist · 1 Spitze",
+  alltag:"Eistüte, Verkehrshütchen, Trichter",
+  rechne:({r,h})=>{const s=Math.hypot(r,h),G=PI*r*r,M=PI*r*s;return fm("Umfang der Grundfläche","u = 2 · π · r",`u = 2 · π · ${z(r)} cm`,`u ≈ ${z(2*PI*r)} cm`)
+   +fm("Seitenlinie","s = √(r² + h²)",`s = √(${z(r*r)} + ${z(h*h)}) cm`,`s ≈ ${z(s)} cm`)
+   +fm("Grundfläche","G = π · r²",`G = π · ${z(r)}² cm²`,`G ≈ ${z(G)} cm²`)
+   +fm("Mantel","M = π · r · s",`M ≈ π · ${z(r)} · ${z(s)} cm²`,`M ≈ ${z(M)} cm²`)
+   +fm("Oberfläche","O = G + M",`O ≈ ${z(G)} + ${z(M)} cm²`,`O ≈ ${z(G+M)} cm²`)
+   +fm("Volumen (ein Drittel vom Zylinder)","V = G · h : 3",`V ≈ ${z(G)} cm² · ${z(h)} cm : 3`,`V ≈ ${z(G*h/3)} cm³`)}},
+ kugel:{name:"Kugel",m:[["r","Radius r",1,8,4]],
+  masse:v=>[["r",[0,0,0],[v.r,0,0]],["d = 2 · r",[-v.r,0,0],[0,0,0]]],
+  text:"Keine Ecken, keine Kanten. Jeder Punkt der Oberfläche ist gleich weit vom Mittelpunkt entfernt.",
+  alltag:"Fußball, Murmel, Erdkugel",
+  rechne:({r})=>fm("Umfang (größter Kreis)","u = 2 · π · r",`u = 2 · π · ${z(r)} cm`,`u ≈ ${z(2*PI*r)} cm`)
+   +fm("Oberfläche","O = 4 · π · r²",`O = 4 · π · ${z(r)}² cm²`,`O ≈ ${z(4*PI*r*r)} cm²`)
+   +fm("Volumen","V = 4 · π · r³ : 3",`V = 4 · π · ${z(r)}³ : 3 cm³`,`V ≈ ${z(4*PI*r**3/3)} cm³`)}
+};
+for(const k in K)K[k].v=Object.fromEntries(K[k].m.map(m=>[m[0],m[4]]));
+
+/* ---------- Darstellung ---------- */
+const cv=$("bild"),g=cv.getContext("2d");
+let akt="wuerfel",t=0,ziel=0,schleife=false,dreh=0,neig=0,zuletzt=0,pause=0;
+const FARBE={grund:[242,166,90],deck:[246,207,107],mantel:[91,182,160]};
+function kugelFlaechen(r){const f=[],u=24,w=14;
+  const p=(i,j)=>{const a=i/u*2*PI,b=j/w*PI-PI/2;return[r*Math.cos(b)*Math.cos(a),r*Math.cos(b)*Math.sin(a),r*Math.sin(b)]};
+  for(let i=0;i<u;i++)for(let j=0;j<w;j++)f.push({art:"mantel",pts:[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)]});
+  return f}
+function zeichne(){
+  const k=K[akt],W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
+  if(!W)return;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const e=t*t*(3-2*t),fl=akt==="kugel"?kugelFlaechen(k.v.r):falte(k.netz(k.v),e);
+  const yaw=(-32*(1-e))*PI/180+dreh, p=Math.max(0,Math.min(1.55,(66-52*e)*PI/180+neig));
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(p),sp=Math.sin(p);
+  const pr=q=>{const x=q[0]*cy-q[1]*sy,y=q[0]*sy+q[1]*cy;return[x,y*cp+q[2]*sp,q[2]*cp-y*sp]}; // rechts, oben, zum Betrachter
+  const alle=fl.map(f=>({art:f.art,p:f.pts.map(pr)}));
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const f of alle)for(const q of f.p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+  const s=Math.min((W-60)/(x1-x0),(H-60)/(y1-y0),60);
+  const sc=q=>[W/2+(q[0]-(x0+x1)/2)*s,H/2-(q[1]-(y0+y1)/2)*s];
+  alle.forEach(f=>f.d=mitte(f.p)[2]);
+  alle.sort((a,b)=>a.d-b.d);
+  const rund=akt==="zylinder"||akt==="kegel"||akt==="kugel";
+  for(const f of alle){
+    let n=kreuz(sub(f.p[1],f.p[0]),sub(f.p[2],f.p[0]));
+    if(akt==="kugel")n=mitte(f.p);
+    const l=Math.hypot(...n)||1,licht=.72+.28*Math.abs(dot(mul(n,1/l),[-.4,.5,.768]));
+    const farbe=`rgb(${FARBE[f.art].map(c=>Math.round(c*licht)).join(",")})`;
+    g.beginPath();f.p.forEach((q,i)=>g[i?"lineTo":"moveTo"](...sc(q)));g.closePath();
+    g.fillStyle=farbe;g.globalAlpha=akt==="kugel"?.9:.94;g.fill();g.globalAlpha=1;
+    g.lineJoin="round";
+    g.lineWidth=rund&&f.art==="mantel"?.7:2;
+    g.strokeStyle=rund&&f.art==="mantel"?(akt==="kugel"?"#2f7f6d":farbe):"#12433a";g.stroke();
+  }
+  if(t<.02){ // Maße beschriften
+    g.font="bold 16px Nunito,Segoe UI,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    for(const [name,a,b] of k.masse(k.v)){
+      const A=sc(pr(a)),B=sc(pr(b)),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+      g.beginPath();g.moveTo(...A);g.lineTo(...B);g.strokeStyle="#c2571a";g.lineWidth=3;g.setLineDash([7,4]);g.stroke();g.setLineDash([]);
+      const br=g.measureText(name).width+12;
+      g.fillStyle="#fff";g.fillRect(mx-br/2,my-11,br,22);g.fillStyle="#8a3a0e";g.fillText(name,mx,my+1);
+    }
+  }
+}
+function takt(zeit){
+  const dt=Math.min(.05,(zeit-zuletzt)/1000||0);zuletzt=zeit;
+  if(akt!=="kugel"){
+    if(schleife&&t===ziel){pause+=dt;if(pause>1){ziel=1-ziel;pause=0}}
+    if(t!==ziel){t=ziel>t?Math.min(ziel,t+dt/2.6):Math.max(ziel,t-dt/2.6);zeigeFalt()}
+  }
+  if($("koerper").classList.contains("an"))zeichne();
+  requestAnimationFrame(takt)}
+function zeigeFalt(){$("falt").value=Math.round(t*100);$("faltw").textContent=Math.round(t*100)+" %"}
+
+function info(){const k=K[akt];
+  $("info").innerHTML=`<h2>${k.name}</h2><p>${k.text}</p><p><b>Im Alltag:</b> ${k.alltag}</p>`
+   +(akt==="kugel"?`<div class="merk"><b>Achtung:</b> Eine Kugel kann man <b>nicht</b> zu einem ebenen Netz auffalten. Jede Weltkarte ist deshalb ein bisschen verzerrt.</div>`:"")
+   +k.rechne(k.v)}
+function waehle(id){
+  akt=id;t=ziel=0;schleife=false;dreh=neig=0;$("schleife").classList.remove("an");zeigeFalt();
+  [...$("wahl").children].forEach(b=>b.classList.toggle("an",b.dataset.k===id));
+  const k=K[id],ku=id==="kugel";
+  for(const x of ["auf","zu","schleife","falt"])$(x).disabled=ku;
+  $("legende").innerHTML=ku?"":`<span><i style="background:var(--grund)"></i>Grundfläche</span><span><i style="background:var(--deck)"></i>Deckfläche</span><span><i style="background:var(--mantel)"></i>Mantel (Seiten)</span>`;
+  if(id==="pyramide"||id==="kegel")$("legende").children[1].remove();
+  $("masse").innerHTML="";
+  for(const [key,titel,min,max] of k.m){
+    const d=document.createElement("div");d.className="regler";
+    d.innerHTML=`<label for="m_${key}">${titel}</label><input id="m_${key}" type="range" min="${min}" max="${max}" step="0.5" value="${k.v[key]}"><output>${z(k.v[key])} cm</output>`;
+    d.querySelector("input").oninput=ev=>{k.v[key]=+ev.target.value;d.querySelector("output").textContent=z(k.v[key])+" cm";info()};
+    $("masse").append(d)}
+  info()}
+for(const id in K){const b=document.createElement("button");b.textContent=K[id].name;b.dataset.k=id;b.onclick=()=>waehle(id);$("wahl").append(b)}
+$("auf").onclick=()=>{ziel=1;schleife=false;$("schleife").classList.remove("an")};
+$("zu").onclick=()=>{ziel=0;schleife=false;$("schleife").classList.remove("an")};
+$("schleife").onclick=()=>{schleife=!schleife;$("schleife").classList.toggle("an",schleife);if(schleife)ziel=t<.5?1:0};
+$("blick").onclick=()=>{dreh=neig=0};
+$("falt").oninput=ev=>{t=ziel=ev.target.value/100;schleife=false;$("schleife").classList.remove("an");zeigeFalt()};
+let zug=null;
+cv.onpointerdown=ev=>{zug=[ev.clientX,ev.clientY];cv.setPointerCapture(ev.pointerId)};
+cv.onpointermove=ev=>{if(!zug)return;dreh+=(ev.clientX-zug[0])*.01;neig=Math.max(-1.4,Math.min(1.4,neig+(ev.clientY-zug[1])*.008));zug=[ev.clientX,ev.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>zug=null;
+
+/* ---------- Ebene Figuren ---------- */
+const poly=p=>`<polygon points="${p}" fill="#e2f2ed" stroke="#1c6b5c" stroke-width="3" stroke-linejoin="round"/>`;
+const tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-weight="700" fill="#8a3a0e">${s}</text>`;
+const hoehe=(x,y1,y2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#c2571a" stroke-width="2" stroke-dasharray="6 4"/>`+tx(x+14,(y1+y2)/2,"h");
+const F=[
+ ["Quadrat",[["a",5]],poly("90,20 200,20 200,130 90,130")+tx(145,146,"a"),({a})=>[["u = 4 · a",`4 · ${z(a)}`,4*a],["A = a · a",`${z(a)} · ${z(a)}`,a*a]]],
+ ["Rechteck",[["a",7],["b",4]],poly("60,30 240,30 240,125 60,125")+tx(150,143,"a")+tx(254,82,"b"),({a,b})=>[["u = 2 · a + 2 · b",`2 · ${z(a)} + 2 · ${z(b)}`,2*a+2*b],["A = a · b",`${z(a)} · ${z(b)}`,a*b]]],
+ ["Parallelogramm",[["a",7],["b",5],["h",4]],poly("40,125 100,30 260,30 200,125")+hoehe(100,30,125)+tx(130,143,"a")+tx(246,85,"b"),({a,b,h})=>h>b?"h darf nicht länger als b sein.":[["u = 2 · a + 2 · b",`2 · ${z(a)} + 2 · ${z(b)}`,2*a+2*b],["A = a · h",`${z(a)} · ${z(h)}`,a*h]]],
+ ["Rechtwinkliges Dreieck",[["g",6],["h",4]],poly("70,125 250,125 70,25")+tx(160,143,"g")+tx(56,80,"h")+tx(175,66,"c")+`<path d="M70 110h15v15" fill="none" stroke="#1c6b5c" stroke-width="2"/>`,({g,h})=>{const c=Math.hypot(g,h);return[["u = g + h + c",`${z(g)} + ${z(h)} + ${z(c)}`,g+h+c],["A = g · h : 2",`${z(g)} · ${z(h)} : 2`,g*h/2]]}],
+ ["Gleichschenkliges Trapez",[["a",9],["c",5],["h",3]],poly("40,125 260,125 210,30 90,30")+hoehe(90,30,125)+tx(150,143,"a")+tx(150,22,"c")+tx(250,78,"d")+tx(50,78,"d"),({a,c,h})=>{const d=Math.hypot(h,(a-c)/2);return[["u = a + c + 2 · d",`${z(a)} + ${z(c)} + 2 · ${z(d)}`,a+c+2*d],["A = (a + c) · h : 2",`(${z(a)} + ${z(c)}) · ${z(h)} : 2`,(a+c)*h/2]]}],
+ ["Kreis",[["r",3]],`<circle cx="150" cy="77" r="65" fill="#e2f2ed" stroke="#1c6b5c" stroke-width="3"/><line x1="150" y1="77" x2="215" y2="77" stroke="#c2571a" stroke-width="3"/><circle cx="150" cy="77" r="4" fill="#c2571a"/>`+tx(182,70,"r"),({r})=>[["u = 2 · π · r",`2 · π · ${z(r)}`,2*PI*r],["A = π · r²",`π · ${z(r)}²`,PI*r*r]]]
+];
+for(const [name,m,bild,rechne] of F){
+  const v=Object.fromEntries(m),d=document.createElement("div");d.className="karte";
+  d.innerHTML=`<h3>${name}</h3><svg viewBox="0 0 300 150" role="img" aria-label="${name}">${bild}</svg>`
+   +m.map(([k])=>`<div class="regler"><label>${k} =</label><input type="range" aria-label="${name} ${k}" data-k="${k}" min="1" max="10" step="0.5" value="${v[k]}"><output>${z(v[k])} cm</output></div>`).join("")+`<div class="aus"></div>`;
+  const neu=()=>{const r=rechne(v);d.querySelector(".aus").innerHTML=typeof r==="string"?`<div class="merk">${r}</div>`:
+    r.map(([f,ein,erg],i)=>{const e=i?"A":"u",eh=i?"cm²":"cm",zeichen=Math.abs(erg*100-Math.round(erg*100))>1e-6?"≈":"=";return fm(i?"Flächeninhalt":"Umfang",f,`${e} = ${ein}`,`${e} ${zeichen} ${z(erg)} ${eh}`)}).join("")};
+  d.querySelectorAll("input").forEach(i=>i.oninput=()=>{v[i.dataset.k]=+i.value;i.nextElementSibling.textContent=z(+i.value)+" cm";neu()});
+  neu();$("formen").append(d)}
+
+/* ---------- Üben ---------- */
+const zz=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const AUFGABEN=[
+ ()=>{const a=zz(3,15),b=zz(2,12);return[`Ein Rechteck ist ${a} cm lang und ${b} cm breit. Berechne den <b>Umfang</b>.`,"cm",2*a+2*b,`u = 2 · ${a} + 2 · ${b}`]},
+ ()=>{const g=zz(3,15),h=zz(2,12);return[`Ein Dreieck hat die Grundseite g = ${g} cm und die Höhe h = ${h} cm. Berechne den <b>Flächeninhalt</b>.`,"cm²",g*h/2,`A = ${g} · ${h} : 2`]},
+ ()=>{const r=zz(2,10);return[`Ein Kreis hat den Radius r = ${r} cm. Berechne den <b>Flächeninhalt</b>.`,"cm²",PI*r*r,`A = π · ${r}²`]},
+ ()=>{const a=zz(2,9);return[`Ein Würfel hat die Kantenlänge a = ${a} cm. Berechne die <b>Oberfläche</b>.`,"cm²",6*a*a,`O = 6 · ${a} · ${a}`]},
+ ()=>{const a=zz(3,12),b=zz(2,9),c=zz(2,9);return[`Eine Schachtel ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Berechne das <b>Volumen</b>.`,"cm³",a*b*c,`V = ${a} · ${b} · ${c}`]},
+ ()=>{const r=zz(2,6),h=zz(5,15);return[`Eine Dose (Zylinder) hat r = ${r} cm und h = ${h} cm. Berechne das <b>Volumen</b>.`,"cm³",PI*r*r*h,`V = π · ${r}² · ${h}`]},
+ ()=>{const a=zz(3,9),h=zz(4,12);return[`Eine quadratische Pyramide hat a = ${a} cm und h = ${h} cm. Berechne das <b>Volumen</b>.`,"cm³",a*a*h/3,`V = ${a}² · ${h} : 3`]},
+ ()=>{const a=zz(20,60),b=zz(20,40),c=zz(20,40);return[`Ein Aquarium ist innen ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viele <b>Liter</b> passen hinein?`,"Liter",a*b*c/1000,`V = ${a} · ${b} · ${c} cm³, dann : 1000`]}
+];
+let auf,punkte=0,gezaehlt=false,letzte=-1;
+function neueAufgabe(){let i;do{i=zz(0,AUFGABEN.length-1)}while(i===letzte);letzte=i;auf=AUFGABEN[i]();gezaehlt=false;
+  $("frage").innerHTML=auf[0];$("einheit").textContent=auf[1];$("antwort").value="";$("rueck").textContent=""}
+function pruefe(){
+  const roh=$("antwort").value.trim().replace(",",".");
+  if(!roh||isNaN(roh)){$("rueck").textContent="Bitte gib eine Zahl ein, zum Beispiel 12,5.";return}
+  // Spielraum, damit auch π ≈ 3,14 als richtig zählt
+  const ok=Math.abs(+roh-auf[2])<=Math.max(.011,Math.abs(auf[2])*.001);
+  if(ok&&!gezaehlt){gezaehlt=true;$("punkte").textContent=++punkte}
+  $("rueck").innerHTML=ok?"✅ <b>Richtig!</b> Super gemacht.":"❌ Noch nicht. Prüfe die Formel und die Einheit und versuche es noch einmal."}
+$("pruefen").onclick=pruefe;$("antwort").onkeydown=ev=>{if(ev.key==="Enter")pruefe()};
+$("loesung").onclick=()=>{gezaehlt=true;$("rueck").innerHTML=`Rechenweg: ${auf[3]}<br>Ergebnis: <b>${z(auf[2])} ${auf[1]}</b>`};
+$("neu").onclick=neueAufgabe;
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("an",x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("an",s.id===b.dataset.s))});
+if(self!==top)document.querySelector("#formeln button").hidden=true;
+waehle("wuerfel");neueAufgabe();requestAnimationFrame(takt);
+</script>
+</body>
+</html>
