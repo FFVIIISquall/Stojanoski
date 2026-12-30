@@ -96,7 +96,7 @@ input[type=text]{font:inherit;padding:6px 10px;border:1.5px solid var(--rand);bo
   <tr><td>Quader</td><td>O = 2 · (a·b + a·c + b·c)</td><td>V = a · b · c</td></tr>
   <tr><td>Prisma</td><td>O = 2 · G + M &nbsp;(M = u · h)</td><td>V = G · h</td></tr>
   <tr><td>Zylinder</td><td>O = 2 · π · r² + 2 · π · r · h</td><td>V = π · r² · h</td></tr>
-  <tr><td>Pyramide (quadratisch)</td><td>O = a² + 2 · a · hₛ</td><td>V = a² · h : 3</td></tr>
+  <tr><td>Pyramide (3, 4 oder 5 Seiten)</td><td>O = G + M &nbsp;(M = n · a · hₛ : 2)</td><td>V = G · h : 3</td></tr>
   <tr><td>Kegel</td><td>O = π · r² + π · r · s</td><td>V = π · r² · h : 3</td></tr>
   <tr><td>Kugel</td><td>O = 4 · π · r²</td><td>V = 4 · π · r³ : 3</td></tr></table></div>
   <div class="karte scroll"><h2>Einheiten umrechnen</h2><table>
@@ -178,13 +178,14 @@ function zylinderNetz(r,h){
   const oben=Array.from({length:N},(_,i)=>{const p=PI/2+PI/N+i*w;return[s/2+r*Math.cos(p),h+ap+r*Math.sin(p)]});
   netz.push(flaeche(oben,"deck",1,[0,h],[s,h],PI/2));
   return netz}
-function pyramidenNetz(a,h){
-  const hs=Math.hypot(h,a/2),w=PI-Math.atan2(h,a/2),m=a/2;
-  return[flaeche(rechteck(0,0,a,a),"grund"),
-  flaeche([[0,0],[a,0],[m,-hs]],"mantel",0,[0,0],[a,0],w),
-  flaeche([[0,a],[a,a],[m,a+hs]],"mantel",0,[0,a],[a,a],w),
-  flaeche([[0,0],[0,a],[-hs,m]],"mantel",0,[0,0],[0,a],w),
-  flaeche([[a,0],[a,a],[a+hs,m]],"mantel",0,[a,0],[a,a],w)]}
+function pyramidenMasse(v){ // regelmäßige n-eckige Grundfläche mit Kantenlänge a
+  const {a,h,n}=v,rho=a/(2*Math.tan(PI/n)),R=a/(2*Math.sin(PI/n)),C=[a/2,rho];
+  const P=Array.from({length:n},(_,i)=>{const w=-PI/2-PI/n+i*2*PI/n;return[C[0]+R*Math.cos(w),C[1]+R*Math.sin(w)]});
+  return{a,h,n,rho,R,C,P,hs:Math.hypot(h,rho),G:n*a*rho/2}}
+function pyramidenNetz(v){
+  const {h,n,rho,C,P,hs}=pyramidenMasse(v),w=PI-Math.atan2(h,rho);
+  return[flaeche(P,"grund"),...P.map((p,i)=>{const q=P[(i+1)%n],m=-PI/2+i*2*PI/n;
+    return flaeche([p,q,[C[0]+(rho+hs)*Math.cos(m),C[1]+(rho+hs)*Math.sin(m)]],"mantel",0,p,q,w)})]}
 function kegelNetz(r,h){
   const s=2*r*Math.sin(PI/N),ap=r*Math.cos(PI/N),sl=Math.hypot(h,ap),m=N/2;
   const delta=Math.atan2(h,ap),zw=Math.acos(Math.sin(delta)**2*Math.cos(2*PI/N)+Math.cos(delta)**2);
@@ -236,16 +237,23 @@ const K={
    +fm("Mantel","M = u · h",`M ≈ ${z(u)} cm · ${z(h)} cm`,`M ≈ ${z(u*h)} cm²`)
    +fm("Oberfläche","O = 2 · G + M",`O ≈ 2 · ${z(G)} + ${z(u*h)} cm²`,`O ≈ ${z(2*G+u*h)} cm²`)
    +fm("Volumen","V = G · h",`V ≈ ${z(G)} cm² · ${z(h)} cm`,`V ≈ ${z(G*h)} cm³`)}},
- pyramide:{name:"Pyramide",m:[["a","Grundkante a",2,8,5],["h","Höhe h",1,10,5]],netz:v=>pyramidenNetz(v.a,v.h),
-  masse:v=>{const m=v.a/2;return[["a",[0,0,0],[v.a,0,0]],["h",[m,m,0],[m,m,v.h]],["hₛ",[m,0,0],[m,m,v.h]]]},
-  text:"1 Quadrat als Grundfläche · 4 gleiche Dreiecke als Mantel · 1 Spitze",
+ pyramide:{name:"Pyramide",ecken:[3,4,5],m:[["a","Grundkante a",2,8,5],["h","Höhe h",1,10,5]],netz:v=>pyramidenNetz(v),
+  masse:v=>{const {C,P,a,h}=pyramidenMasse(v),S=[...C,h];return[["a",[...P[0],0],[...P[1],0]],["h",[...C,0],S],["hₛ",[a/2,0,0],S]]},
+  text:v=>({3:"1 gleichseitiges Dreieck als Grundfläche · 3 gleiche Dreiecke als Mantel · 4 Ecken · 6 Kanten",
+    4:"1 Quadrat als Grundfläche · 4 gleiche Dreiecke als Mantel · 5 Ecken · 8 Kanten",
+    5:"1 regelmäßiges Fünfeck als Grundfläche · 5 gleiche Dreiecke als Mantel · 6 Ecken · 10 Kanten"})[v.n],
   alltag:"Pyramiden in Ägypten, Kirchturmdach, Zeltdach",
-  rechne:({a,h})=>{const hs=Math.hypot(h,a/2),G=a*a,M=2*a*hs;return fm("Umfang der Grundfläche","u = 4 · a",`u = 4 · ${z(a)} cm`,`u = ${z(4*a)} cm`)
-   +fm("Höhe der Seitendreiecke","hₛ = √(h² + (a : 2)²)",`hₛ = √(${z(h*h)} + ${z(a*a/4)}) cm`,`hₛ ≈ ${z(hs)} cm`)
-   +fm("Grundfläche","G = a²",`G = ${z(a)}² cm²`,`G = ${z(G)} cm²`)
-   +fm("Mantel (4 Dreiecke)","M = 4 · a · hₛ : 2",`M ≈ 4 · ${z(a)} · ${z(hs)} : 2 cm²`,`M ≈ ${z(M)} cm²`)
+  rechne:v=>{const {a,h,n,rho,hs,G}=pyramidenMasse(v),M=n*a*hs/2;
+   const grund=n===4?fm("Grundfläche (Quadrat)","G = a²",`G = ${z(a)}² cm²`,`G = ${z(G)} cm²`)
+    :n===3?fm("Höhe des Grunddreiecks","h_D = √(a² − (a : 2)²)",`h_D = √(${z(a*a)} − ${z(a*a/4)}) cm`,`h_D ≈ ${z(3*rho)} cm`)
+      +fm("Grundfläche (Dreieck)","G = a · h_D : 2",`G ≈ ${z(a)} · ${z(3*rho)} : 2 cm²`,`G ≈ ${z(G)} cm²`)
+    :fm("Grundfläche (5 gleiche Teildreiecke)","G = 5 · a · hₐ : 2 &nbsp; (hₐ = Abstand Mitte–Kante ≈ 0,688 · a)",`hₐ ≈ ${z(rho)} cm, &nbsp; G ≈ 5 · ${z(a)} · ${z(rho)} : 2 cm²`,`G ≈ ${z(G)} cm²`);
+   const abstand=n===4?"(a : 2)²":"hₐ²";
+   return fm("Umfang der Grundfläche",`u = ${n} · a`,`u = ${n} · ${z(a)} cm`,`u = ${z(n*a)} cm`)+grund
+   +fm("Höhe der Seitendreiecke"+(n===3?" (hₐ = h_D : 3)":""),`hₛ = √(h² + ${abstand})`,`hₛ ≈ √(${z(h*h)} + ${z(rho*rho)}) cm`,`hₛ ≈ ${z(hs)} cm`)
+   +fm(`Mantel (${n} Dreiecke)`,`M = ${n} · a · hₛ : 2`,`M ≈ ${n} · ${z(a)} · ${z(hs)} : 2 cm²`,`M ≈ ${z(M)} cm²`)
    +fm("Oberfläche","O = G + M",`O ≈ ${z(G)} + ${z(M)} cm²`,`O ≈ ${z(G+M)} cm²`)
-   +fm("Volumen (ein Drittel vom Prisma)","V = G · h : 3",`V = ${z(G)} cm² · ${z(h)} cm : 3`,`V ≈ ${z(G*h/3)} cm³`)}},
+   +fm("Volumen (ein Drittel vom Prisma)","V = G · h : 3",`V ≈ ${z(G)} cm² · ${z(h)} cm : 3`,`V ≈ ${z(G*h/3)} cm³`)}},
  kegel:{name:"Kegel",m:[["r","Radius r",1,5,3],["h","Höhe h",1,10,4]],netz:v=>kegelNetz(v.r,v.h),
   masse:v=>{const ap=v.r*Math.cos(PI/N),M=[0,-ap,0],S=[0,-ap,v.h];return[["r",M,[v.r,-ap,0]],["h",M,S],["s",[-v.r,-ap,0],S]]},
   text:"1 Kreis als Grundfläche · 1 gebogener Mantel, der abgerollt ein Kreisausschnitt ist · 1 Spitze",
@@ -265,6 +273,7 @@ const K={
    +fm("Volumen","V = 4 · π · r³ : 3",`V = 4 · π · ${z(r)}³ : 3 cm³`,`V ≈ ${z(4*PI*r**3/3)} cm³`)}
 };
 for(const k in K)K[k].v=Object.fromEntries(K[k].m.map(m=>[m[0],m[4]]));
+K.pyramide.v.n=4;
 
 /* ---------- Darstellung ---------- */
 const cv=$("bild"),g=cv.getContext("2d");
@@ -292,9 +301,9 @@ function fuellung(id,v,f){ // liefert Flächen, gefülltes und ganzes Volumen, E
     return{fl:stumpf(d(0),d(y)),V:G*y,ganz:G*v.h,text:`Grundfläche G = ${z(G)} cm², gefüllte Länge ${z(y)} cm. V = G · h`}}
   if(id==="zylinder"){const h=v.h*f,G=PI*v.r*v.r,q=hz=>ring(v.r*Math.sin(PI/N),-v.r*Math.cos(PI/N),v.r,-PI/2-PI/N,hz);
     return{fl:stumpf(q(0),q(h)),V:G*h,ganz:G*v.h,text:`Kreisscheiben stapeln: G ≈ ${z(G)} cm², Füllhöhe ${z(h)} cm. V = G · h`}}
-  if(id==="pyramide"){const x=v.h*f,d=v.a/2*f,m=v.a/2,G=v.a*v.a;
-    const q=(e,hz)=>[[e,e,hz],[v.a-e,e,hz],[v.a-e,v.a-e,hz],[e,v.a-e,hz]];
-    return{fl:stumpf(q(0,0),q(d,x)),V:G*v.h/3*(1-(1-f)**3),ganz:G*v.h/3,text:`Füllhöhe ${z(x)} cm. Die Pyramide fasst nur ein Drittel eines Quaders mit gleicher Grundfläche und Höhe: V = G · h : 3`}}
+  if(id==="pyramide"){const x=v.h*f,{C,P,G}=pyramidenMasse(v);
+    const q=(k,hz)=>P.map(p=>[C[0]+(p[0]-C[0])*k,C[1]+(p[1]-C[1])*k,hz]);
+    return{fl:stumpf(q(1,0),q(1-f,x)),V:G*v.h/3*(1-(1-f)**3),ganz:G*v.h/3,text:`Füllhöhe ${z(x)} cm. Die Pyramide fasst nur ein Drittel eines Prismas mit gleicher Grundfläche und Höhe: V = G · h : 3`}}
   if(id==="kegel"){const x=v.h*f,G=PI*v.r*v.r,q=(rr,hz)=>ring(0,-v.r*Math.cos(PI/N),rr,PI/2+PI/N,hz);
     return{fl:stumpf(q(v.r,0),q(v.r*(1-f),x)),V:G*v.h/3*(1-(1-f)**3),ganz:G*v.h/3,text:`Füllhöhe ${z(x)} cm. Der Kegel fasst nur ein Drittel eines Zylinders mit gleicher Grundfläche und Höhe: V = G · h : 3`}}
   const R=v.r,x=2*R*f,fl=[],w=14;
@@ -366,11 +375,11 @@ function takt(zeit){
   requestAnimationFrame(takt)}
 function zeigeFalt(){$("falt").value=Math.round(t*100);$("faltw").textContent=Math.round(t*100)+" %"}
 
-const VF={wuerfel:"V = a · a · a",quader:"V = a · b · c",prisma:"V = G · h",zylinder:"V = π · r² · h",pyramide:"V = a² · h : 3",kegel:"V = π · r² · h : 3",kugel:"V = 4 · π · r³ : 3"};
+const VF={wuerfel:"V = a · a · a",quader:"V = a · b · c",prisma:"V = G · h",zylinder:"V = π · r² · h",pyramide:"V = G · h : 3",kegel:"V = π · r² · h : 3",kugel:"V = 4 · π · r³ : 3"};
 function volumenKasten(id,v){const V=fuellung(id,v,1).ganz,ca=/π/.test(VF[id])?"≈":"=";
   return `<div class="merk"><b>Volumen (Rauminhalt):</b> ${VF[id]}<br><span class="erg">V ${ca} ${z(V)} cm³ ${ca} ${z(V/1000)} Liter</span></div>`}
 function info(){const k=K[akt];
-  $("info").innerHTML=`<h2>${k.name}</h2><p>${k.text}</p><p><b>Im Alltag:</b> ${k.alltag}</p>`
+  $("info").innerHTML=`<h2>${k.name}${k.ecken?` (${k.v.n}-seitig)`:""}</h2><p>${typeof k.text==="function"?k.text(k.v):k.text}</p><p><b>Im Alltag:</b> ${k.alltag}</p>`
    +volumenKasten(akt,k.v)
    +(akt==="kugel"?`<div class="merk"><b>Achtung:</b> Eine Kugel kann man <b>nicht</b> zu einem ebenen Netz auffalten. Jede Weltkarte ist deshalb ein bisschen verzerrt.</div>`:"")
    +k.rechne(k.v)}
@@ -382,6 +391,10 @@ function waehle(id){
   $("legende").innerHTML=ku?"":`<span><i style="background:var(--grund)"></i>Grundfläche</span><span><i style="background:var(--deck)"></i>Deckfläche</span><span><i style="background:var(--mantel)"></i>Mantel (Seiten)</span>`;
   if(id==="pyramide"||id==="kegel")$("legende").children[1].remove();
   $("masse").innerHTML="";
+  if(k.ecken){const d=document.createElement("div");d.className="tabs";d.setAttribute("role","group");d.setAttribute("aria-label","Seiten der Grundfläche");
+    for(const n of k.ecken){const b=document.createElement("button");b.textContent=n+" Seiten";b.dataset.n=n;b.classList.toggle("an",k.v.n===n);
+      b.onclick=()=>{k.v.n=n;[...d.children].forEach(x=>x.classList.toggle("an",x===b));if(fuell!=null)fuell=0;info()};d.append(b)}
+    $("masse").append(d)}
   for(const [key,titel,min,max] of k.m){
     const d=document.createElement("div");d.className="regler";
     d.innerHTML=`<label for="m_${key}">${titel}</label><input id="m_${key}" type="range" min="${min}" max="${max}" step="0.5" value="${k.v[key]}"><output>${z(k.v[key])} cm</output>`;
