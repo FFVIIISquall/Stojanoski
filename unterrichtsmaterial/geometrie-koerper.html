@@ -21,9 +21,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline
 section{display:none;padding:16px 0 32px}section.an{display:block}
 h2{color:var(--gruen);margin:8px 0}h3{margin:0 0 8px;color:var(--gruen)}
 .karte{background:var(--karte);border:1px solid var(--rand);border-radius:16px;padding:16px;margin-bottom:16px;min-width:0}
-.zwei{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
-@media(max-width:820px){.zwei{grid-template-columns:minmax(0,1fr)}}
-canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(#cfe0da 1px,transparent 1px) 0 0/18px 18px}
+canvas{display:block;width:100%;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(#cfe0da 1px,transparent 1px) 0 0/18px 18px}
 .regler{display:flex;align-items:center;gap:10px;margin:6px 0}
 .regler label{min-width:150px}.regler input{flex:1;min-width:0;accent-color:var(--gruen)}
 .regler output{min-width:64px;text-align:right;font-weight:700}
@@ -40,39 +38,75 @@ canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab;borde
 table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--rand);padding:6px 8px;text-align:left;vertical-align:top}th{background:#e2f2ed}
 .scroll{overflow-x:auto}
 input[type=text]{font:inherit;padding:6px 10px;border:1.5px solid var(--rand);border-radius:8px;width:160px}
+/* Layout: Körperleiste · Bühne · Rechenspalte */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px}
+header h1{font-size:1.35rem;line-height:1.2}header p{margin:0;opacity:.85;font-size:.85rem}
+nav{position:static;background:none;border:0;display:flex;flex-wrap:wrap;gap:6px}
+nav button{background:transparent;color:#fff;border-color:#ffffff66}
+nav button.an{background:#fff;color:var(--gruen);border-color:#fff}
+.wrap{max-width:1500px}
+#koerper{padding:12px 0}
+.arbeit{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(320px,400px);gap:12px;height:calc(100vh - 96px);min-height:560px}
+.arbeit .karte{margin:0}
+#wahl{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;padding:2px}
+#wahl button{flex:none;display:flex;flex-direction:column;align-items:center;border-radius:14px;padding:6px 4px;font-size:.82rem;line-height:1.2}
+#wahl svg{width:40px;height:34px;fill:#e2f2ed;stroke:var(--gruen);stroke-width:2;stroke-linejoin:round}
+#wahl button.an svg{fill:#ffffff33;stroke:#fff}
+.buehne{display:flex;flex-direction:column;gap:6px;min-height:0}
+.leinwand{position:relative;flex:1;min-height:240px}
+.leinwand canvas{position:absolute;inset:0;height:100%}
+#stand{margin:0;padding:6px 12px;font-size:.9rem}
+#blick{position:absolute;right:8px;top:8px;width:38px;height:38px;padding:0}
+.steuer{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.steuer button{padding:5px 12px}.trenner{width:1px;background:var(--rand)}
+.buehne .regler{margin:0}.buehne .regler label{min-width:96px}
+.buehne>.legende{justify-content:space-between}
+aside{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
+aside>*{flex:none}
+@media(max-width:900px){
+ .arbeit{grid-template-columns:minmax(0,1fr);height:auto}
+ #wahl{flex-direction:row}
+ #wahl button{min-width:84px}
+ .leinwand{flex:none;height:360px}
+ aside{overflow:visible}
+ .trenner{display:none}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>📐 Körper-Werkstatt</h1><p>Falte Körper auf und zu und berechne Umfang, Fläche und Volumen.</p></div></header>
-<nav><div class="wrap">
-<button data-s="koerper" class="an">🧊 Körper falten</button>
+<header><div class="marke"><h1>📐 Körper-Werkstatt</h1><p>Falten · Füllen · Rechnen</p></div>
+<nav aria-label="Bereiche">
+<button data-s="koerper" class="an">🧊 Körper</button>
 <button data-s="flaechen">🔺 Umfang &amp; Fläche</button>
 <button data-s="formeln">📋 Formelblatt</button>
 <button data-s="ueben">✏️ Üben</button>
-</div></nav>
+</nav></header>
 
 <main class="wrap">
 <section id="koerper" class="an">
-  <div class="tabs" id="wahl"></div>
-  <div class="zwei">
-    <div>
-      <div class="karte">
+  <div class="arbeit">
+    <div id="wahl" role="group" aria-label="Körper wählen"></div>
+    <div class="buehne karte">
+      <div class="leinwand">
         <canvas id="bild" role="img" aria-label="3D-Bild des Körpers, mit der Maus oder dem Finger drehbar"></canvas>
-        <div class="tabs">
-          <button id="auf">📦 Auffalten</button>
-          <button id="zu">🎁 Zusammenfalten</button>
-          <button id="schleife">🔁 Dauer-Animation</button>
-          <button id="blick">↺ Blick zurücksetzen</button>
-        </div>
-        <div class="tabs"><button id="fuellen">💧 Volumen füllen</button><button id="leeren">Leeren</button></div>
-        <p class="merk" id="stand" aria-live="off" hidden></p>
-        <div class="regler"><label for="falt">Aufgeklappt</label><input id="falt" type="range" min="0" max="100" value="0"><output id="faltw">0 %</output></div>
-        <div class="legende" id="legende"></div>
-        <small>Tipp: Ziehe mit Maus oder Finger am Bild, um den Körper zu drehen.</small>
+        <button id="blick" title="Blick zurücksetzen" aria-label="Blick zurücksetzen">↺</button>
       </div>
-      <div class="karte"><h3>Maße verändern</h3><div id="masse"></div></div>
+      <p class="merk" id="stand" aria-live="off" hidden></p>
+      <div class="steuer">
+        <button id="auf">📦 Auffalten</button>
+        <button id="zu">🎁 Zusammenfalten</button>
+        <button id="schleife">🔁 Dauer-Animation</button>
+        <span class="trenner"></span>
+        <button id="fuellen">💧 Volumen füllen</button>
+        <button id="leeren">Leeren</button>
+      </div>
+      <div class="regler"><label for="falt">Aufgeklappt</label><input id="falt" type="range" min="0" max="100" value="0"><output id="faltw">0 %</output></div>
+      <div class="legende"><span id="legende" class="legende"></span><span>👆 Am Bild ziehen zum Drehen</span></div>
     </div>
-    <div class="karte" id="info" aria-live="polite"></div>
+    <aside>
+      <div class="karte"><h3>Maße verändern</h3><div id="masse"></div></div>
+      <div class="karte" id="info" aria-live="polite"></div>
+    </aside>
   </div>
 </section>
 
@@ -116,7 +150,7 @@ input[type=text]{font:inherit;padding:6px 10px;border:1.5px solid var(--rand);bo
   <p>Richtig gelöst: <b id="punkte">0</b></p></div>
 </section>
 </main>
-<style>@media print{header,nav,#formeln button{display:none}section{display:none!important}#formeln{display:block!important}}</style>
+<style>@media print{header,#formeln button{display:none}section{display:none!important}#formeln{display:block!important}}</style>
 
 <script>
 "use strict";
@@ -316,7 +350,7 @@ function zeigeStand(h){if(h!==standAlt){standAlt=h;$("stand").innerHTML=h;$("sta
 function zeichne(){
   const k=K[akt],W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
   if(!W)return;
-  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const e=t*t*(3-2*t),fl=akt==="kugel"?kugelFlaechen(k.v.r):falte(k.netz(k.v),e);
   const yaw=(-32*(1-e))*PI/180+dreh, p=Math.max(0,Math.min(1.55,(66-52*e)*PI/180+neig));
@@ -325,7 +359,7 @@ function zeichne(){
   const alle=fl.map(f=>({art:f.art,p:f.pts.map(pr)}));
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(const f of alle)for(const q of f.p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
-  const s=Math.min((W-60)/(x1-x0),(H-60)/(y1-y0),60);
+  const s=Math.min((W-60)/(x1-x0),(H-60)/(y1-y0),90);
   const sc=q=>[W/2+(q[0]-(x0+x1)/2)*s,H/2-(q[1]-(y0+y1)/2)*s];
   alle.forEach(f=>f.d=mitte(f.p)[2]);
   alle.sort((a,b)=>a.d-b.d);
@@ -401,7 +435,15 @@ function waehle(id){
     d.querySelector("input").oninput=ev=>{k.v[key]=+ev.target.value;d.querySelector("output").textContent=z(k.v[key])+" cm";info()};
     $("masse").append(d)}
   info()}
-for(const id in K){const b=document.createElement("button");b.textContent=K[id].name;b.dataset.k=id;b.onclick=()=>waehle(id);$("wahl").append(b)}
+const SYMBOL={
+ wuerfel:'<path d="M9 11h20v20H9zM9 11l7-7h20l-7 7M29 31l7-7V4"/>',
+ quader:'<path d="M3 16h26v14H3zM3 16l9-8h26l-9 8M29 30l9-8V8"/>',
+ prisma:'<path d="M4 30L13 10l9 20zM13 10l15-6 9 20-15 6"/>',
+ zylinder:'<path d="M9 8v19c0 7 22 7 22 0V8"/><ellipse cx="20" cy="8" rx="11" ry="5"/>',
+ pyramide:'<path d="M20 3L5 26l19 6 12-10zM20 3l4 29"/>',
+ kegel:'<path d="M20 3L7 27c0 7 26 7 26 0z"/>',
+ kugel:'<circle cx="20" cy="17" r="15"/><path fill="none" d="M5 17c0 8 30 8 30 0"/>'};
+for(const id in K){const b=document.createElement("button");b.innerHTML=`<svg viewBox="0 0 40 34" aria-hidden="true">${SYMBOL[id]}</svg>${id==="prisma"?"Prisma":K[id].name}`;b.dataset.k=id;b.onclick=()=>waehle(id);$("wahl").append(b)}
 $("fuellen").onclick=()=>{fuell=0;ziel=0;schleife=false;$("schleife").classList.remove("an")};
 $("leeren").onclick=()=>{fuell=null};
 $("auf").onclick=()=>{fuell=null;ziel=1;schleife=false;$("schleife").classList.remove("an")};
