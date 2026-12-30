@@ -64,6 +64,8 @@ input[type=text]{font:inherit;padding:6px 10px;border:1.5px solid var(--rand);bo
           <button id="schleife">🔁 Dauer-Animation</button>
           <button id="blick">↺ Blick zurücksetzen</button>
         </div>
+        <div class="tabs"><button id="fuellen">💧 Volumen füllen</button><button id="leeren">Leeren</button></div>
+        <p class="merk" id="stand" aria-live="off" hidden></p>
         <div class="regler"><label for="falt">Aufgeklappt</label><input id="falt" type="range" min="0" max="100" value="0"><output id="faltw">0 %</output></div>
         <div class="legende" id="legende"></div>
         <small>Tipp: Ziehe mit Maus oder Finger am Bild, um den Körper zu drehen.</small>
@@ -272,6 +274,36 @@ function kugelFlaechen(r){const f=[],u=24,w=14;
   const p=(i,j)=>{const a=i/u*2*PI,b=j/w*PI-PI/2;return[r*Math.cos(b)*Math.cos(a),r*Math.cos(b)*Math.sin(a),r*Math.sin(b)]};
   for(let i=0;i<u;i++)for(let j=0;j<w;j++)f.push({art:"mantel",pts:[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)]});
   return f}
+/* ---------- Volumen füllen (im geschlossenen Körper) ---------- */
+let fuell=null; // null = aus, sonst 0…1
+function stumpf(unten,oben){const n=unten.length,f=[{pts:unten},{pts:oben}];
+  for(let i=0;i<n;i++)f.push({pts:[unten[i],unten[(i+1)%n],oben[(i+1)%n],oben[i]]});return f}
+const ring=(cx,cy,r,start,z)=>Array.from({length:N},(_,i)=>{const p=start+i*2*PI/N;return[cx+r*Math.cos(p),cy+r*Math.sin(p),z]});
+function fuellung(id,v,f){ // liefert Flächen, gefülltes und ganzes Volumen, Erklärung
+  if(id==="wuerfel"||id==="quader"){
+    const a=v.a,b=id==="quader"?v.b:a,c=id==="quader"?v.c:a,liste=[];
+    for(let k=0;k<c;k++)for(let j=0;j<b;j++)for(let i=0;i<a;i++)liste.push([i,j,k,Math.min(1,a-i),Math.min(1,b-j),Math.min(1,c-k)]);
+    const fl=[];let V=0;
+    for(const [i,j,k,x,y,h] of liste.slice(0,Math.round(f*liste.length))){V+=x*y*h;
+      const q=hz=>[[i,j,hz],[i+x,j,hz],[i+x,j+y,hz],[i,j+y,hz]];fl.push(...stumpf(q(k),q(k+h)))}
+    return{fl,V,ganz:a*b*c,text:`Ein kleiner Würfel ist 1 cm³ groß (am Rand auch nur ein Teil davon). Schicht für Schicht: ${z(a*b)} cm³ je 1 cm Höhe.`}}
+  if(id==="prisma"){const c=Math.hypot(v.a,v.b),y=v.h*f,G=v.a*v.b/2;
+    const d=yy=>[[0,yy,0],[c,yy,0],[v.b*v.b/c,yy,v.a*v.b/c]];
+    return{fl:stumpf(d(0),d(y)),V:G*y,ganz:G*v.h,text:`Grundfläche G = ${z(G)} cm², gefüllte Länge ${z(y)} cm. V = G · h`}}
+  if(id==="zylinder"){const h=v.h*f,G=PI*v.r*v.r,q=hz=>ring(v.r*Math.sin(PI/N),-v.r*Math.cos(PI/N),v.r,-PI/2-PI/N,hz);
+    return{fl:stumpf(q(0),q(h)),V:G*h,ganz:G*v.h,text:`Kreisscheiben stapeln: G ≈ ${z(G)} cm², Füllhöhe ${z(h)} cm. V = G · h`}}
+  if(id==="pyramide"){const x=v.h*f,d=v.a/2*f,m=v.a/2,G=v.a*v.a;
+    const q=(e,hz)=>[[e,e,hz],[v.a-e,e,hz],[v.a-e,v.a-e,hz],[e,v.a-e,hz]];
+    return{fl:stumpf(q(0,0),q(d,x)),V:G*v.h/3*(1-(1-f)**3),ganz:G*v.h/3,text:`Füllhöhe ${z(x)} cm. Die Pyramide fasst nur ein Drittel eines Quaders mit gleicher Grundfläche und Höhe: V = G · h : 3`}}
+  if(id==="kegel"){const x=v.h*f,G=PI*v.r*v.r,q=(rr,hz)=>ring(0,-v.r*Math.cos(PI/N),rr,PI/2+PI/N,hz);
+    return{fl:stumpf(q(v.r,0),q(v.r*(1-f),x)),V:G*v.h/3*(1-(1-f)**3),ganz:G*v.h/3,text:`Füllhöhe ${z(x)} cm. Der Kegel fasst nur ein Drittel eines Zylinders mit gleicher Grundfläche und Höhe: V = G · h : 3`}}
+  const R=v.r,x=2*R*f,fl=[],w=14;
+  for(let i=0;i<w;i++){const q=hz=>ring(0,0,Math.sqrt(Math.max(0,R*R-hz*hz)),0,hz);fl.push(...stumpf(q(-R+x*i/w),q(-R+x*(i+1)/w)).slice(2))}
+  const h=-R+x;fl.push({pts:ring(0,0,Math.sqrt(Math.max(0,R*R-h*h)),0,h)});
+  return{fl,V:PI*x*x*(3*R-x)/3,ganz:4*PI*R**3/3,text:`Füllhöhe ${z(x)} cm von ${z(2*R)} cm. V = 4 · π · r³ : 3`}
+}
+let standAlt="";
+function zeigeStand(h){if(h!==standAlt){standAlt=h;$("stand").innerHTML=h;$("stand").hidden=!h}}
 function zeichne(){
   const k=K[akt],W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
   if(!W)return;
@@ -289,17 +321,30 @@ function zeichne(){
   alle.forEach(f=>f.d=mitte(f.p)[2]);
   alle.sort((a,b)=>a.d-b.d);
   const rund=akt==="zylinder"||akt==="kegel"||akt==="kugel";
-  for(const f of alle){
-    let n=kreuz(sub(f.p[1],f.p[0]),sub(f.p[2],f.p[0]));
-    if(akt==="kugel")n=mitte(f.p);
-    const l=Math.hypot(...n)||1,licht=.72+.28*Math.abs(dot(mul(n,1/l),[-.4,.5,.768]));
-    const farbe=`rgb(${FARBE[f.art].map(c=>Math.round(c*licht)).join(",")})`;
+  const voll=fuell!=null&&t===0?fuellung(akt,k.v,fuell):null;
+  const male=(f,deck,linie)=>{
     g.beginPath();f.p.forEach((q,i)=>g[i?"lineTo":"moveTo"](...sc(q)));g.closePath();
-    g.fillStyle=farbe;g.globalAlpha=akt==="kugel"?.9:.94;g.fill();g.globalAlpha=1;
+    let n=kreuz(sub(f.p[1],f.p[0]),sub(f.p[2],f.p[0]));
+    if(akt==="kugel"&&!f.wasser)n=mitte(f.p);
+    const l=Math.hypot(...n)||1,licht=.72+.28*Math.abs(dot(mul(n,1/l),[-.4,.5,.768]));
+    const farbe=`rgb(${(f.wasser?[64,156,222]:FARBE[f.art]).map(c=>Math.round(c*licht)).join(",")})`;
+    g.fillStyle=farbe;g.globalAlpha=deck;g.fill();g.globalAlpha=1;
     g.lineJoin="round";
-    g.lineWidth=rund&&f.art==="mantel"?.7:2;
-    g.strokeStyle=rund&&f.art==="mantel"?(akt==="kugel"?"#2f7f6d":farbe):"#12433a";g.stroke();
+    const fein=rund&&(f.art==="mantel"||f.wasser);
+    g.lineWidth=f.wasser?.8:fein?.7:2;
+    g.strokeStyle=fein?(akt==="kugel"&&!f.wasser?"#2f7f6d":farbe):f.wasser?"#0d4a75":"#12433a";
+    g.globalAlpha=linie;g.stroke();g.globalAlpha=1;
+  };
+  if(!voll)for(const f of alle)male(f,akt==="kugel"?.9:.94,1);
+  else{ // durchsichtiger Körper mit Füllung darin
+    for(const f of alle)male(f,.1,akt==="kugel"?.15:.5);
+    const w=voll.fl.map(f=>({wasser:true,p:f.pts.map(pr)}));
+    w.forEach(f=>f.d=mitte(f.p)[2]);w.sort((a,b)=>a.d-b.d);
+    for(const f of w)male(f,.85,rund?.3:1);
+    if(!rund){g.strokeStyle="#12433a";g.lineWidth=1.5;g.globalAlpha=.6; // Kanten vorne
+      for(const f of alle){g.beginPath();f.p.forEach((q,i)=>g[i?"lineTo":"moveTo"](...sc(q)));g.closePath();g.stroke()}g.globalAlpha=1}
   }
+  zeigeStand(voll?`<b>Gefüllt: ${z(voll.V)} cm³ von ${z(voll.ganz)} cm³</b><br>${voll.text}`:"");
   if(t<.02){ // Maße beschriften
     g.font="bold 16px Nunito,Segoe UI,sans-serif";g.textAlign="center";g.textBaseline="middle";
     for(const [name,a,b] of k.masse(k.v)){
@@ -312,6 +357,7 @@ function zeichne(){
 }
 function takt(zeit){
   const dt=Math.min(.05,(zeit-zuletzt)/1000||0);zuletzt=zeit;
+  if(fuell!=null&&t===0&&fuell<1)fuell=Math.min(1,fuell+dt/5);
   if(akt!=="kugel"){
     if(schleife&&t===ziel){pause+=dt;if(pause>1){ziel=1-ziel;pause=0}}
     if(t!==ziel){t=ziel>t?Math.min(ziel,t+dt/2.6):Math.max(ziel,t-dt/2.6);zeigeFalt()}
@@ -320,12 +366,16 @@ function takt(zeit){
   requestAnimationFrame(takt)}
 function zeigeFalt(){$("falt").value=Math.round(t*100);$("faltw").textContent=Math.round(t*100)+" %"}
 
+const VF={wuerfel:"V = a · a · a",quader:"V = a · b · c",prisma:"V = G · h",zylinder:"V = π · r² · h",pyramide:"V = a² · h : 3",kegel:"V = π · r² · h : 3",kugel:"V = 4 · π · r³ : 3"};
+function volumenKasten(id,v){const V=fuellung(id,v,1).ganz,ca=/π/.test(VF[id])?"≈":"=";
+  return `<div class="merk"><b>Volumen (Rauminhalt):</b> ${VF[id]}<br><span class="erg">V ${ca} ${z(V)} cm³ ${ca} ${z(V/1000)} Liter</span></div>`}
 function info(){const k=K[akt];
   $("info").innerHTML=`<h2>${k.name}</h2><p>${k.text}</p><p><b>Im Alltag:</b> ${k.alltag}</p>`
+   +volumenKasten(akt,k.v)
    +(akt==="kugel"?`<div class="merk"><b>Achtung:</b> Eine Kugel kann man <b>nicht</b> zu einem ebenen Netz auffalten. Jede Weltkarte ist deshalb ein bisschen verzerrt.</div>`:"")
    +k.rechne(k.v)}
 function waehle(id){
-  akt=id;t=ziel=0;schleife=false;dreh=neig=0;$("schleife").classList.remove("an");zeigeFalt();
+  akt=id;fuell=null;t=ziel=0;schleife=false;dreh=neig=0;$("schleife").classList.remove("an");zeigeFalt();
   [...$("wahl").children].forEach(b=>b.classList.toggle("an",b.dataset.k===id));
   const k=K[id],ku=id==="kugel";
   for(const x of ["auf","zu","schleife","falt"])$(x).disabled=ku;
@@ -339,11 +389,13 @@ function waehle(id){
     $("masse").append(d)}
   info()}
 for(const id in K){const b=document.createElement("button");b.textContent=K[id].name;b.dataset.k=id;b.onclick=()=>waehle(id);$("wahl").append(b)}
-$("auf").onclick=()=>{ziel=1;schleife=false;$("schleife").classList.remove("an")};
+$("fuellen").onclick=()=>{fuell=0;ziel=0;schleife=false;$("schleife").classList.remove("an")};
+$("leeren").onclick=()=>{fuell=null};
+$("auf").onclick=()=>{fuell=null;ziel=1;schleife=false;$("schleife").classList.remove("an")};
 $("zu").onclick=()=>{ziel=0;schleife=false;$("schleife").classList.remove("an")};
-$("schleife").onclick=()=>{schleife=!schleife;$("schleife").classList.toggle("an",schleife);if(schleife)ziel=t<.5?1:0};
+$("schleife").onclick=()=>{fuell=null;schleife=!schleife;$("schleife").classList.toggle("an",schleife);if(schleife)ziel=t<.5?1:0};
 $("blick").onclick=()=>{dreh=neig=0};
-$("falt").oninput=ev=>{t=ziel=ev.target.value/100;schleife=false;$("schleife").classList.remove("an");zeigeFalt()};
+$("falt").oninput=ev=>{fuell=null;t=ziel=ev.target.value/100;schleife=false;$("schleife").classList.remove("an");zeigeFalt()};
 let zug=null;
 cv.onpointerdown=ev=>{zug=[ev.clientX,ev.clientY];cv.setPointerCapture(ev.pointerId)};
 cv.onpointermove=ev=>{if(!zug)return;dreh+=(ev.clientX-zug[0])*.01;neig=Math.max(-1.4,Math.min(1.4,neig+(ev.clientY-zug[1])*.008));zug=[ev.clientX,ev.clientY]};
