@@ -71,19 +71,43 @@ aside>*{flex:none}
  aside{overflow:visible}
  .trenner{display:none}
 }
+/* Startseite */
+@media(min-width:901px){#start{max-width:1100px;margin:0 auto}#start #kacheln{grid-template-columns:repeat(4,1fr)}}
+#start h2{margin:12px 0}
+#kacheln,.mehr{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+#kacheln button,.mehr button{border-radius:20px;background:var(--karte);text-align:center;transition:transform .15s,box-shadow .15s}
+#kacheln button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px}
+#kacheln button:hover,.mehr button:hover{transform:translateY(-3px);box-shadow:0 8px 20px #1c6b5c33}
+#kacheln svg{width:150px;max-width:80%;height:128px;fill:#cdeae2;stroke:var(--gruen);stroke-width:1.2;stroke-linejoin:round}
+#kacheln b{font-size:1.35rem;color:var(--gruen)}#kacheln small{color:var(--leise);font-size:.9rem}
+.mehr button{padding:16px;color:var(--leise)}.mehr b{display:block;font-size:1.15rem;color:var(--gruen)}
+@media(prefers-reduced-motion:reduce){#kacheln button,.mehr button{transition:none}}
+@media(max-width:520px){#kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}#kacheln svg{height:84px}#kacheln small{display:none}}
 </style>
 </head>
 <body>
 <header><div class="marke"><h1>📐 Körper-Werkstatt</h1><p>Falten · Füllen · Rechnen</p></div>
 <nav aria-label="Bereiche">
-<button data-s="koerper" class="an">🧊 Körper</button>
+<button data-s="start" class="an">🏠 Start</button>
+<button data-s="koerper">🧊 Körper</button>
 <button data-s="flaechen">🔺 Umfang &amp; Fläche</button>
 <button data-s="formeln">📋 Formelblatt</button>
 <button data-s="ueben">✏️ Üben</button>
 </nav></header>
 
 <main class="wrap">
-<section id="koerper" class="an">
+<section id="start" class="an">
+  <h2>Welchen Körper möchtest du erforschen?</h2>
+  <div id="kacheln"></div>
+  <h2>Mehr zum Thema</h2>
+  <div class="mehr">
+    <button data-ziel="flaechen"><b>🔺 Umfang &amp; Fläche</b>Quadrat, Rechteck, Dreieck, Kreis und mehr</button>
+    <button data-ziel="formeln"><b>📋 Formelblatt</b>Alle Formeln und Einheiten auf einen Blick</button>
+    <button data-ziel="ueben"><b>✏️ Üben</b>Aufgaben rechnen und sofort prüfen</button>
+  </div>
+</section>
+
+<section id="koerper">
   <div class="arbeit">
     <div id="wahl" role="group" aria-label="Körper wählen"></div>
     <div class="buehne karte">
@@ -436,8 +460,8 @@ function waehle(id){
     $("masse").append(d)}
   info()}
 const SYMBOL={
- wuerfel:'<path d="M9 11h20v20H9zM9 11l7-7h20l-7 7M29 31l7-7V4"/>',
- quader:'<path d="M3 16h26v14H3zM3 16l9-8h26l-9 8M29 30l9-8V8"/>',
+ wuerfel:'<path d="M9 11h20v20H9zM9 11l7-7h20l-7 7zM29 11l7-7v20l-7 7z"/>',
+ quader:'<path d="M3 16h26v14H3zM3 16l9-8h26l-9 8zM29 16l9-8v14l-9 8z"/>',
  prisma:'<path d="M4 30L13 10l9 20zM13 10l15-6 9 20-15 6"/>',
  zylinder:'<path d="M9 8v19c0 7 22 7 22 0V8"/><ellipse cx="20" cy="8" rx="11" ry="5"/>',
  pyramide:'<path d="M20 3L5 26l19 6 12-10zM20 3l4 29"/>',
@@ -503,9 +527,16 @@ $("pruefen").onclick=pruefe;$("antwort").onkeydown=ev=>{if(ev.key==="Enter")prue
 $("loesung").onclick=()=>{gezaehlt=true;$("rueck").innerHTML=`Rechenweg: ${auf[3]}<br>Ergebnis: <b>${z(auf[2])} ${auf[1]}</b>`};
 $("neu").onclick=neueAufgabe;
 
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("an",x===b));
-  document.querySelectorAll("section").forEach(s=>s.classList.toggle("an",s.id===b.dataset.s))});
+function zeigeBereich(id){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("an",x.dataset.s===id));
+  document.querySelectorAll("section").forEach(x=>x.classList.toggle("an",x.id===id));
+  scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>zeigeBereich(b.dataset.s));
+document.querySelectorAll("[data-ziel]").forEach(b=>b.onclick=()=>zeigeBereich(b.dataset.ziel));
+const KURZ={wuerfel:"6 gleiche Quadrate",quader:"6 Rechtecke",prisma:"2 Dreiecke, 3 Rechtecke",zylinder:"2 Kreise, 1 Mantel",pyramide:"3, 4 oder 5 Seiten",kegel:"1 Kreis, 1 Spitze",kugel:"rundherum rund"};
+for(const id in K){const b=document.createElement("button");b.dataset.kachel=id;
+  b.innerHTML=`<svg viewBox="0 0 40 34" aria-hidden="true">${SYMBOL[id]}</svg><b>${id==="prisma"?"Prisma":K[id].name}</b><small>${KURZ[id]}</small>`;
+  b.onclick=()=>{waehle(id);zeigeBereich("koerper")};$("kacheln").append(b)}
 if(self!==top)document.querySelector("#formeln button").hidden=true;
 waehle("wuerfel");neueAufgabe();requestAnimationFrame(takt);
 </script>
