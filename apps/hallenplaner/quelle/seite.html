@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallenplaner – Sportunterricht Mittelschule</title>
+<style>/*STIL*/</style>
+</head>
+<body>
+<header>
+  <input id="titel" aria-label="Name der Stunde" maxlength="60">
+  <nav id="schritte" aria-label="Schritte"></nav>
+  <div class="rechts">
+    <button id="bKarten">🗂 Karten</button>
+    <button id="bLive">📱 In der Halle</button>
+    <button id="bMenue" aria-label="Menü" aria-expanded="false">⋯</button>
+    <div id="menue" hidden>
+      <button data-m="neu">Neue leere Stunde</button>
+      <button data-m="beispiel">Beispielstunde laden</button>
+      <button data-m="speichern">Als Datei speichern</button>
+      <button data-m="laden">Datei öffnen</button>
+      <button data-m="design">Hell / Dunkel</button>
+      <input type="file" id="datei" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+<main>
+  <aside id="seite"></aside>
+  <section id="buehne">
+    <div class="kopf">
+      <div class="umschalter" role="group" aria-label="Ansicht">
+        <button id="v2" class="an">Von oben</button><button id="v3">3D</button>
+      </div>
+      <div id="status"></div>
+    </div>
+    <div id="flaeche">
+      <svg id="plan" role="img" aria-label="Hallenplan von oben"></svg>
+      <div id="drei" hidden></div>
+    </div>
+    <div id="leiste"></div>
+  </section>
+</main>
+<div id="blatt" hidden></div>
+<div id="live" hidden></div>
+<div id="toast" role="status"></div>
+<script>/*SKRIPT*/</script>
+</body>
+</html>
