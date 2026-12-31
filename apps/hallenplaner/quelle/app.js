@@ -8,6 +8,7 @@ const SPEICHER = 'hallenplaner-v1';
 const lese = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const schreibe = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ohne Speicher weiterarbeiten */ } };
 
+const eingebettet = window.self !== window.top;
 let nr = 1;
 const neueId = () => 'i' + Date.now().toString(36) + (nr++);
 
@@ -488,7 +489,7 @@ function karten(welche = 'alle') {
 $('#blatt').addEventListener('click', e => {
   const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return;
   if (k === 'zu') $('#blatt').hidden = true;
-  else if (k === 'druck') { try { window.print(); } catch { toast('Drucken geht hier nicht. Öffne die Datei direkt im Browser.'); } }
+  else if (k === 'druck') { if (eingebettet) return toast('Zum Drucken bitte die Datei index.html direkt im Browser öffnen.'); try { window.print(); } catch { toast('Drucken geht hier nicht. Öffne die Datei direkt im Browser.'); } }
   else karten(k);
 });
 
@@ -565,6 +566,7 @@ $('#menue').addEventListener('click', e => {
   else if (m === 'design') { document.body.classList.toggle('nacht'); schreibe(SPEICHER + '-design', document.body.classList.contains('nacht') ? 'nacht' : ''); }
   else if (m === 'laden') $('#datei').click();
   else if (m === 'speichern') {
+    if (eingebettet) return toast('Speichern als Datei geht nur, wenn du index.html direkt im Browser öffnest.');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(plan, null, 1)], { type: 'application/json' }));
     a.download = plan.name.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.hallenplan.json';
