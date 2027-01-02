@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stimmen-DJ – Dein Mischpult</title>
+<style>
+:root{--bg:#120f24;--karte:#1e1a3a;--karte2:#2a2550;--text:#f4f2ff;--leise:#b6b0dd;--akzent:#ffcc33;--rot:#ff4d6d;--tuerkis:#2ee6c5}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Comic Neue",system-ui,Arial,sans-serif;background:radial-gradient(circle at 20% 0,#2d2260,var(--bg) 55%) fixed,var(--bg);color:var(--text);padding:16px}
+main{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+h1{margin:0;text-align:center;font-size:1.8rem}
+.karte{background:var(--karte);border-radius:24px;padding:16px}
+button,.knopf{font:inherit;font-weight:700;color:var(--text);background:var(--karte2);border:4px solid transparent;border-radius:22px;padding:8px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:hover,.knopf:hover{border-color:var(--leise)}
+button:focus-visible,input:focus-visible,canvas:focus-visible,.knopf:focus-visible{outline:4px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#meldung{min-height:1.5em;text-align:center;color:var(--akzent);font-weight:700;font-size:1.15rem}
+.zeichen{display:block;font-size:2.6rem;line-height:1.2}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pad{position:relative}
+.spielen{width:100%;height:170px;background:var(--farbe);color:#17122e;font-size:1.1rem;display:grid;place-content:center;justify-items:center}
+.spielen .zeichen{font-size:4.5rem}
+.pad.leer .spielen{background:var(--karte2);color:var(--text);border:4px dashed var(--farbe)}
+.pad.nimmt .spielen{background:var(--rot);animation:blink 1s infinite}
+.pad.laeuft .spielen{box-shadow:0 0 30px var(--farbe);animation:huepf .5s infinite alternate}
+.weg{position:absolute;top:-8px;right:-8px;width:48px;height:48px;font-size:1.4rem;background:#fff;border-radius:50%;padding:0}
+.zwei{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.effekte{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fx{min-height:115px}
+.fx[aria-pressed=true]{background:var(--tuerkis);color:#0d1f1c;box-shadow:0 0 24px var(--tuerkis);transform:scale(1.05)}
+.teller{display:grid;place-items:center}
+#platte{width:min(270px,100%);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
+.unten{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gross{min-height:100px;font-size:1.05rem}
+.an{background:var(--akzent);color:#17122e}
+#mixKnopf.an{background:var(--rot);color:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.65}}
+@keyframes huepf{to{transform:translateY(-6px)}}
+.zeile{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.zeile b{align-self:center;font-size:1.8rem;text-align:center}
+.schritt{height:48px;padding:0;border-radius:12px}
+.schritt[aria-pressed=true]{background:var(--farbe)}
+.schritt.jetzt{border-color:#fff}
+.tempo{display:flex;gap:12px;align-items:center;font-size:2rem;margin-top:8px}
+.tempo input{flex:1;height:36px;accent-color:var(--akzent)}
+.mix{display:flex;gap:12px;justify-content:center;margin-bottom:10px}
+.mix .knopf{min-width:130px;text-align:center}
+@media(max-width:760px){.zwei{grid-template-columns:1fr}.pads{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){body{padding:8px}.effekte,.unten{gap:8px}.karte{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>🎧 Stimmen-DJ</h1>
+<div id="meldung" role="status" aria-live="polite">Drück auf 🎤 und sag etwas!</div>
+
+<section class="pads" id="pads" aria-label="Deine Stimmen"></section>
+<div class="karte" id="ersatz" hidden style="text-align:center">
+  Kein Mikrofon? <button id="beispiele">✨ Töne zum Ausprobieren</button>
+  <label class="knopf" tabindex="0" id="dateiKnopf">📂 Tondatei<input type="file" id="datei" accept="audio/*" hidden></label>
+</div>
+
+<div class="zwei">
+  <section class="karte effekte" id="effekte" aria-label="Zaubereffekte"></section>
+  <section class="karte teller">
+    <canvas id="platte" width="520" height="520" tabindex="0" aria-label="Plattenteller: mit Maus oder Finger drehen, oder Pfeiltasten links und rechts"></canvas>
+  </section>
+</div>
+
+<div class="unten">
+  <button class="gross" id="beat"><span class="zeichen">🥁</span><span>Beat</span></button>
+  <button class="gross" id="bauen" aria-expanded="false" aria-controls="werkstatt"><span class="zeichen">🎹</span><span>Beat bauen</span></button>
+  <button class="gross" id="mixKnopf"><span class="zeichen">⏺️</span><span>Lied aufnehmen</span></button>
+</div>
+
+<section class="karte" id="werkstatt" hidden>
+  <div id="raster"></div>
+  <div class="tempo"><span aria-hidden="true">🐢</span><input type="range" id="bpm" min="70" max="140" value="96" aria-label="Tempo"><span aria-hidden="true">🐇</span></div>
+</section>
+<section id="mixe" aria-label="Deine Lieder"></section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const FARBEN = ["#ff6b81","#ffcc33","#7ae582","#4cc9f0"];
+const TIERE = ["🦊","🐸","🐼","🦁"];
+const SCHRITTE = 8, MAX_SEK = 8;
+const EFFEKTE = [
+  ["roboter","🤖","Roboter"],["maus","🐭","Maus"],["riese","🐘","Riese"],
+  ["echo","⛰️","Echo"],["wasser","🐠","Wasser"],["rueck","⏪","Rückwärts"]
+];
+const aktiv = {};                      // eingeschaltete Effekte
+const pads = FARBEN.map(farbe => ({farbe, buffer:null, rueck:null, quelle:null}));
+const muster = {};                     // Schrittfolge je Spur
+let ctx, knoten, gewaehlt = 0;
+
+const melde = t => $("meldung").textContent = t;
+
+/* ---------- Klang-Grundgerüst ---------- */
+function audio(){
+  if(ctx){ if(ctx.state === "suspended") ctx.resume(); return ctx; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const g = (wert=1) => { const n = ctx.createGain(); n.gain.value = wert; return n; };
+  const f = (typ, freq, q=0.7) => { const n = ctx.createBiquadFilter(); n.type = typ; n.frequency.value = freq; n.Q.value = q; return n; };
+  const osz = freq => { const o = ctx.createOscillator(); o.frequency.value = freq; o.start(); return o; };
+
+  const master = g(0.8), schutz = ctx.createDynamicsCompressor();
+  master.connect(schutz); schutz.connect(ctx.destination);
+
+  // Stimmen laufen durch: Unterwasser → Roboter
+  const stimme = g(), wasser = f("lowpass", 20000);
+  const ring = g(1), ringOsz = osz(55), ringTiefe = g(0);
+  ringOsz.connect(ringTiefe); ringTiefe.connect(ring.gain);
+  const blubb = osz(5), blubbTiefe = g(0);
+  blubb.connect(blubbTiefe); blubbTiefe.connect(wasser.frequency);
+  [stimme,wasser,ring,master].reduce((a,b) => (a.connect(b), b));
+
+  const delay = ctx.createDelay(1), nochmal = g(0.5), echo = g(0);
+  delay.delayTime.value = 0.28;
+  ring.connect(echo); echo.connect(delay); delay.connect(nochmal); nochmal.connect(delay); delay.connect(master);
+
+  const rauschen = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  rauschen.getChannelData(0).forEach((_,i,d) => d[i] = Math.random()*2-1);
+
+  knoten = {master,schutz,stimme,wasser,ring,ringTiefe,blubbTiefe,echo,rauschen};
+  stelleEffekte();
+  return ctx;
+}
+function setze(param, wert){ param.setTargetAtTime(wert, ctx.currentTime, 0.02); }
+
+function stelleEffekte(){
+  if(!ctx) return;
+  const k = knoten;
+  setze(k.wasser.frequency, aktiv.wasser ? 550 : 20000);
+  setze(k.blubbTiefe.gain, aktiv.wasser ? 300 : 0);
+  setze(k.ring.gain, aktiv.roboter ? 0 : 1);
+  setze(k.ringTiefe.gain, aktiv.roboter ? 1.4 : 0);
+  setze(k.echo.gain, aktiv.echo ? 0.8 : 0);
+}
+const geschwindigkeit = () => Math.pow(2, ((aktiv.maus ? 8 : 0) - (aktiv.riese ? 8 : 0))/12);
+
+/* ---------- Abspielen ---------- */
+function starte(i, wann, schleife){
+  const p = pads[i]; if(!p.buffer) return;
+  audio(); stoppePad(i);
+  const q = ctx.createBufferSource();
+  q.buffer = aktiv.rueck ? p.rueck : p.buffer;
+  q.playbackRate.value = geschwindigkeit();
+  q.loop = !!schleife;
+  q.connect(knoten.stimme);
+  q.start(wann || 0);
+  p.quelle = q; p.element.classList.add("laeuft");
+  q.onended = () => { if(p.quelle === q){ p.quelle = null; p.element.classList.remove("laeuft"); } };
+}
+function stoppePad(i){
+  const p = pads[i]; if(!p.quelle) return;
+  try{ p.quelle.stop(); }catch(e){}
+  p.quelle = null; p.element.classList.remove("laeuft");
+}
+
+function effekt(name){
+  audio();
+  aktiv[name] = !aktiv[name];
+  if(aktiv[name] && name === "maus") aktiv.riese = false;
+  if(aktiv[name] && name === "riese") aktiv.maus = false;
+  EFFEKTE.forEach(([n]) => $("fx-"+n).setAttribute("aria-pressed", !!aktiv[n]));
+  stelleEffekte();
+  pads.forEach((p,i) => {
+    if(!p.quelle) return;
+    if(name === "rueck") starte(i, 0, p.quelle.loop);
+    else setze(p.quelle.playbackRate, geschwindigkeit());
+  });
+}
+
+/* ---------- Aufnehmen ---------- */
+let rekorder = null, aufnahmePad = -1, startetGerade = false;
+
+// Stille vorne und hinten abschneiden und auf gleiche Lautstärke bringen
+function putzen(buffer){
+  const d = buffer.getChannelData(0);
+  let max = 0; for(const x of d) max = Math.max(max, Math.abs(x));
+  if(max < 0.01) return null;
+  const grenze = max*0.06;
+  let a = 0, b = d.length-1;
+  while(Math.abs(d[a]) < grenze) a++;
+  while(Math.abs(d[b]) < grenze) b--;
+  a = Math.max(0, a - ctx.sampleRate*0.02|0); b = Math.min(d.length, b + ctx.sampleRate*0.12|0);
+  const neu = ctx.createBuffer(1, Math.max(1, b-a), ctx.sampleRate);
+  neu.getChannelData(0).set(d.subarray(a,b).map(x => x*0.9/max));
+  return neu;
+}
+function belege(i, buffer){
+  const p = pads[i]; stoppePad(i);
+  p.buffer = buffer;
+  p.rueck = ctx.createBuffer(1, buffer.length, buffer.sampleRate);
+  p.rueck.getChannelData(0).set(buffer.getChannelData(0).slice().reverse());
+  muster["s"+i] = muster["s"+i] || Array(SCHRITTE).fill(false);
+  gewaehlt = i;
+  zeichnePads(); zeichneRaster(); zeichnePlatte();
+}
+
+async function aufnehmen(i){
+  if(rekorder){ const gleiches = aufnahmePad === i; rekorder.stop(); if(gleiches) return; }
+  if(startetGerade) return;
+  audio();
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+    melde("Hier geht das Mikrofon nicht. Öffne die Datei in Chrome, Edge oder Firefox.");
+    $("ersatz").hidden = false;
+    return;
+  }
+  startetGerade = true;
+  let strom;
+  try{ strom = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){
+    melde("🎤 Bitte „Mikrofon erlauben“ drücken. Frag sonst eine erwachsene Person.");
+    $("ersatz").hidden = false;
+    return;
+  }
+  finally{ startetGerade = false; }
+  const teile = [], r = new MediaRecorder(strom);
+  rekorder = r; aufnahmePad = i;
+  r.ondataavailable = e => teile.push(e.data);
+  const ende = setTimeout(() => r.state === "recording" && r.stop(), MAX_SEK*1000);
+  r.onstop = async () => {
+    clearTimeout(ende);
+    strom.getTracks().forEach(t => t.stop());
+    if(rekorder === r){ rekorder = null; aufnahmePad = -1; }
+    zeichnePads();
+    try{
+      const buffer = putzen(await ctx.decodeAudioData(await new Blob(teile).arrayBuffer()));
+      if(!buffer){ melde("🙉 Nichts gehört. Sprich lauter!"); return; }
+      belege(i, buffer);
+      melde("🎉 Super! Drück auf " + TIERE[i] + " und dann auf die Zauberknöpfe.");
+    }catch(e){ melde("Die Aufnahme hat nicht geklappt. Probiere es noch einmal."); }
+  };
+  pads.forEach((_,j) => stoppePad(j));
+  r.start();
+  zeichnePads();
+  melde("🔴 Sprich jetzt! Dann drück auf ⏹️.");
+}
+
+async function laden(i, datei){
+  if(!datei) return;
+  audio();
+  try{
+    let b = await ctx.decodeAudioData(await datei.arrayBuffer());
+    if(b.duration > 30){ melde("Die Datei ist zu lang (höchstens 30 Sekunden)."); return; }
+    b = putzen(b);
+    if(!b){ melde("In der Datei ist kein Ton zu hören."); return; }
+    belege(i, b); melde("🎉 Fertig! Drück auf " + TIERE[i] + ".");
+  }catch(e){ melde("Diese Datei kann ich nicht abspielen. Nimm eine MP3- oder WAV-Datei."); }
+}
+
+// Künstliche Töne zum Ausprobieren ohne Mikrofon
+function beispiele(){
+  audio();
+  const sr = ctx.sampleRate;
+  const baue = (sek, fn) => { const b = ctx.createBuffer(1, sr*sek, sr), d = b.getChannelData(0); let ph = 0;
+    for(let i=0;i<d.length;i++){ const t = i/sr, [freq, laut] = fn(t, t/sek); ph += freq/sr;
+      d[i] = (Math.sin(2*Math.PI*ph) + 0.4*Math.sin(4*Math.PI*ph) + 0.2*Math.sin(6*Math.PI*ph))*laut*0.5; } return b; };
+  const toene = [
+    baue(1.2, (t,x) => [180 + 120*Math.sin(x*9), Math.sin(Math.PI*x)]),                 // „Wuaah“
+    baue(1.0, (t) => [[262,330,392,523][(t*4)|0], 1 - (t*4 % 1)]),                       // Melodie
+    baue(0.6, (t,x) => [900 - 700*x, 1-x])                                               // „Piu“
+  ];
+  let n = 0;
+  pads.forEach((p,i) => { if(!p.buffer && n < toene.length) belege(i, toene[n++]); });
+  melde(n ? "🎉 Drück auf ein Tier!" : "Alle Felder sind voll.");
+}
+
+/* ---------- Felder ---------- */
+function bauePads(){
+  pads.forEach((p,i) => {
+    const el = document.createElement("div");
+    el.className = "pad"; el.style.setProperty("--farbe", p.farbe);
+    el.innerHTML = `<button class="spielen"><span class="zeichen"></span><span></span></button><button class="weg">🗑️</button>`;
+    p.element = el;
+    // leer: aufnehmen · voll: abspielen (läuft im Kreis) bzw. anhalten
+    el.querySelector(".spielen").onclick = () => {
+      if(aufnahmePad === i || !p.buffer) return aufnehmen(i);
+      gewaehlt = i; zeichnePlatte();
+      if(p.quelle) stoppePad(i); else starte(i, 0, true);
+    };
+    const weg = el.querySelector(".weg");
+    weg.setAttribute("aria-label", "Stimme " + (i+1) + " löschen");
+    weg.onclick = () => {
+      stoppePad(i); p.buffer = p.rueck = null; delete muster["s"+i];
+      zeichnePads(); zeichneRaster(); zeichnePlatte(); melde("Weg! Drück auf 🎤 für eine neue Stimme.");
+    };
+    $("pads").append(el);
+  });
+}
+function zeichnePads(){
+  pads.forEach((p,i) => {
+    const el = p.element, nimmt = aufnahmePad === i;
+    el.classList.toggle("leer", !p.buffer);
+    el.classList.toggle("nimmt", nimmt);
+    const [zeichen, wort] = el.querySelector(".spielen").children;
+    zeichen.textContent = nimmt ? "⏹️" : p.buffer ? TIERE[i] : "🎤";
+    wort.textContent = nimmt ? "Fertig" : p.buffer ? "Spielen" : "Aufnehmen";
+    el.querySelector(".weg").hidden = !p.buffer || nimmt;
+  });
+}
+
+/* ---------- Plattenteller ---------- */
+let winkel = 0, ort = 0, ziehen = null, letzterKorn = 0;
+function zeichnePlatte(){
+  const c = $("platte"), g = c.getContext("2d"), m = 260;
+  g.clearRect(0,0,520,520);
+  g.save(); g.translate(m,m); g.rotate(winkel);
+  g.fillStyle = "#08070f"; g.beginPath(); g.arc(0,0,255,0,7); g.fill();
+  g.strokeStyle = "#2f2a4d"; g.lineWidth = 2;
+  for(let r=110;r<245;r+=13){ g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); }
+  g.fillStyle = pads[gewaehlt].buffer ? pads[gewaehlt].farbe : "#555075";
+  g.beginPath(); g.arc(0,0,95,0,7); g.fill();
+  g.fillStyle = "#17122e"; g.font = "bold 60px system-ui"; g.textAlign = "center"; g.fillText(pads[gewaehlt].buffer ? TIERE[gewaehlt] : "🎵", 0, -25);
+  g.beginPath(); g.arc(0,0,12,0,7); g.fill();
+  g.fillStyle = "#fff"; g.fillRect(-5,-250,10,70);
+  g.restore();
+}
+function drehe(delta){
+  winkel += delta;
+  const p = pads[gewaehlt];
+  if(p.buffer && Math.abs(delta) > 0.01){
+    audio();
+    const dauer = p.buffer.duration, jetzt = ctx.currentTime;
+    const weg = delta/(2*Math.PI)*1.5;            // eine Umdrehung = 1,5 Sekunden Ton
+    ort = ((ort + weg) % dauer + dauer) % dauer;
+    if(jetzt - letzterKorn > 0.035){
+      const tempo = Math.min(3, Math.max(0.3, Math.abs(weg)/Math.max(0.016, jetzt-letzterKorn)));
+      const q = ctx.createBufferSource(), huelle = ctx.createGain();
+      q.buffer = weg > 0 ? p.buffer : p.rueck;
+      q.playbackRate.value = tempo;
+      huelle.gain.setValueAtTime(0, jetzt);
+      huelle.gain.linearRampToValueAtTime(1, jetzt+0.01);
+      huelle.gain.linearRampToValueAtTime(0, jetzt+0.09);
+      q.connect(huelle); huelle.connect(knoten.stimme);
+      q.start(jetzt, weg > 0 ? ort : dauer-ort); q.stop(jetzt+0.1);
+      letzterKorn = jetzt;
+    }
+  }
+  zeichnePlatte();
+}
+const zeigerWinkel = e => { const r = $("platte").getBoundingClientRect(); return Math.atan2(e.clientY-r.top-r.height/2, e.clientX-r.left-r.width/2); };
+$("platte").onpointerdown = e => { audio(); ziehen = zeigerWinkel(e); e.target.setPointerCapture(e.pointerId); };
+$("platte").onpointermove = e => {
+  if(ziehen === null) return;
+  const neu = zeigerWinkel(e); let d = neu - ziehen; ziehen = neu;
+  if(d > Math.PI) d -= 2*Math.PI; if(d < -Math.PI) d += 2*Math.PI;
+  drehe(d);
+};
+$("platte").onpointerup = $("platte").onpointercancel = () => ziehen = null;
+$("platte").onkeydown = e => {
+  if(e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); drehe(e.key === "ArrowLeft" ? -0.5 : 0.5); }
+};
+
+/* ---------- Beat ---------- */
+const DRUMS = [["kick","🥁","#ff9f1c"],["snare","👏","#f77fef"],["hihat","✨","#2ee6c5"]];
+const START = {kick:[0,4,5], snare:[2,6], hihat:[0,1,2,3,4,5,6,7]};
+let laeuft = false, schritt = 0, naechste = 0, uhr;
+
+function zeichneRaster(){
+  const r = $("raster"); r.textContent = "";
+  const spuren = DRUMS.map(([id,zeichen,farbe]) => ({id,zeichen,farbe}))
+    .concat(pads.map((p,i) => p.buffer && {id:"s"+i, zeichen:TIERE[i], farbe:p.farbe}).filter(Boolean));
+  spuren.forEach(s => {
+    const z = document.createElement("div"); z.className = "zeile"; z.style.setProperty("--farbe", s.farbe);
+    const t = document.createElement("b"); t.textContent = s.zeichen; z.append(t);
+    for(let i=0;i<SCHRITTE;i++){
+      const b = document.createElement("button"); b.className = "schritt";
+      b.setAttribute("aria-label", s.zeichen + " Schritt " + (i+1));
+      b.setAttribute("aria-pressed", muster[s.id][i]);
+      b.onclick = () => { muster[s.id][i] = !muster[s.id][i]; b.setAttribute("aria-pressed", muster[s.id][i]); };
+      z.append(b);
+    }
+    r.append(z);
+  });
+}
+function drum(art, t){
+  const huelle = ctx.createGain(); huelle.connect(knoten.master);
+  const ab = (laut, dauer) => { huelle.gain.setValueAtTime(laut, t); huelle.gain.exponentialRampToValueAtTime(0.001, t+dauer); };
+  if(art === "kick"){
+    const o = ctx.createOscillator(); o.connect(huelle);
+    o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+0.15); ab(0.9,0.3);
+    o.start(t); o.stop(t+0.4);
+  } else {
+    const q = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    q.buffer = knoten.rauschen; f.type = "highpass"; f.frequency.value = art === "snare" ? 1500 : 7000;
+    q.connect(f); f.connect(huelle); ab(art === "snare" ? 0.5 : 0.22, art === "snare" ? 0.18 : 0.05);
+    q.start(t); q.stop(t+0.25);
+  }
+}
+function plane(){
+  while(naechste < ctx.currentTime + 0.12){
+    const s = schritt, t = naechste;
+    DRUMS.forEach(([d]) => muster[d][s] && drum(d, t));
+    pads.forEach((p,i) => { if(p.buffer && muster["s"+i][s]) starte(i, t); });
+    setTimeout(() => {
+      if(!laeuft) return;
+      document.querySelectorAll(".schritt.jetzt").forEach(b => b.classList.remove("jetzt"));
+      document.querySelectorAll(".zeile").forEach(z => z.children[s+1].classList.add("jetzt"));
+    }, Math.max(0, (t - ctx.currentTime)*1000));
+    naechste += 60 / +$("bpm").value / 2;
+    schritt = (schritt+1) % SCHRITTE;
+  }
+}
+function beat(an){
+  laeuft = an;
+  clearInterval(uhr);
+  if(an){ audio(); schritt = 0; naechste = ctx.currentTime + 0.05; uhr = setInterval(plane, 25); }
+  else document.querySelectorAll(".schritt.jetzt").forEach(b => b.classList.remove("jetzt"));
+  $("beat").lastElementChild.textContent = an ? "Beat aus" : "Beat";
+  $("beat").classList.toggle("an", an);
+}
+
+/* ---------- Lied aufnehmen und als WAV speichern ---------- */
+let mix = null, mixNr = 0;
+function wav(buffer){
+  const n = buffer.length, k = buffer.numberOfChannels, v = new DataView(new ArrayBuffer(44 + n*k*2));
+  const text = (o,s) => [...s].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+  text(0,"RIFF"); v.setUint32(4, 36+n*k*2, true); text(8,"WAVEfmt "); v.setUint32(16,16,true);
+  v.setUint16(20,1,true); v.setUint16(22,k,true); v.setUint32(24,buffer.sampleRate,true);
+  v.setUint32(28,buffer.sampleRate*k*2,true); v.setUint16(32,k*2,true); v.setUint16(34,16,true);
+  text(36,"data"); v.setUint32(40,n*k*2,true);
+  for(let c=0;c<k;c++){ const d = buffer.getChannelData(c);
+    for(let i=0;i<n;i++) v.setInt16(44+(i*k+c)*2, Math.max(-1,Math.min(1,d[i]))*32767, true); }
+  return new Blob([v], {type:"audio/wav"});
+}
+function mixAufnehmen(){
+  if(mix){ mix.stop(); return; }
+  audio();
+  if(!window.MediaRecorder){ melde("Dieser Browser kann keine Lieder aufnehmen."); return; }
+  const ziel = ctx.createMediaStreamDestination(), teile = [], r = new MediaRecorder(ziel.stream);
+  knoten.schutz.connect(ziel);
+  r.ondataavailable = e => teile.push(e.data);
+  r.onstop = async () => {
+    knoten.schutz.disconnect(ziel); mix = null; mixSchild(false);
+    try{
+      const url = URL.createObjectURL(wav(await ctx.decodeAudioData(await new Blob(teile).arrayBuffer())));
+      const zeile = document.createElement("div"); zeile.className = "mix"; mixNr++;
+      const ton = new Audio(url);
+      zeile.innerHTML = `<button class="knopf">▶️ Lied ${mixNr}</button><a class="knopf" href="${url}" download="mein-lied-${mixNr}.wav">💾 Behalten</a>`;
+      const b = zeile.firstChild;
+      b.onclick = () => { if(ton.paused){ ton.play(); } else { ton.pause(); ton.currentTime = 0; } };
+      ton.onplay = () => b.textContent = "⏹️ Stopp";
+      ton.onpause = () => b.textContent = "▶️ Lied " + zeile.dataset.nr;
+      zeile.dataset.nr = mixNr;
+      $("mixe").prepend(zeile);
+      melde("🎉 Dein Lied ist fertig! Es steht ganz unten.");
+    }catch(e){ melde("Das Lied war zu kurz. Probier es nochmal."); }
+  };
+  r.start(); mix = r; mixSchild(true);
+  melde("🔴 Dein Lied wird aufgenommen. Mach Musik!");
+}
+function mixSchild(an){
+  const [zeichen, wort] = $("mixKnopf").children;
+  zeichen.textContent = an ? "⏹️" : "⏺️"; wort.textContent = an ? "Lied fertig" : "Lied aufnehmen";
+  $("mixKnopf").classList.toggle("an", an);
+}
+
+/* ---------- Bedienung ---------- */
+EFFEKTE.forEach(([n,zeichen,name]) => {
+  const b = document.createElement("button");
+  b.className = "fx"; b.id = "fx-"+n; b.setAttribute("aria-pressed","false");
+  b.innerHTML = `<span class="zeichen" aria-hidden="true">${zeichen}</span>${name}`;
+  b.onclick = () => effekt(n);
+  $("effekte").append(b);
+});
+$("beat").onclick = () => beat(!laeuft);
+$("bauen").onclick = () => {
+  const zu = !$("werkstatt").hidden;
+  $("werkstatt").hidden = zu; $("bauen").classList.toggle("an", !zu); $("bauen").setAttribute("aria-expanded", !zu);
+};
+$("mixKnopf").onclick = mixAufnehmen;
+$("beispiele").onclick = beispiele;
+$("datei").onchange = () => {
+  const frei = pads.findIndex(p => !p.buffer);
+  laden(frei < 0 ? gewaehlt : frei, $("datei").files[0]); $("datei").value = "";
+};
+$("dateiKnopf").onkeydown = e => { if(e.key === "Enter") $("datei").click(); };
+document.onkeydown = e => {
+  if(e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const i = "1234".indexOf(e.key);
+  if(i >= 0 && pads[i].buffer) pads[i].element.querySelector(".spielen").click();
+};
+window.onbeforeunload = e => { if(pads.some(p => p.buffer)){ e.preventDefault(); e.returnValue = ""; } };
+
+bauePads();
+zeichnePads();
+DRUMS.forEach(([d]) => muster[d] = Array.from({length:SCHRITTE}, (_,i) => START[d].includes(i)));
+zeichneRaster();
+zeichnePlatte();
+</script>
+</body>
+</html>
